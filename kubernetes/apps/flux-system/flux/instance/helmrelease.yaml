@@ -22,6 +22,7 @@ spec:
         - kustomize-controller
         - helm-controller
         - notification-controller
+        - source-watcher
       sync:
         kind: GitRepository
         name: k8s-homeops
@@ -160,7 +161,7 @@ spec:
                             memory: 2Gi
             target:
               kind: Deployment
-              name: (kustomize-controller|helm-controller|source-controller)
+              name: (kustomize-controller|helm-controller|source-controller|source-watcher)
 
           # Drop the flux default CPU limit on the controllers (memory-only limits).
           - patch: |
@@ -168,7 +169,7 @@ spec:
                 path: /spec/template/spec/containers/0/resources/limits/cpu
             target:
               kind: Deployment
-              name: (kustomize-controller|helm-controller|source-controller|notification-controller)
+              name: (kustomize-controller|helm-controller|source-controller|notification-controller|source-watcher)
 
           # Opt the notification-controller webhook receiver into the external gateway path so the
           # GitHub Receiver webhook (flux-webhook.${DOMAIN}) can reach it; the gateway netpols gate on
@@ -285,7 +286,7 @@ spec:
                   readOnly: true
             target:
               kind: Deployment
-              name: (kustomize-controller|helm-controller|source-controller|notification-controller)
+              name: (kustomize-controller|helm-controller|source-controller|notification-controller|source-watcher)
 
           # Owner label on the controller Deployments AND their pod templates (require-owner-labels).
           # Shared value; app.kubernetes.io/component (set by flux) distinguishes the controllers.
@@ -303,4 +304,4 @@ spec:
                       app.kubernetes.io/name: flux
             target:
               kind: Deployment
-              name: (kustomize-controller|helm-controller|source-controller|notification-controller)
+              name: (kustomize-controller|helm-controller|source-controller|notification-controller|source-watcher)

@@ -7,6 +7,7 @@ resources:
   - ./flux-controllers-egress-kube-api.yaml
   - ./flux-controllers-egress-notification-controller.yaml
   - ./flux-controllers-egress-source-controller.yaml
+  - ./flux-controllers-egress-source-watcher.yaml
   - ./flux-controllers-ingress-metrics.yaml
   - ./flux-egress-dns.yaml
 
@@ -20,6 +21,9 @@ resources:
   # source-controller
   - ./flux-source-controller-egress-sources.yaml
   - ./flux-source-controller-ingress-artifacts.yaml
+
+  # source-watcher
+  - ./flux-source-watcher-ingress-artifacts.yaml
 
   # operator
   - ./flux-operator-egress-artifacts.yaml
