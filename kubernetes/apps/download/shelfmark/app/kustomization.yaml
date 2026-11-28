@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
+  - ./backendtrafficpolicy.yaml
