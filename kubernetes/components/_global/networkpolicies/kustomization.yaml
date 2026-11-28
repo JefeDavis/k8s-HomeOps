@@ -3,8 +3,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  # Pre Flux-Kustomizations
-  - ./ambient.yaml
-  - ./dns.yaml
-  - ./ingress-external-gateway.yaml
-  - ./ingress-internal-gateway.yaml
+  - ./global-ambient-hbone.yaml
+  - ./global-egress-dns.yaml
+  - ./global-ingress-external-gateway.yaml
+  - ./global-ingress-internal-gateway.yaml

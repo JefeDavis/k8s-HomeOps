@@ -34,6 +34,15 @@ spec:
           app.kubernetes.io/name: flux
       kustomize:
         patches:
+          # Add global scoped object into root
+          - patch: |
+              - op: add
+                path: /spec/components
+                value:
+                  - ../components/_global
+            target:
+              kind: Kustomization
+
           # Add Kustomization defaults for all child Kustomizations
           - patch: |-
               - op: add
