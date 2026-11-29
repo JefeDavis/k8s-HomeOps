@@ -165,5 +165,10 @@ spec:
       config:
         type: emptyDir
 
+      media:
+        existingClaim: media-nfs
+        globalMounts:
+          - path: /media
+
       tmp:
         type: emptyDir
