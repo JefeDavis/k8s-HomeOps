@@ -1,0 +1,25 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: maintainerr-egress-internet
+  namespace: media
+spec:
+  description: >-
+    Maintainerr reaches external services over HTTPS/HTTP: plex.tv for Plex token validation,
+    api.github.com for its release/update check, and TMDB for poster/metadata images, so egress to
+    the world on 443/80 is permitted. In-cluster talk to Plex and seerr (media) and Radarr/Sonarr
+    (download) rides the ambient mesh (ztunnel); ingress from the internal gateway is granted by the
+    ingress.policy.home.arpa/internal-gateway label (global policy).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: maintainerr
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP
