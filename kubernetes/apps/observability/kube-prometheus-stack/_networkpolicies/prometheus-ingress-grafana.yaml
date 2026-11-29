@@ -13,7 +13,7 @@ spec:
   ingress:
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: grafana
+            k8s:io.kubernetes.pod.namespace: observability
             k8s:app.kubernetes.io/name: grafana
       toPorts:
         - ports:
