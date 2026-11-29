@@ -6,3 +6,4 @@ resources:
   # sonarr
   - ./sonarr-egress-internet.yaml
   - ./sonarr-egress-rdt-client.yaml
+  - ./sonarr-egress-qbittorrent.yaml

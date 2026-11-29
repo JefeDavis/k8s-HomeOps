@@ -6,3 +6,4 @@ resources:
   # lidarr
   - ./lidarr-egress-rdt-client.yaml
   - ./lidarr-egress-internet.yaml
+  - ./lidarr-egress-qbittorrent.yaml

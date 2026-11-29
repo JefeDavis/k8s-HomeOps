@@ -6,3 +6,4 @@ resources:
   # radarr
   - ./radarr-egress-internet.yaml
   - ./radarr-egress-rdt-client.yaml
+  - ./radarr-egress-qbittorrent.yaml

@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   # shelfmark
   - ./shelfmark-egress-internet.yaml
+  - ./shelfmark-egress-qbittorrent.yaml
