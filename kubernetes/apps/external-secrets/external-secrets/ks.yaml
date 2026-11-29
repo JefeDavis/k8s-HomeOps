@@ -11,8 +11,8 @@ spec:
   path: "./kubernetes/apps/external-secrets/external-secrets/app"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: external-secrets
     namespace: flux-system
   wait: true
   dependsOn:
@@ -31,8 +31,8 @@ spec:
   path: "./kubernetes/apps/external-secrets/external-secrets/config"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: external-secrets
     namespace: flux-system
   wait: true
   dependsOn:

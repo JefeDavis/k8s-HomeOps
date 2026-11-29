@@ -11,7 +11,7 @@ spec:
   path: "./kubernetes/apps/system/reloader/app"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: reloader
     namespace: flux-system
   wait: true

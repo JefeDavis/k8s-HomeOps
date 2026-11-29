@@ -28,21 +28,12 @@ spec:
         name: k8s-homeops
         url: https://github.com/JefeDavis/k8s-homeops.git
         ref: refs/heads/main
-        path: kubernetes/apps
+        path: kubernetes
       commonMetadata:
         labels:
           app.kubernetes.io/name: flux
       kustomize:
         patches:
-          # Add global scoped object into root
-          - patch: |
-              - op: add
-                path: /spec/components
-                value:
-                  - ../components/_global
-            target:
-              kind: Kustomization
-
           # Add Kustomization defaults for all child Kustomizations
           - patch: |-
               - op: add
@@ -54,6 +45,7 @@ spec:
                       metadata:
                         name: _
                       spec:
+                        retryInterval: 1m
                         postBuild:
                           substitute:
                             CLUSTER_NAME: jsdyb-k8s-001

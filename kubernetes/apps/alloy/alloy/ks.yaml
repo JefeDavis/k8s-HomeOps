@@ -11,8 +11,8 @@ spec:
   path: "./kubernetes/apps/alloy/alloy/logs"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: alloy
     namespace: flux-system
   wait: true
 ---
@@ -28,8 +28,8 @@ spec:
   path: "./kubernetes/apps/alloy/alloy/metrics"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: alloy
     namespace: flux-system
   wait: true
   dependsOn:
@@ -48,8 +48,8 @@ spec:
   path: "./kubernetes/apps/alloy/alloy/traces"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: alloy
     namespace: flux-system
   wait: true
   dependsOn:
@@ -70,8 +70,8 @@ spec:
   path: "./kubernetes/apps/alloy/alloy/exceptions"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: alloy
     namespace: flux-system
   wait: true
   dependsOn:

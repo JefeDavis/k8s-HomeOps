@@ -11,8 +11,8 @@ spec:
   path: "./kubernetes/apps/rook-ceph/rook-ceph/operator"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: rook-ceph
     namespace: flux-system
   wait: true
   dependsOn:
@@ -31,8 +31,8 @@ spec:
   path: "./kubernetes/apps/rook-ceph/rook-ceph/csi-drivers"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: rook-ceph
     namespace: flux-system
   wait: true
   dependsOn:
@@ -53,8 +53,8 @@ spec:
   path: "./kubernetes/apps/rook-ceph/rook-ceph/cluster"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: rook-ceph
     namespace: flux-system
   wait: true
   healthCheckExprs:
@@ -84,8 +84,8 @@ spec:
   path: "./kubernetes/apps/rook-ceph/rook-ceph/exceptions"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: rook-ceph
     namespace: flux-system
   wait: true
   dependsOn:

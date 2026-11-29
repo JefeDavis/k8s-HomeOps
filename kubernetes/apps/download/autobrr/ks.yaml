@@ -11,8 +11,8 @@ spec:
   path: "./kubernetes/apps/download/autobrr/app"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: autobrr
     namespace: flux-system
   postBuild:
     substitute:
@@ -36,8 +36,8 @@ spec:
   path: "./kubernetes/apps/download/autobrr/database"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: autobrr
     namespace: flux-system
   wait: true
   healthCheckExprs:

@@ -13,8 +13,8 @@ spec:
     - ../../../../components/kopiur
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: plex
     namespace: flux-system
   postBuild:
     substitute:
@@ -29,3 +29,5 @@ spec:
       namespace: volsync-system
     - name: intel-gpu-resource-driver
       namespace: device-system
+    - name: media-storage
+      namespace: media

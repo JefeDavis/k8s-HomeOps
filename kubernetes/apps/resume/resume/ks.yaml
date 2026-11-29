@@ -11,8 +11,8 @@ spec:
   path: "./kubernetes/apps/resume/resume/operator"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: resume
     namespace: flux-system
   wait: true
 ---
@@ -28,8 +28,8 @@ spec:
   path: "./kubernetes/apps/resume/resume/cv"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: resume
     namespace: flux-system
   wait: true
   dependsOn:

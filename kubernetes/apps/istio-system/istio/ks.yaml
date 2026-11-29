@@ -11,8 +11,8 @@ spec:
   path: "./kubernetes/apps/istio-system/istio/crds"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: istio
     namespace: flux-system
   wait: true
 ---
@@ -28,8 +28,8 @@ spec:
   path: "./kubernetes/apps/istio-system/istio/app"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: istio
     namespace: flux-system
   wait: true
   dependsOn:
@@ -48,8 +48,8 @@ spec:
   path: "./kubernetes/apps/istio-system/istio/cni"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: istio
     namespace: flux-system
   wait: true
   dependsOn:
@@ -68,8 +68,8 @@ spec:
   path: "./kubernetes/apps/istio-system/istio/ztunnel"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: istio
     namespace: flux-system
   wait: true
   dependsOn:
@@ -88,8 +88,8 @@ spec:
   path: "./kubernetes/apps/istio-system/istio/exceptions"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: istio
     namespace: flux-system
   wait: true
   dependsOn:

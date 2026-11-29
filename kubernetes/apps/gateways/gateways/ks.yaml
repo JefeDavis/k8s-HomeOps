@@ -11,8 +11,8 @@ spec:
   path: "./kubernetes/apps/gateways/gateways/config"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: gateways
     namespace: flux-system
   wait: true
   dependsOn:

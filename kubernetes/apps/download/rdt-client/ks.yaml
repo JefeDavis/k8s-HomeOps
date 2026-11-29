@@ -13,8 +13,8 @@ spec:
     - ../../../../components/kopiur
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: rdt-client
     namespace: flux-system
   postBuild:
     substitute:
@@ -44,8 +44,8 @@ spec:
   path: "./kubernetes/apps/download/rdt-client/exceptions"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: rdt-client
     namespace: flux-system
   wait: true
   dependsOn:

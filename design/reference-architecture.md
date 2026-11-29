@@ -239,17 +239,17 @@ runbook.
 Maglev + DSR. **Hubble** provides flow visibility.
 
 Network policy is authored as **CiliumNetworkPolicy** per app (`_networkpolicies/` in each app dir)
-plus **CiliumClusterwideNetworkPolicy** baselines in `_global`. The posture is **per-direction
+plus **CiliumClusterwideNetworkPolicy** baselines in `kubernetes/cluster/networkpolicies`. The posture is **per-direction
 default-deny** with an additive allow-list model; the clusterwide baselines re-open the
 universally-required flows:
 
 ```mermaid
 flowchart TB
-  subgraph Global["_global clusterwide baselines"]
-    DNS[allow-dns -L7 DNS, excludes kube-system/flux-system-]
-    AMB[allow-ambient -HBONE 15008 + node-local probe-]
-    IGI[allow-ingress-internal-gateway]
-    IGE[allow-ingress-external-gateway]
+  subgraph Global["kubernetes/cluster clusterwide baselines"]
+    DNS[cluster-egress-dns -L7 DNS, excludes kube-system/flux-system-]
+    AMB[cluster-ambient-hbone -HBONE 15008 + node-local probe-]
+    IGI[cluster-ingress-internal-gateway]
+    IGE[cluster-ingress-external-gateway]
   end
   subgraph App["per-app CiliumNetworkPolicy"]
     E[egress allow-list -kube-api, DNS, named peers, FQDNs-]
@@ -274,7 +274,7 @@ gateway's Envoy pods ([section 5](#5-north-south-ingress)).
 | DD005 | Cilium native routing + kube-proxy replacement  | One fast, identity-aware datapath; no overlay, no kube-proxy              | R005, C004 |
 | DD006 | BGP + LB-IPAM for LoadBalancer IPs              | Advertise service VIPs to the home router without an external LB          | R016, C008 |
 | DD007 | Per-direction default-deny + audit-then-enforce | Safe-by-default microsegmentation, proven in Hubble before enforcing      | R005, X002 |
-| DD008 | Clusterwide baselines in `_global`              | DNS/ambient/ingress flows survive default-deny without per-app repetition | R005       |
+| DD008 | Clusterwide baselines in `kubernetes/cluster`   | DNS/ambient/ingress flows survive default-deny without per-app repetition | R005       |
 
 ---
 
@@ -465,26 +465,38 @@ merely detected.
 **Facts:** R001, R002, R017, R018 · C001, C005, C006 · X005
 
 **How it works.** **Flux** (flux-operator + a `FluxInstance`) reconciles the `k8s-homeops`
-GitRepository (`main`, path `kubernetes/apps`). The FluxInstance patches every child Kustomization
-with shared defaults: SOPS decryption, `cluster-secrets` substitution (`${DOMAIN}`, cluster name,
-timezone), HelmRelease remediation/CRD policy, and projected (not auto-mounted) ServiceAccount
-tokens.
+GitRepository (`main`, path `kubernetes`). An `ArtifactGenerator` (source-watcher) decomposes
+that one GitRepository into **one `ExternalArtifact` per app directory**, and each leaf
+`Kustomization` reads from its own artifact instead of the shared Git source, so a commit touching
+one app reconciles only that app ([ADR 0015](adr/0015-artifactgenerator-external-artifacts.md)). The
+FluxInstance patches every child Kustomization with shared defaults: SOPS decryption,
+`cluster-secrets` substitution (`${DOMAIN}`, cluster name, timezone), HelmRelease remediation/CRD
+policy, projected (not auto-mounted) ServiceAccount tokens, and a `retryInterval` covering the
+artifact-creation race. The flux stack itself stays on the GitRepository to avoid a bootstrap cycle.
 
 The repository layout is namespace-first:
 `kubernetes/apps/<namespace>/<app>/{ks.yaml, app/, _networkpolicies/, …}`, with reusable Kustomize
-**Components** (`volsync`, `cnpg`) for cross-cutting patterns and a `_global` tree for clusterwide
-objects. One subtlety: `_`-prefixed directories (such as `_networkpolicies/`) sit inside an app for
-locality but are owned by the **parent** namespace kustomization's Pre-Flux block, not the app's
-`ks.yaml`, so policy is applied ahead of and independently from the workload it governs. Each app is
-one Flux `Kustomization`; the dependency graph orders real runtime needs
-(storage, gateways, mesh) and **not** CRD availability. CRDs are installed at bootstrap, so
-CRD-ordering edges were pruned from the graph.
+**Components** (`volsync`, `cnpg`) for cross-cutting patterns and a sibling `kubernetes/cluster/` tree
+(`priorityclasses/`, `networkpolicies/`) for clusterwide objects. The root sync admits only `./cluster`
+and `./apps` via `kubernetes/kustomization.yaml` (excluding `kubernetes/components/`, which are
+Components, not directly applyable), and `kubernetes/apps/kustomization.yaml` enumerates the namespaces
+(a new namespace is an explicit line; a new app under an existing namespace is auto-discovered by the
+generator). The clusterwide objects apply in the same root pass as the namespaces, ahead of leaf
+workloads. One subtlety: `_`-prefixed directories (such as
+`_networkpolicies/`) sit inside an app for locality but are owned by the **parent** namespace
+kustomization's Pre-Flux block, not the app's `ks.yaml`, so policy is applied ahead of and
+independently from the workload it governs. Each app is one Flux `Kustomization`; the dependency
+graph orders real runtime needs (storage, gateways, mesh) and **not** CRD availability. CRDs are
+installed at bootstrap, so CRD-ordering edges were pruned from the graph.
 
 ```mermaid
 flowchart TB
-  G[GitRepository k8s-homeops<br/>main / kubernetes/apps] --> KC[kustomize-controller]
+  G[GitRepository k8s-homeops<br/>main / kubernetes] --> AG[ArtifactGenerator<br/>source-watcher]
+  AG -->|one per app dir| EA[ExternalArtifact app]
+  G --> KC[kustomize-controller<br/>root: cluster + apps]
   KC -->|per namespace| NS[namespace kustomization<br/>Pre-Flux: namespace + _networkpolicies<br/>Flux: app ks.yaml]
   NS --> APP[app Kustomization<br/>path app/ + components + postBuild]
+  EA --> APP
   APP --> HC[helm-controller<br/>HelmRelease + OCIRepository]
   HC -.->|drift detection| HC
 ```
@@ -493,9 +505,10 @@ flowchart TB
 and steady-state share the same manifests, so there is no divergence between how the cluster is first
 stood up and how it runs.
 
-| DD    | Decision                                     | Rationale                                               | Facts            |
-| ----- | -------------------------------------------- | ------------------------------------------------------- | ---------------- |
-| DD025 | Flux (operator + FluxInstance) GitOps        | Continuous reconciliation of one git source of truth    | R001, R002       |
-| DD026 | Namespace-first layout + reusable Components | Legible inventory; DRY cross-cutting patterns           | R002             |
-| DD027 | Bootstrap reads the same manifests           | No bootstrap-vs-runtime drift                           | R017, C001       |
-| DD028 | Prune CRD-ordering dependencies              | CRDs are bootstrapped; the graph encodes real deps only | C005, C006, X005 |
+| DD    | Decision                                        | Rationale                                                          | Facts            |
+| ----- | ----------------------------------------------- | ------------------------------------------------------------------ | ---------------- |
+| DD025 | Flux (operator + FluxInstance) GitOps           | Continuous reconciliation of one git source of truth               | R001, R002       |
+| DD026 | Namespace-first layout + reusable Components    | Legible inventory; DRY cross-cutting patterns                      | R002             |
+| DD027 | Bootstrap reads the same manifests              | No bootstrap-vs-runtime drift                                      | R017, C001       |
+| DD028 | Prune CRD-ordering dependencies                 | CRDs are bootstrapped; the graph encodes real deps only            | C005, C006, X005 |
+| DD029 | Per-app ExternalArtifacts via ArtifactGenerator | Per-app reconcile blast radius and revisions; Git stays the source | R001, R002       |

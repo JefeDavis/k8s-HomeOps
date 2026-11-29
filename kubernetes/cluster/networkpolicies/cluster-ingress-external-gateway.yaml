@@ -2,7 +2,7 @@
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
-  name: allow-ingress-external-gateway
+  name: cluster-ingress-external-gateway
 spec:
   description: >-
     Allows workloads opted in with the ingress.policy.home.arpa/external-gateway=true label to

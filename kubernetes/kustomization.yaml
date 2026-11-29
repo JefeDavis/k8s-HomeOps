@@ -3,7 +3,5 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./global-ambient-hbone.yaml
-  - ./global-egress-dns.yaml
-  - ./global-ingress-external-gateway.yaml
-  - ./global-ingress-internal-gateway.yaml
+  - ./cluster
+  - ./apps

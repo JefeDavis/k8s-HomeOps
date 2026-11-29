@@ -11,8 +11,8 @@ spec:
   path: "./kubernetes/apps/kopiur-system/kopiur/app"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: kopiur
     namespace: flux-system
   wait: true
   dependsOn:
@@ -31,8 +31,8 @@ spec:
   path: "./kubernetes/apps/kopiur-system/kopiur/repository"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: kopiur
     namespace: flux-system
   wait: true
   healthCheckExprs:

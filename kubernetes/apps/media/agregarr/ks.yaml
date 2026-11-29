@@ -13,8 +13,8 @@ spec:
     - ../../../../components/kopiur
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: agregarr
     namespace: flux-system
   postBuild:
     substitute:
@@ -27,3 +27,5 @@ spec:
       namespace: rook-ceph
     - name: kopiur
       namespace: kopiur-system
+    - name: media-storage
+      namespace: media

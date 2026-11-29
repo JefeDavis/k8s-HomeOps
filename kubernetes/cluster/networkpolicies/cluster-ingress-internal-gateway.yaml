@@ -2,7 +2,7 @@
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
-  name: allow-ingress-internal-gateway
+  name: cluster-ingress-internal-gateway
 spec:
   description: >-
     Allows workloads opted in with the ingress.policy.home.arpa/internal-gateway=true label to

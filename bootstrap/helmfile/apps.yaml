@@ -18,10 +18,9 @@ releases:
       - command: kubectl
         args:
           - apply
-          - --namespace={{ .Release.Namespace }}
           - --server-side
           - --force-conflicts
-          - --kustomize=../../kubernetes/apps/_global/priorityclasses
+          - --kustomize=../../kubernetes/cluster/priorityclasses
         events:
           - presync
       # Wait for CRDs to be available
@@ -88,3 +87,15 @@ releases:
             done
         events:
           - presync
+      - command: sh
+        args:
+          - -c
+          - |
+            set -eu
+            kubectl wait --for=create crd/artifactgenerators.source.extensions.fluxcd.io --timeout=5m
+            kubectl apply --server-side --force-conflicts \
+              --filename ../../kubernetes/apps/{{ .Release.Namespace }}/flux/instance/artifactgenerator.yaml
+            kubectl wait --for=condition=Ready --namespace={{ .Release.Namespace }} artifactgenerator/apps --timeout=5m
+        events:
+          - postsync
+        showlogs: true
