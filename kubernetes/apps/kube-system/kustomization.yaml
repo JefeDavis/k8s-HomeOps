@@ -15,4 +15,5 @@ resources:
   - ./coredns/ks.yaml
   - ./kubelet-csr-approver/ks.yaml
   - ./metrics-server/ks.yaml
+  - ./multus/ks.yaml
   - ./snapshot-controller/ks.yaml
