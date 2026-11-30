@@ -76,6 +76,10 @@ spec:
         seccompProfile:
           type: RuntimeDefault
 
+    serviceAccount:
+      *app :
+        automountServiceAccountToken: false
+
     service:
       *app :
         controller: *app
