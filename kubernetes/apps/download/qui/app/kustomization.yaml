@@ -8,3 +8,5 @@ resources:
   - ./secret-qui.sops.yaml
   - ./grafanadashboard.yaml
   - ./backendtrafficpolicy.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client.yaml

@@ -1,0 +1,32 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: vaultwarden
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Vaultwarden
+  image:
+    url: http://vaultwarden.vaultwarden.svc.cluster.local:80/images/icon-white.svg
+  origin: https://vault.${DOMAIN}
+  redirectUrl:
+    - https://vault.${DOMAIN}/identity/connect/oidc-signin
+  scopeMap:
+    - group: vaultwarden-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: vaultwarden-users
+          values:
+            - vaultwarden
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientId:
+      - SSO_CLIENT_ID
+    clientSecret:
+      - SSO_CLIENT_SECRET

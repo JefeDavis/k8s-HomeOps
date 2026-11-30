@@ -7,3 +7,5 @@ resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
   - ./secret-vaultwarden.sops.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client.yaml

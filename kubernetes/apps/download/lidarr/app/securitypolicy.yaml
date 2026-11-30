@@ -1,0 +1,47 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: lidarr
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: lidarr
+      sectionName: main
+  oidc:
+    provider:
+      issuer: https://auth.${DOMAIN}/oauth2/openid/lidarr
+    clientID: lidarr
+    clientSecret:
+      name: lidarr-kanidm-oauth2-credentials
+    redirectURL: https://lidarr.internal.${DOMAIN}/oauth2/callback
+    logoutPath: /oauth2/logout
+    scopes: [openid, profile, email]
+    cookieNames:
+      accessToken: oidc-access-token
+      idToken: oidc-id-token
+  jwt:
+    providers:
+      - name: kanidm
+        issuer: https://auth.${DOMAIN}/oauth2/openid/lidarr
+        audiences:
+          - lidarr
+        extractFrom:
+          cookies:
+            - oidc-id-token
+        remoteJWKS:
+          uri: https://auth.${DOMAIN}/oauth2/openid/lidarr/public_key.jwk
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allowed-access
+        action: Allow
+        principal:
+          jwt:
+            provider: kanidm
+            claims:
+              - name: access
+                valueType: StringArray
+                values:
+                  - lidarr

@@ -1,0 +1,30 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: rdt
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: RDT
+  image:
+    url: "http://rdt-client.download.svc.cluster.local:6500/assets/logo.png"
+  origin: https://rdt.internal.${DOMAIN}
+  redirectUrl:
+    - https://rdt.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: rdt-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: rdt-users
+          values:
+            - rdt
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

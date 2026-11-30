@@ -1,0 +1,30 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: bazarr
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Bazarr
+  image:
+    url: http://bazarr.download.svc.cluster.local:6767/images/logo128.png
+  origin: https://bazarr.internal.${DOMAIN}
+  redirectUrl:
+    - https://bazarr.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: bazarr-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: bazarr-users
+          values:
+            - bazarr
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

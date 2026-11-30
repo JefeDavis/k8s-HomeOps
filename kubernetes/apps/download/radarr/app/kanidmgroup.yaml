@@ -1,0 +1,13 @@
+# The Kanidm group custom resource definition (CRD) defines a group in Kanidm.
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: radarr-users
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: Radarr Users
+  members:
+    - download-users

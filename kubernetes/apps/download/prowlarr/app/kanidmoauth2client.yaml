@@ -1,0 +1,30 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: prowlarr
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Prowlarr
+  image:
+    url: "http://prowlarr.download.svc.cluster.local:9696/Content/Images/logo.svg"
+  origin: https://prowlarr.internal.${DOMAIN}
+  redirectUrl:
+    - https://prowlarr.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: prowlarr-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: prowlarr-users
+          values:
+            - prowlarr
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

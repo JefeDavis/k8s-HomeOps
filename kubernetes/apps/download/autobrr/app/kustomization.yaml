@@ -7,3 +7,5 @@ resources:
   - ./helmrelease.yaml
   - ./grafanadashboard.yaml
   - ./prometheusrule.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client.yaml

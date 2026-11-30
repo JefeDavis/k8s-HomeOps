@@ -1,0 +1,30 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: lidarr
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Lidarr
+  image:
+    url: "http://lidarr.download.svc.cluster.local:8686/Content/Images/logo.svg"
+  origin: https://lidarr.internal.${DOMAIN}
+  redirectUrl:
+    - https://lidarr.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: lidarr-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: lidarr-users
+          values:
+            - lidarr
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

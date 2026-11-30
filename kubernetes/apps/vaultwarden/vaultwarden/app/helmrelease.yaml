@@ -15,7 +15,7 @@ spec:
     namespace: vaultwarden
   values:
     controllers:
-      *app :
+      main:
         type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
@@ -44,6 +44,8 @@ spec:
               ROCKET_PORT: &port 80
               SIGNUPS_ALLOWED: "false"
               INVITATIONS_ALLOWED: true
+              SSO_ENABLED: true
+              SSO_AUTHORITY: https://auth.${DOMAIN}/oauth2/openid/vaultwarden
               SENDS_ALLOWED: true
               EMERGENCY_ACCESS_ALLOWED: true
               DISABLE_ICON_DOWNLOAD: false
@@ -58,6 +60,8 @@ spec:
             envFrom:
               - secretRef:
                   name: vaultwarden-secret
+              - secretRef:
+                  name: vaultwarden-kanidm-oauth2-credentials
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -91,18 +95,17 @@ spec:
               app.kubernetes.io/name: *app
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           http:
             port: *port
 
     route:
-      *app :
+      main:
         enabled: true
         kind: HTTPRoute
         annotations:
@@ -117,7 +120,6 @@ spec:
         rules:
           - backendRefs:
               - kind: Service
-                identifier: *app
                 port: http
             matches:
               - path:
