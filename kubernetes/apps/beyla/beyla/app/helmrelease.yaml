@@ -27,7 +27,7 @@ spec:
         cpu: 10m
         memory: 512Mi
       limits:
-        memory: 768Mi
+        memory: 1Gi
     # Per-node K8s metadata informer instead of the shared cache Deployment (3-node cluster).
     k8sCache:
       replicas: 0
