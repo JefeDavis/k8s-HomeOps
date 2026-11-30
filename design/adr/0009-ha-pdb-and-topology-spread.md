@@ -17,24 +17,26 @@ causes failures, not where it only causes delay.
 
 ## Decision
 
-Give every platform workload a PDB, run the HA-critical categories with two or more replicas plus
-hostname topology spread, and leave leader-elected reconcilers single.
+Give every workload both a PDB and hostname topology spread regardless of replica count, run the
+HA-critical categories with two or more replicas, and leave leader-elected reconcilers single.
 
-- **A `PodDisruptionBudget` on every platform workload.**
-  - Single-replica (leader-elected) controllers use `maxUnavailable: 1`, which permits the pod to
-    be evicted so a drain makes progress.
+- **A `PodDisruptionBudget` on every workload.**
+  - Single-replica workloads use `maxUnavailable: 1`, which permits the pod to be evicted so a
+    drain makes progress.
   - Multi-replica fail-closed webhooks use `minAvailable: 1` (e.g. cert-manager and
     external-secrets webhooks, kyverno admission at 3 replicas), so admission always has a live
     backend.
-- **Two or more replicas + topology spread for the HA-critical categories:** the request path and
-  admission (coredns ×2, metrics-server ×2, the envoy-gateway data plane ×2, cert-manager webhook
-  ×2, external-secrets ×2, kyverno admission ×3, istiod).
-- **Topology spread across nodes** on every multi-replica Deployment:
-  `maxSkew: 1`, `topologyKey: kubernetes.io/hostname`, `matchLabelKeys: [pod-template-hash]`,
-  `whenUnsatisfiable: DoNotSchedule` (hard).
+- **Topology spread across nodes on every workload, single-replica included:**
+  `maxSkew: 1`, `topologyKey: kubernetes.io/hostname`, `whenUnsatisfiable: DoNotSchedule` (hard),
+  with a `labelSelector` (or `matchLabelKeys: [pod-template-hash]` on a Deployment) matching the
+  app's pods. On a single replica the constraint is a no-op that costs nothing and keeps the
+  posture uniform; as soon as the app scales, one-per-node placement is already guaranteed.
+- **Two or more replicas for the HA-critical categories:** the request path and admission
+  (coredns ×2, metrics-server ×2, the envoy-gateway data plane ×2, cert-manager webhook ×2,
+  external-secrets ×2, kyverno admission ×3, istiod).
 - **Single replica for leader-elected reconcilers** (cert-manager controller, external-secrets
-  operator where applicable, the Flux controllers, reloader, resume operator), guarded only by the
-  base PDB.
+  operator where applicable, the Flux controllers, reloader, resume operator, trust-manager, the
+  kanidm operator), still carrying the base PDB and topology spread.
 - **DaemonSets** (cilium, alloy-logs, spegel) are inherently one-per-node; cilium's PDB uses a
   percentage (`maxUnavailable: 25%`).
 
