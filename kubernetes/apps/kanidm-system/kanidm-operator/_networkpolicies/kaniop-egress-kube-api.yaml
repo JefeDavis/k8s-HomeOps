@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kaniop-egress-kube-api
+  namespace: kanidm-system
+spec:
+  description: >-
+    Allows the kaniop operator (and its CRD-apply hook Job) to reach the API server to
+    reconcile Kanidm custom resources and the StatefulSets/Services they own.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kaniop
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

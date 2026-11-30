@@ -1,0 +1,91 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: Kanidm
+metadata:
+  name: kanidm
+  namespace: kanidm-system
+  labels:
+    app.kubernetes.io/name: kanidm
+    app.kubernetes.io/instance: kanidm
+spec:
+  domain: auth.${DOMAIN}
+  image: docker.io/kanidm/server:1.12.2@sha256:555618fc71aa5cbbacf0041136f8a5430615ee215d677386594726abcc18dbf0
+  logLevel: info
+  tlsSecretName: kanidm-tls
+  mailSender:
+    relay: smtp://smtp-relay.network.svc.cluster.local:2525
+    fromAddress: kanidm@${DOMAIN}
+    smtpCaBundleRef:
+      name: internal-ca
+      key: ca.crt
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
+  env:
+    - name: KANIDM_TRUST_X_FORWARD_FOR
+      value: "true"
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    fsGroup: 65532
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: kanidm
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+  initContainers:
+    - name: kanidm-generate-replication-config
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+  replicaGroups:
+    - name: main
+      replicas: 2
+      primaryNode: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 256Mi
+        limits:
+          memory: 512Mi
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: kanidm
+              kanidm.kaniop.rs/cluster: kanidm
+  storage:
+    volumeClaimTemplate:
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: ceph-block
+        resources:
+          requests:
+            storage: 2Gi
+  gateway:
+    parentRefs:
+      - group: gateway.networking.k8s.io
+        kind: ListenerSet
+        name: external
+        namespace: gateways
+    hostnames:
+      - auth.${DOMAIN}
+    backendTlsPolicy:
+      validation:
+        wellKnownCaCertificates: System
+        hostname: auth.${DOMAIN}

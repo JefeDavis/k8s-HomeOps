@@ -16,6 +16,7 @@ resources:
   - ./gateways
   - ./home
   - ./istio-system
+  - ./kanidm-system
   - ./kopiur-system
   - ./kube-system
   - ./kyverno-exceptions

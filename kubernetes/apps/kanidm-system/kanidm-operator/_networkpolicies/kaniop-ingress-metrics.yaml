@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kaniop-ingress-metrics
+  namespace: kanidm-system
+spec:
+  description: >-
+    Allows the observability stack to scrape the kaniop operator metrics on 8080.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kaniop
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: alloy
+            k8s:app.kubernetes.io/name: alloy
+            k8s:app.kubernetes.io/instance: alloy-metrics
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

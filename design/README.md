@@ -31,6 +31,7 @@ Design documentation for this cluster.
 | [0013](adr/0013-structured-log-parsing-and-routing.md)      | Per-pod annotations drive structured log parsing in Alloy          |
 | [0014](adr/0014-label-namespace-home-arpa.md)               | Label and annotation namespace under home.arpa                     |
 | [0015](adr/0015-artifactgenerator-external-artifacts.md)    | Per-app ExternalArtifacts from an ArtifactGenerator                |
+| [0016](adr/0016-kanidm-oidc-identity-provider.md)           | Kanidm as the cluster OIDC identity provider                       |
 
 ## Conventions
 

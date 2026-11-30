@@ -1,0 +1,52 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kanidm-operator
+  namespace: kanidm-system
+spec:
+  targetNamespace: kanidm-system
+  interval: 1h
+  path: "./kubernetes/apps/kanidm-system/kanidm-operator/app"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: kanidm-operator
+    namespace: flux-system
+  wait: true
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kanidm-instance
+  namespace: kanidm-system
+spec:
+  targetNamespace: kanidm-system
+  interval: 1h
+  path: "./kubernetes/apps/kanidm-system/kanidm-operator/instance"
+  components:
+    - ../../../../components/kopiur
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: kanidm-operator
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: kanidm
+      KOPIUR_CLAIM: kanidm-data-kanidm-main-0
+      KOPIUR_CAPACITY: 2Gi
+  wait: true
+  dependsOn:
+    - name: kanidm-operator
+      namespace: kanidm-system
+    - name: cert-manager
+      namespace: cert-manager
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: kopiur
+      namespace: kopiur-system
+    - name: trust-manager-bundles
+      namespace: cert-manager
