@@ -38,10 +38,13 @@ Concretely:
 - **Flip the leaves.** Every `ks.yaml` under `kubernetes/apps/**` except the flux stack points at
   `kind: ExternalArtifact, name: <app>, namespace: flux-system`. Because the artifacts live in
   `flux-system`, only the `kind` and `name` change.
-- **The flux stack stays on Git.** `flux-system/flux` (flux-operator / flux-instance /
-  flux-webhook) keeps `GitRepository/k8s-homeops`: source-watcher and the generator manifest live
-  inside the flux-instance stack, so reconciling that stack from an artifact it is itself
-  responsible for producing would be a bootstrap cycle.
+- **The generator-bearing stacks stay on Git.** `flux-operator` and `flux-instance` keep
+  `GitRepository/k8s-homeops`: source-watcher and the generator manifest live inside the
+  flux-instance stack, so reconciling them from an artifact they are themselves responsible for
+  producing would be a bootstrap cycle. `flux-webhook` has no such cycle (it `dependsOn`
+  flux-instance and gateways, so by the time it reconciles the generator is up and the `flux`
+  artifact exists), so it reads from `ExternalArtifact/flux` like any other leaf, with
+  `retryInterval` covering the first-apply race.
 - **Capture names must be valid.** `pathPattern` matches every directory at the `{namespace}/{app}`
   depth and has **no discovery-level exclude**; a captured directory name that violates Kubernetes
   label-value rules (e.g. a leading underscore) fails the whole generator terminally. The two
@@ -101,9 +104,10 @@ Concretely:
   consistent with already hand-authoring each namespace's `kustomization.yaml` and `namespace.yaml`,
   and it keeps the whole tree offline-validatable by `flate` (unlike a root-patch injection, which
   `flate` cannot model).
-- **Idle artifacts.** The generator also emits artifacts for directories nothing consumes:
-  `flux` (the flux stack, which stays on Git) and `shelfarr` (a stack present but not wired into its
-  namespace `kustomization.yaml`). They are valid and harmless, just unused.
+- **Idle artifacts.** The generator emits a `flux` artifact (consumed by `flux-webhook`; the
+  `flux-operator`/`flux-instance` stacks in the same directory stay on Git) and a `shelfarr`
+  artifact (a stack present but not wired into its namespace `kustomization.yaml`, so nothing
+  consumes it). The latter is valid and harmless, just unused.
 - **Version floor.** The cluster now requires flux-operator/flux-instance `>= 0.64.0` and a Flux
   distribution new enough to serve `source.extensions.fluxcd.io`. Offline validation requires a
   `flate` that understands `ArtifactGenerator` (0.8.0 works).
