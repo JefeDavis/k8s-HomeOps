@@ -19,7 +19,7 @@ spec:
       existingSecretKey: api-key
 
     configs:
-      existingConfigMap: recyclarr-configmap
+      existingConfigMap: recyclarr-config
 
     settings:
       content: |
