@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: trust-manager-ingress-metrics
+  namespace: cert-manager
+spec:
+  description: >-
+    Allows the observability stack to scrape trust-manager metrics on 9402.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: trust-manager
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: alloy
+            k8s:app.kubernetes.io/name: alloy
+            k8s:app.kubernetes.io/instance: alloy-metrics
+      toPorts:
+        - ports:
+            - port: "9402"
+              protocol: TCP

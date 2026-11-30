@@ -6,5 +6,7 @@ resources:
   # Pre Flux-Kustomizations
   - ./namespace.yaml
   - ./cert-manager/_networkpolicies/
+  - ./trust-manager/_networkpolicies/
   # Flux-Kustomizations
   - ./cert-manager/ks.yaml
+  - ./trust-manager/ks.yaml

@@ -1,0 +1,8 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./trust-manager-egress-kube-api.yaml
+  - ./trust-manager-webhook-ingress-kube-api.yaml
+  - ./trust-manager-ingress-metrics.yaml

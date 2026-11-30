@@ -5,4 +5,6 @@ kind: Kustomization
 resources:
   - ./clusterissuer-letsencrypt-prod.yaml
   - ./clusterissuer-letsencrypt-staging.yaml
+  - ./certificate-internal-ca.yaml
+  - ./clusterissuer-internal-ca.yaml
   - ./secret-cloudflare-api-token.sops.yaml

@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: trust-manager
+  namespace: cert-manager
+spec:
+  targetNamespace: cert-manager
+  interval: 1h
+  path: "./kubernetes/apps/cert-manager/trust-manager/app"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: trust-manager
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: cert-manager
+      namespace: cert-manager
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: trust-manager-bundles
+  namespace: cert-manager
+spec:
+  targetNamespace: cert-manager
+  interval: 1h
+  path: "./kubernetes/apps/cert-manager/trust-manager/bundle"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: trust-manager
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: trust-manager
+      namespace: cert-manager
