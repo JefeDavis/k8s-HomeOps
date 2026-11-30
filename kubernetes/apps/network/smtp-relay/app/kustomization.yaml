@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
+  - ./certificate.yaml
   - ./listenerset.yaml
   - ./tcproute.yaml
   - ./secret-smtp-relay.sops.yaml

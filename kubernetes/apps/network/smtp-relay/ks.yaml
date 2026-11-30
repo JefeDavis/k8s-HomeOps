@@ -18,3 +18,5 @@ spec:
   dependsOn:
     - name: gateways
       namespace: gateways
+    - name: cert-manager
+      namespace: cert-manager

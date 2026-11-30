@@ -1,0 +1,15 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: smtp-relay-tls
+  namespace: network
+spec:
+  secretName: smtp-relay-tls
+  dnsNames:
+    - smtp-relay.network.svc.cluster.local
+    - smtp-relay.network.svc
+    - smtp-relay.network
+  issuerRef:
+    kind: ClusterIssuer
+    name: internal-ca

@@ -6,9 +6,9 @@ metadata:
   namespace: network
 spec:
   description: >-
-    Allows vaultwarden to submit mail to smtp-relay on 2525. Off-cluster senders arrive via the
-    internal gateway's TCPRoute and are covered by the clusterwide allow-ingress-internal-gateway
-    policy.
+    Allows vaultwarden and the kanidm mail-sender to submit mail to smtp-relay on 2525. Off-cluster
+    senders arrive via the internal gateway's TCPRoute and are covered by the clusterwide
+    allow-ingress-internal-gateway policy.
   endpointSelector:
     matchLabels:
       k8s:app.kubernetes.io/name: smtp-relay
@@ -17,6 +17,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: vaultwarden
             k8s:app.kubernetes.io/name: vaultwarden
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kanidm-system
+            k8s:app.kubernetes.io/name: kanidm-mail-sender
       toPorts:
         - ports:
             - port: "2525"
