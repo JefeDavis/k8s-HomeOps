@@ -12,6 +12,9 @@ spec:
   image: docker.io/kanidm/server:1.12.2@sha256:555618fc71aa5cbbacf0041136f8a5430615ee215d677386594726abcc18dbf0
   logLevel: info
   tlsSecretName: kanidm-tls
+  groupNamespaceSelector: {}
+  oauth2ClientNamespaceSelector: {}
+  serviceAccountNamespaceSelector: {}
   mailSender:
     relay: smtp://smtp-relay.network.svc.cluster.local:2525
     fromAddress: kanidm@${DOMAIN}
