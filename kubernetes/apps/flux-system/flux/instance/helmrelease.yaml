@@ -25,7 +25,6 @@ spec:
         - source-watcher
       sync:
         kind: GitRepository
-        name: k8s-homeops
         url: https://github.com/JefeDavis/k8s-homeops.git
         ref: refs/heads/main
         path: kubernetes
@@ -91,7 +90,7 @@ spec:
             target:
               group: kustomize.toolkit.fluxcd.io
               kind: Kustomization
-              name: k8s-homeops
+              name: flux-system
 
           # Namespace scope label + Pod Security enforce (flux-system's labels are owned by the
           # FluxInstance, not the homestead namespace lib; both flux-system modules declare

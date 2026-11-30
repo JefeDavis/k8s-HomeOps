@@ -8,3 +8,4 @@ resources:
   - ./flux/_networkpolicies/
   # Flux-Kustomizations
   - ./flux/ks.yaml
+  - ./artifactgenerator.yaml

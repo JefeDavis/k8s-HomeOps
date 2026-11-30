@@ -9,7 +9,7 @@ spec:
   sources:
     - alias: repo
       kind: GitRepository
-      name: k8s-homeops
+      name: flux-system
   pathPattern: "@repo/kubernetes/apps/{namespace}/{app}"
   artifacts:
     - name: "{app}"
