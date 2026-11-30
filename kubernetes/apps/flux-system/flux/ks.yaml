@@ -54,8 +54,8 @@ spec:
   path: "./kubernetes/apps/flux-system/flux/webhook"
   prune: false # Never delete this
   sourceRef:
-    kind: GitRepository
-    name: k8s-homeops
+    kind: ExternalArtifact
+    name: flux
     namespace: flux-system
   wait: false
   dependsOn:
