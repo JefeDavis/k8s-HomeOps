@@ -36,9 +36,15 @@ spec:
               QUI__LOG_LEVEL: INFO
               QUI__ALLOWED_HOSTS: "qui.internal.${DOMAIN},qui.download.svc.cluster.local,qui.download.svc,qui"
               QUI__DISABLE_SELF_UPDATE: "true"
-              QUI__AUTH_DISABLED: "true"
-              QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA: "true"
-              QUI__AUTH_DISABLED_ALLOWED_CIDRS: 10.77.0.0/24,172.22.0.0/16
+              QUI__OIDC_ENABLED: true
+              QUI__OIDC_DISABLE_BUILT_IN_LOGIN: true
+              QUI__OIDC_ISSUER: https://auth.${DOMAIN}/oauth2/openid/qui
+              QUI__OIDC_REDIRECT_URL: https://qui.internal.${DOMAIN}/api/auth/oidc/callback
+              QUI__OIDC_CLIENT_ID: qui
+              QUI__OIDC_CLIENT_SECRET:
+                secretKeyRef:
+                  name: qui-kanidm-oauth2-credentials
+                  key: CLIENT_SECRET
               QUI__SESSION_SECRET:
                 valueFrom:
                   secretKeyRef:

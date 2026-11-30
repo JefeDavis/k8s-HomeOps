@@ -1,0 +1,30 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: sonarr
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Sonarr
+  image:
+    url: http://sonarr.download.svc.cluster.local:8989/Content/Images/logo.svg
+  origin: https://sonarr.internal.${DOMAIN}
+  redirectUrl:
+    - https://sonarr.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: sonarr-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: sonarr-users
+          values:
+            - sonarr
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

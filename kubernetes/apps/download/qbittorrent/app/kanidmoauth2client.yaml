@@ -1,0 +1,30 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: qbittorrent
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: qbittorrent
+  image:
+    url: "http://qbittorrent.download.svc.cluster.local:8080/images/qbittorrent-tray.svg"
+  origin: https://qbittorrent.internal.${DOMAIN}
+  redirectUrl:
+    - https://qbittorrent.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: qbittorrent-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: qbittorrent-users
+          values:
+            - qbittorrent
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

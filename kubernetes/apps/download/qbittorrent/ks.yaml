@@ -31,3 +31,5 @@ spec:
       namespace: download
     - name: download-storage
       namespace: download
+    - name: kanidm-instance
+      namespace: kanidm-system

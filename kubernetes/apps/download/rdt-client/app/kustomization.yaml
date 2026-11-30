@@ -6,3 +6,6 @@ resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
   - ./secret-rdt-client.sops.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client.yaml
+  - ./securitypolicy.yaml

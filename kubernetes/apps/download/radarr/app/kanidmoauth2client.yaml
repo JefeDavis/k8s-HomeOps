@@ -1,0 +1,30 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: radarr
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Radarr
+  image:
+    url: http://radarr.download.svc.cluster.local:7878/Content/Images/logo.svg
+  origin: https://radarr.internal.${DOMAIN}
+  redirectUrl:
+    - https://radarr.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: radarr-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: radarr-users
+          values:
+            - radarr
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

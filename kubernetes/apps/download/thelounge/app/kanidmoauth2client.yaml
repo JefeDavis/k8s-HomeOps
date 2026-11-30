@@ -1,0 +1,30 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: thelounge
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: TheLounge
+  image:
+    url: http://thelounge.download.svc.cluster.local:9000/img/logo-vertical-transparent-bg-inverted.svg
+  origin: https://thelounge.internal.${DOMAIN}
+  redirectUrl:
+    - https://thelounge.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: thelounge-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: thelounge-users
+          values:
+            - thelounge
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

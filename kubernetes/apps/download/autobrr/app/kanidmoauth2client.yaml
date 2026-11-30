@@ -1,0 +1,27 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: autobrr
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Autobrr
+  image:
+    url: "http://autobrr.download.svc.cluster.local:7474/logo192.png"
+  origin: https://autobrr.internal.${DOMAIN}
+  redirectUrl:
+    - https://autobrr.internal.${DOMAIN}/api/auth/oidc/callback
+  scopeMap:
+    - group: autobrr-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: autobrr-users
+          values:
+            - autobrr
+  preferShortUsername: true
+  strictRedirectUrl: true

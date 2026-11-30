@@ -5,3 +5,6 @@ kind: Kustomization
 resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client.yaml
+  - ./securitypolicy.yaml

@@ -15,7 +15,7 @@ spec:
     namespace: download
   values:
     controllers:
-      *app :
+      main:
         type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
@@ -149,18 +149,17 @@ spec:
               app.kubernetes.io/name: *app
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           http:
             port: *port
 
     route:
-      *app :
+      main:
         enabled: true
         kind: HTTPRoute
         annotations:
@@ -173,9 +172,9 @@ spec:
         hostnames:
           - qbittorrent.internal.${DOMAIN}
         rules:
-          - backendRefs:
+          - name: main
+            backendRefs:
               - kind: Service
-                identifier: *app
                 port: http
             matches:
               - path:
@@ -188,35 +187,35 @@ spec:
         hostPath: /dev/net/tun
         hostPathType: CharDevice
         advancedMounts:
-          *app :
+          main:
             gluetun:
               - path: /dev/net/tun
 
       config:
         existingClaim: ${KOPIUR_CLAIM}
         advancedMounts:
-          *app :
+          main:
             *app :
               - path: /config
 
       media:
         existingClaim: media-nfs
         advancedMounts:
-          *app :
+          main:
             *app :
               - path: /media
 
       run:
         type: emptyDir
         advancedMounts:
-          *app :
+          main:
             *app :
               - path: /run
 
       tmp:
         type: emptyDir
         advancedMounts:
-          *app :
+          main:
             gluetun:
               - path: /tmp/gluetun
             *app :

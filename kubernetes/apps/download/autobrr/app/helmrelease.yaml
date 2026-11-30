@@ -15,7 +15,7 @@ spec:
     namespace: download
   values:
     controllers:
-      *app :
+      main:
         type: deployment
         strategy: Recreate
         annotations:
@@ -35,11 +35,18 @@ spec:
               AUTOBRR__PORT: &port 7474
               AUTOBRR__LOG_LEVEL: INFO
               AUTOBRR__CHECK_FOR_UPDATES: "false"
-              AUTOBRR__AUTH_DISABLED: "true"
-              AUTOBRR__AUTH_DISABLED_ACKNOWLEDGEMENT: I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA
               AUTOBRR__AUTH_ALLOWED_PEER_CIDRS: 10.77.0.0/24,172.22.0.0/16
               AUTOBRR__AUTH_ALLOWED_HOSTS: "autobrr.internal.${DOMAIN},autobrr.download.svc.cluster.local,autobrr.download.svc,autobrr"
               AUTOBRR__CORS_ALLOWED_ORIGINS: "https://autobrr.internal.${DOMAIN}"
+              AUTOBRR__OIDC_ENABLED: true
+              AUTOBRR__OIDC_DISABLE_BUILT_IN_LOGIN: true
+              AUTOBRR__OIDC_ISSUER: https://auth.${DOMAIN}/oauth2/openid/autobrr
+              AUTOBRR__OIDC_REDIRECT_URL: https://autobrr.internal.${DOMAIN}/api/auth/oidc/callback
+              AUTOBRR__OIDC_CLIENT_ID: autobrr
+              AUTOBRR__OIDC_CLIENT_SECRET:
+                secretKeyRef:
+                  name: autobrr-kanidm-oauth2-credentials
+                  key: CLIENT_SECRET
               AUTOBRR__METRICS_ENABLED: "true"
               AUTOBRR__METRICS_HOST: 0.0.0.0
               AUTOBRR__METRICS_PORT: &metricsPort 9074
@@ -118,11 +125,11 @@ spec:
         seccompProfile: { type: "RuntimeDefault" }
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      *app :
+      main:
         ports:
           http:
             port: *port
@@ -130,12 +137,12 @@ spec:
             port: *metricsPort
 
     serviceMonitor:
-      *app :
+      main:
         endpoints:
           - port: metrics
 
     route:
-      *app :
+      main:
         enabled: true
         kind: HTTPRoute
         annotations:
@@ -150,7 +157,6 @@ spec:
         rules:
           - backendRefs:
               - kind: Service
-                identifier: *app
                 port: http
             matches:
               - path:

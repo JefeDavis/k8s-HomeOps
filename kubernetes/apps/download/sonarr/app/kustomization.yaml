@@ -7,3 +7,6 @@ resources:
   - ./helmrelease.yaml
   - ./externalsecret.yaml
   - ./pvc.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client.yaml
+  - ./securitypolicy.yaml

@@ -15,7 +15,7 @@ spec:
     namespace: download
   values:
     controllers:
-      *app :
+      main:
         type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
@@ -120,18 +120,17 @@ spec:
               app.kubernetes.io/name: *app
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           http:
-            port: &port 6500
+            port: 6500
 
     route:
-      *app :
+      main:
         enabled: true
         kind: HTTPRoute
         annotations:
@@ -144,9 +143,9 @@ spec:
         hostnames:
           - rdt.internal.${DOMAIN}
         rules:
-          - backendRefs:
+          - name: main
+            backendRefs:
               - kind: Service
-                identifier: *app
                 port: http
             matches:
               - path:
@@ -159,7 +158,7 @@ spec:
         hostPath: /dev/net/tun
         hostPathType: CharDevice
         advancedMounts:
-          *app :
+          main:
             gluetun:
               - path: /dev/net/tun
 

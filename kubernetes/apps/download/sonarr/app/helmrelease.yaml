@@ -5,6 +5,8 @@ kind: HelmRelease
 metadata:
   name: &app sonarr
   namespace: download
+  annotations:
+    route.home.arpa/hostname: &hostname sonarr.internal.${DOMAIN}
 spec:
   interval: 1h
   chartRef:
@@ -15,7 +17,7 @@ spec:
     mode: enabled
   values:
     controllers:
-      *app :
+      main:
         type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
@@ -93,6 +95,7 @@ spec:
               limits:
                 memory: 512Mi
           exporter:
+            dependsOn: *app
             image:
               repository: ghcr.io/onedr0p/exportarr
               tag: v2.3.0
@@ -133,12 +136,11 @@ spec:
         seccompProfile: { type: "RuntimeDefault" }
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           http:
             port: *port
@@ -148,7 +150,6 @@ spec:
     serviceMonitor:
       metrics:
         enabled: true
-        serviceName: *app
         endpoints:
           - port: metrics
             scheme: http
@@ -157,7 +158,7 @@ spec:
             scrapeTimeout: 10s
 
     route:
-      *app :
+      main:
         enabled: true
         kind: HTTPRoute
         annotations:
@@ -168,16 +169,36 @@ spec:
             name: internal
             namespace: gateways
         hostnames:
-          - sonarr.internal.${DOMAIN}
+          - *hostname
         rules:
-          - backendRefs:
+          - name: main
+            backendRefs:
               - kind: Service
-                identifier: *app
                 port: http
             matches:
               - path:
                   type: PathPrefix
                   value: /
+          - name: pwa
+            backendRefs:
+              - kind: Service
+                port: http
+            matches:
+              - path:
+                  type: Exact
+                  value: /Content/manifest.json
+              - path:
+                  type: PathPrefix
+                  value: /Content/Images/Icons
+            filters:
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  remove:
+                    - X-Auth-Request-User
+                    - X-Auth-Request-Email
+                    - X-Auth-Request-Preferred-Username
+                    - X-Auth-Request-Groups
+                    - X-Auth-Request-Access-Token
 
     persistence:
       config:

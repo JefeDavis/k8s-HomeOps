@@ -5,6 +5,8 @@ kind: HelmRelease
 metadata:
   name: &app bazarr
   namespace: download
+  annotations:
+    route.home.arpa/hostname: &hostname bazarr.internal.${DOMAIN}
 spec:
   interval: 1h
   chartRef:
@@ -15,7 +17,7 @@ spec:
     mode: enabled
   values:
     controllers:
-      *app :
+      main:
         type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
@@ -32,6 +34,7 @@ spec:
             env:
               TZ: ${TIMEZONE}
               BAZARR__PORT: &port 6767
+              BAZARR__HOSTNAME: bazarr
               # Bazarr's native Postgres env vars (read by the app, not BAZARR__ prefixed).
               POSTGRES_ENABLED: "true"
               POSTGRES_HOST: pg-download-rw
@@ -80,18 +83,17 @@ spec:
         seccompProfile: { type: "RuntimeDefault" }
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           http:
             port: *port
 
     route:
-      *app :
+      main:
         enabled: true
         kind: HTTPRoute
         annotations:
@@ -102,16 +104,33 @@ spec:
             name: internal
             namespace: gateways
         hostnames:
-          - bazarr.internal.${DOMAIN}
+          - *hostname
         rules:
-          - backendRefs:
+          - name: main
+            backendRefs:
               - kind: Service
-                identifier: *app
                 port: http
             matches:
               - path:
                   type: PathPrefix
                   value: /
+          - name: pwa
+            backendRefs:
+              - kind: Service
+                port: http
+            matches:
+              - path:
+                  type: Exact
+                  value: /manifest.webmanifest
+            filters:
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  remove:
+                    - X-Auth-Request-User
+                    - X-Auth-Request-Email
+                    - X-Auth-Request-Preferred-Username
+                    - X-Auth-Request-Groups
+                    - X-Auth-Request-Access-Token
 
     persistence:
       config:

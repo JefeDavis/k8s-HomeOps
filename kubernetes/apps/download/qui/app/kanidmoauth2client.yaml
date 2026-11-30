@@ -1,0 +1,27 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: qui
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Qui
+  image:
+    url: "http://qui.download.svc.cluster.local:7476/pwa-192x192.png"
+  origin: https://qui.internal.${DOMAIN}
+  redirectUrl:
+    - https://qui.internal.${DOMAIN}/api/auth/oidc/callback
+  scopeMap:
+    - group: qui-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: qui-users
+          values:
+            - qui
+  preferShortUsername: true
+  strictRedirectUrl: true
