@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cluster-egress-auth
+spec:
+  description: >-
+    Allows workloads opted in with the egress.policy.home.arpa/auth=true label to reach the Kanidm
+    OIDC provider at auth.${DOMAIN} on 443 for server-side OIDC (discovery, token exchange, JWKS).
+    Kanidm is only reachable through the external gateway, so the FQDN resolves to that gateway's LB IP.
+  endpointSelector:
+    matchLabels:
+      k8s:egress.policy.home.arpa/auth: "true"
+  egress:
+    - toFQDNs:
+        - matchName: auth.${DOMAIN}
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

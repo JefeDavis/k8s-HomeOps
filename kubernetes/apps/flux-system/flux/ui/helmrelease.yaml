@@ -28,6 +28,7 @@ spec:
     installCRDs: false
     commonLabels:
       ingress.policy.home.arpa/external-gateway: "true"
+      egress.policy.home.arpa/auth: "true"
     resources:
       requests:
         cpu: 10m

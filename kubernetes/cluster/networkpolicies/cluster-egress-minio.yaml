@@ -1,12 +1,12 @@
 ---
 apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
+kind: CiliumClusterwideNetworkPolicy
 metadata:
-  name: kopiur-mover-egress-minio
-  namespace: kopiur-system
+  name: cluster-egress-minio
 spec:
   description: >-
-    Allows kopiur mover Jobs (central execution) to reach the external MinIO S3 endpoint on 9000.
+    Allows workloads opted in with the egress.policy.home.arpa/minio=true label to reach the external
+    MinIO S3 endpoint on 9000.
   endpointSelector:
     matchLabels:
       k8s:egress.policy.home.arpa/minio: "true"

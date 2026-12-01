@@ -1,17 +1,16 @@
 ---
 apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
+kind: CiliumClusterwideNetworkPolicy
 metadata:
-  name: tempo-egress-objectstore
-  namespace: observability
+  name: cluster-egress-rgw
 spec:
   description: >-
-    Allows Tempo to read and write trace blocks in the Ceph RGW S3 object store
-    (container port 8080 behind the Service's port 80). Tempo pods are labeled
-    egress.policy.home.arpa/rgw=true to satisfy the rgw-ingress policy.
+    Allows workloads opted in with the egress.policy.home.arpa/rgw=true label to reach the Ceph RGW
+    S3 object store (ceph-rgw in rook-ceph, container port 8080). The rgw-ingress policy in rook-ceph
+    admits the same label on the receiving side.
   endpointSelector:
     matchLabels:
-      k8s:app.kubernetes.io/name: tempo
+      k8s:egress.policy.home.arpa/rgw: "true"
   egress:
     - toEndpoints:
         - matchLabels:

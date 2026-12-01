@@ -32,4 +32,3 @@ resources:
 
   # ui
   - ./flux-ui-egress-kube-api.yaml
-  - ./flux-ui-egress-oidc.yaml
