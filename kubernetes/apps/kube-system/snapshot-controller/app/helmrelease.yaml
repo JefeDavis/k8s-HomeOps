@@ -20,5 +20,3 @@ spec:
     monitoring:
       serviceMonitor:
         enabled: true
-    serviceMonitor:
-      create: true
