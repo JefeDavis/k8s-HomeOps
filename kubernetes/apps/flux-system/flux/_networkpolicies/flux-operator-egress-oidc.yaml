@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: flux-operator-egress-oidc
+  namespace: flux-system
+spec:
+  description: >-
+    The flux-operator web UI performs server-side OIDC against Kanidm (discovery, token exchange and
+    JWKS fetch) at auth.${DOMAIN}, so egress to that FQDN on 443 is permitted. The clusterwide
+    allow-dns policy supplies the L7 DNS visibility that lets Cilium resolve the name to IPs.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: flux-operator
+  egress:
+    - toFQDNs:
+        - matchName: auth.${DOMAIN}
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

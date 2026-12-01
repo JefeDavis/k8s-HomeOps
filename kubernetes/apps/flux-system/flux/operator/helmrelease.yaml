@@ -13,7 +13,15 @@ spec:
   interval: 1h
   driftDetection:
     mode: enabled
+  valuesFrom:
+    - kind: Secret
+      name: flux-operator-kanidm-oauth2-credentials
+      valuesKey: CLIENT_SECRET
+      targetPath: web.config.authentication.oauth2.clientSecret
+      optional: true
   values:
+    commonLabels:
+      ingress.policy.home.arpa/external-gateway: "true"
     resources:
       requests:
         cpu: 15m
@@ -25,19 +33,29 @@ spec:
         operator: Exists
     web:
       config:
+        baseURL: https://flux.${DOMAIN}
         authentication:
-          type: Anonymous
-          anonymous:
-            username: flux
-            groups:
-              - flux-admin
+          type: OAuth2
+          oauth2:
+            provider: OIDC
+            issuerURL: https://auth.${DOMAIN}/oauth2/openid/flux-operator
+            clientID: flux-operator
+            clientSecret: ""
+            scopes: [openid, profile, email]
+          impersonation:
+            username: "has(claims.email) ? claims.email : ''"
+            groups: "has(claims.access) ? claims.access : []"
+          validations:
+            - "has(claims.access) && claims.access.exists(a, a == 'flux-admins')"
+        userActions:
+          access: Impersonated
       httpRoute:
         enabled: true
         hostnames:
-          - flux.internal.${DOMAIN}
+          - flux.${DOMAIN}
         parentRefs:
           - kind: ListenerSet
-            name: internal
+            name: external
             namespace: gateways
       networkPolicy:
         create: false

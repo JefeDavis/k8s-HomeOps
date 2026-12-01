@@ -28,4 +28,5 @@ resources:
   # operator
   - ./flux-operator-egress-artifacts.yaml
   - ./flux-operator-egress-kube-api.yaml
+  - ./flux-operator-egress-oidc.yaml
   - ./flux-operator-ingress-metrics.yaml
