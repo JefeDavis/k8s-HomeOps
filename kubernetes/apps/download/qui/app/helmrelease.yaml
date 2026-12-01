@@ -22,7 +22,7 @@ spec:
           reloader.stakater.com/auto: "true"
         pod:
           labels:
-            ingress.policy.home.arpa/internal-gateway: "true"
+            ingress.policy.home.arpa/external-gateway: "true"
         containers:
           app:
             image:
@@ -34,12 +34,12 @@ spec:
               QUI__HOST: 0.0.0.0
               QUI__PORT: &uiport 7476
               QUI__LOG_LEVEL: INFO
-              QUI__ALLOWED_HOSTS: "qui.internal.${DOMAIN},qui.download.svc.cluster.local,qui.download.svc,qui"
+              QUI__ALLOWED_HOSTS: "qui.${DOMAIN},qui.download.svc.cluster.local,qui.download.svc,qui"
               QUI__DISABLE_SELF_UPDATE: "true"
               QUI__OIDC_ENABLED: true
               QUI__OIDC_DISABLE_BUILT_IN_LOGIN: true
               QUI__OIDC_ISSUER: https://auth.${DOMAIN}/oauth2/openid/qui
-              QUI__OIDC_REDIRECT_URL: https://qui.internal.${DOMAIN}/api/auth/oidc/callback
+              QUI__OIDC_REDIRECT_URL: https://qui.${DOMAIN}/api/auth/oidc/callback
               QUI__OIDC_CLIENT_ID: qui
               QUI__OIDC_CLIENT_SECRET:
                 secretKeyRef:
@@ -156,7 +156,7 @@ spec:
             name: internal
             namespace: gateways
         hostnames:
-          - qui.internal.${DOMAIN}
+          - qui.${DOMAIN}
         rules:
           - backendRefs:
               - kind: Service

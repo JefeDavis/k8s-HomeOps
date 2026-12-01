@@ -12,7 +12,7 @@ spec:
     url: "http://qui.download.svc.cluster.local:7476/pwa-192x192.png"
   origin: https://qui.internal.${DOMAIN}
   redirectUrl:
-    - https://qui.internal.${DOMAIN}/api/auth/oidc/callback
+    - https://qui.${DOMAIN}/api/auth/oidc/callback
   scopeMap:
     - group: qui-users
       scopes: [openid, profile, email]
