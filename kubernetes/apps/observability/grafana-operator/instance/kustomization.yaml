@@ -5,3 +5,5 @@ kind: Kustomization
 resources:
   - ./grafana.yaml
   - ./servicemonitor.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client.yaml
