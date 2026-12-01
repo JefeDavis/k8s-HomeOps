@@ -11,7 +11,7 @@ monorepo_root = true
 "aqua:kubernetes/kubernetes/kubectl" = "1.37.2"
 "aqua:helm/helm" = "4.3.2"
 "aqua:helmfile/helmfile" = "1.8.4"
-"github:home-operations/flate" = "0.8.0"
+"github:home-operations/flate" = "latest"
 "github:elsesiy/kubectl-view-secret" = "0.17.0"
 # Git hook runner and the formatters/linters its pre-commit jobs invoke
 # (see .lefthook.toml). `mise install` runs `lefthook install` via the
@@ -22,7 +22,7 @@ monorepo_root = true
 "aqua:zizmorcore/zizmor" = "1.32.0"
 
 [env]
-FLATE_PATH = '{{config_root}}/kubernetes/apps'
+FLATE_PATH = '{{config_root}}/kubernetes'
 MINIJINJA_CONFIG_FILE = "{{config_root}}/.minijinja.toml"
 TALOSCONFIG = "{{config_root}}/talos/clusterconfig/talosconfig"
 KUBECONFIG = "{{config_root}}/kubeconfig"
