@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: external-dns-cloudflare-egress-kube-api
+  namespace: dns-system
+spec:
+  description: >-
+    external-dns-cloudflare watches Gateways, ListenerSets and HTTPRoutes via the Kubernetes API to
+    derive DNS records, so egress to the kube-apiserver on 6443 is permitted.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: external-dns
+      k8s:app.kubernetes.io/instance: external-dns-cloudflare
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

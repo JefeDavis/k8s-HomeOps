@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # Pre Flux-Kustomizations
+  - ./namespace.yaml
+  - ./dynamic-dns/_networkpolicies/
+  - ./external-dns-cloudflare/_networkpolicies/
+  # Flux-Kustomizations
+  - ./dynamic-dns/ks.yaml
+  - ./external-dns-cloudflare/ks.yaml

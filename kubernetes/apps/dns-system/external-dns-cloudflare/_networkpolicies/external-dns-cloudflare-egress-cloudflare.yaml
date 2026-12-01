@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: external-dns-cloudflare-egress-cloudflare
+  namespace: dns-system
+spec:
+  description: >-
+    external-dns-cloudflare manages public DNS records through the Cloudflare API (api.cloudflare.com)
+    over HTTPS, so egress is restricted to that FQDN on 443. The clusterwide allow-dns policy supplies
+    the L7 DNS visibility that lets Cilium resolve the name to IPs.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: external-dns
+      k8s:app.kubernetes.io/instance: external-dns-cloudflare
+  egress:
+    - toFQDNs:
+        - matchName: api.cloudflare.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

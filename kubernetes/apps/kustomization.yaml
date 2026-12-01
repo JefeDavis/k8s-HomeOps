@@ -9,6 +9,7 @@ resources:
   - ./cnpg-system
   - ./dev
   - ./device-system
+  - ./dns-system
   - ./download
   - ./envoy-gateway
   - ./external-secrets

@@ -1,0 +1,138 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app external-dns-cloudflare
+  namespace: dns-system
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: *app
+    namespace: dns-system
+  driftDetection:
+    mode: enabled
+  values:
+    fullnameOverride: *app
+    replicaCount: 1
+
+    image:
+      repository: registry.k8s.io/external-dns/external-dns
+      tag: v0.24.0@sha256:a80a146d2540fa138565e404f0625157271071a06093021f27ae19d8316d10f9
+
+    provider:
+      name: cloudflare
+
+    sources:
+      - gateway-httproute
+    enableGatewayListenerSets: true
+
+    policy: sync
+    registry: txt
+    txtOwnerId: *app
+    txtPrefix: k8s.${CLUSTER_NAME}.%{record_type}-
+
+    domainFilters:
+      - ${DOMAIN}
+
+    interval: 1h
+    triggerLoopOnEvent: true
+
+    logLevel: info
+    logFormat: json
+
+    eventsEmit:
+      - RecordReady
+      - RecordDeleted
+      - RecordError
+
+    extraArgs:
+      - --gateway-namespace=gateways
+      - --gateway-name=external-gateway
+      - --cloudflare-proxied
+      - --exclude-target-net=10.0.0.0/8
+      - --exclude-target-net=172.16.0.0/12
+      - --exclude-target-net=192.168.0.0/16
+      - --force-default-targets
+
+    env:
+      - name: CF_API_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: cloudflare-api-token-secret
+            key: CF_API_TOKEN
+      - name: EXTERNAL_DNS_DEFAULT_TARGETS
+        valueFrom:
+          configMapKeyRef:
+            name: dynamic-dns
+            key: EXTERNAL_DNS_DEFAULT_TARGETS
+
+    podAnnotations:
+      reloader.stakater.com/auto: "true"
+
+    priorityClassName: platform-high
+
+    serviceAccount:
+      create: true
+      automountServiceAccountToken: false
+    automountServiceAccountToken: false
+
+    extraVolumes:
+      - name: kube-api-access
+        projected:
+          defaultMode: 0444
+          sources:
+            - serviceAccountToken:
+                expirationSeconds: 3607
+                path: token
+            - configMap:
+                name: kube-root-ca.crt
+                items:
+                  - key: ca.crt
+                    path: ca.crt
+            - downwardAPI:
+                items:
+                  - path: namespace
+                    fieldRef:
+                      fieldPath: metadata.namespace
+    extraVolumeMounts:
+      - name: kube-api-access
+        mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        readOnly: true
+
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 65532
+      runAsGroup: 65532
+      fsGroup: 65532
+      seccompProfile:
+        type: RuntimeDefault
+
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      runAsUser: 65532
+      runAsGroup: 65532
+      capabilities:
+        drop: ["ALL"]
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 96Mi
+      limits:
+        memory: 192Mi
+
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: external-dns
+            app.kubernetes.io/instance: external-dns-cloudflare
+
+    serviceMonitor:
+      enabled: true

@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dynamic-dns-egress-ifconfig
+  namespace: dns-system
+spec:
+  description: >-
+    The dynamic-dns CronJob queries ifconfig.me over HTTPS once an hour to discover the cluster's
+    current public IPv4, so egress is restricted to that FQDN on 443. The clusterwide allow-dns
+    policy supplies the L7 DNS visibility that lets Cilium resolve the name to IPs.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: dynamic-dns
+  egress:
+    - toFQDNs:
+        - matchName: ifconfig.me
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

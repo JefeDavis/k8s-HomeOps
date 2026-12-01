@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dynamic-dns-egress-kube-api
+  namespace: dns-system
+spec:
+  description: >-
+    The dynamic-dns CronJob applies the discovered public IP into the dynamic-dns ConfigMap via the
+    Kubernetes API, so egress to the kube-apiserver on 6443 is permitted.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: dynamic-dns
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
