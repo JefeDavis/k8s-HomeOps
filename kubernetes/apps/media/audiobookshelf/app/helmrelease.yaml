@@ -24,6 +24,7 @@ spec:
             logs.observability.home.arpa/format: plain
           labels:
             ingress.policy.home.arpa/external-gateway: "true"
+            egress.policy.home.arpa/auth: "true"
         containers:
           *app :
             image:

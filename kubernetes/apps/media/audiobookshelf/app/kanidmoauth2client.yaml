@@ -1,0 +1,34 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: audiobookshelf
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Audiobookshelf
+  image:
+    url: http://audiobookshelf.media.svc.cluster.local:80/Logo.png
+  origin: https://audiobookshelf.${DOMAIN}
+  redirectUrl:
+    - https://audiobookshelf.${DOMAIN}/auth/openid/callback
+    - https://audiobookshelf.${DOMAIN}/auth/openid/mobile-redirect
+    - https://audiobookshelf.${DOMAIN}/audiobookshelf/auth/openid/callback
+    - https://audiobookshelf.${DOMAIN}/audiobookshelf/auth/openid/mobile-redirect
+    - audiobookshelf://oauth
+  scopeMap:
+    - group: audiobookshelf-admins
+      scopes: [openid, profile, email, audiobookshelf_role]
+    - group: audiobookshelf-users
+      scopes: [openid, profile, email, audiobookshelf_role]
+  claimMap:
+    - name: audiobookshelf_role
+      joinStrategy: array
+      valuesMap:
+        - group: audiobookshelf-admins
+          values: [admin]
+        - group: audiobookshelf-users
+          values: [user]
+  preferShortUsername: true
+  strictRedirectUrl: true

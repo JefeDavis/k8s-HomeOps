@@ -1,0 +1,26 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: audiobookshelf-admins
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: Audiobookshelf Admins
+  members:
+    - admins
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: audiobookshelf-users
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: Audiobookshelf Users
+  members:
+    - family

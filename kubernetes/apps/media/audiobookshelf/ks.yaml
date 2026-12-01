@@ -29,3 +29,5 @@ spec:
       namespace: kopiur-system
     - name: media-storage
       namespace: media
+    - name: kanidm-instance
+      namespace: kanidm-system
