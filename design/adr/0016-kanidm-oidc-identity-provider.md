@@ -67,12 +67,10 @@ spec that matches this cluster's baseline.
 - **Fits existing conventions with minimal new surface.** The operator/instance split mirrors
   `grafana-operator`; TLS reuses the existing cert-manager + `letsencrypt-prod` DNS-01 path; the
   external gateway and WAF already exist ([ADR 0006](0006-gateway-api-ingress-with-coraza-waf.md)). The one genuinely
-  new piece is a reserved hostname and a single network-policy exception for the gateway-to-Kanidm
-  hop: the Kanidm CRD exposes no pod-label hook (the operator sets pod labels statically, and the
-  StatefulSet is not in Git to patch), so the external-gateway ingress is authored as a per-app
-  CiliumNetworkPolicy selecting the operator's existing pod labels directly, rather than opting in
-  via the `ingress.policy.home.arpa/external-gateway` label ([ADR 0014](0014-label-namespace-home-arpa.md)) that the
-  clusterwide policy keys on.
+  new piece is a reserved hostname; the gateway-to-Kanidm hop opts into the clusterwide
+  `cluster-ingress-external-gateway` policy the standard way, via the
+  `ingress.policy.home.arpa/external-gateway` label ([ADR 0014](0014-label-namespace-home-arpa.md)) set through the
+  Kanidm CRD's `spec.podLabels` (Kaniop 0.26.0+), so no per-app CiliumNetworkPolicy is needed.
 
 ## Consequences
 
@@ -90,11 +88,9 @@ spec that matches this cluster's baseline.
   operator mounts a token, because only it calls the Kubernetes API.
 - **Priority classes are split by what each is (ADR 0011).** The operator is a reconciler, so it runs
   at `platform-high` (alongside cert-manager and external-secrets), injected via a HelmRelease
-  `postRenderer` because the chart exposes no `priorityClassName` value. The instance is a different
-  story: the `Kanidm` CRD has no `priorityClassName` field and the server StatefulSet is created by
-  the operator at runtime, so it cannot be patched from git. It therefore runs at `application-default`
-  (the globalDefault) pending upstream support for `priorityClassName` on the CRD, at which point it
-  moves to `platform-high` to match the "identity is an app dependency" placement.
+  `postRenderer` because the chart exposes no `priorityClassName` value. The instance also runs at
+  `platform-high` (identity is an app dependency), set natively through the Kanidm CRD's
+  `spec.priorityClassName` (Kaniop 0.26.0+).
 - **`domain` is immutable.** Kanidm bakes the domain into WebAuthn origins and security-principal
   names, so `auth.${DOMAIN}` cannot be changed after first apply without rebuilding the instance. It
   is chosen deliberately up front.

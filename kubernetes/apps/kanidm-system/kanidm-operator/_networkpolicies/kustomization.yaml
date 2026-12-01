@@ -6,6 +6,3 @@ resources:
   # kaniop operator
   - ./kaniop-egress-kube-api.yaml
   - ./kaniop-ingress-metrics.yaml
-
-  # kanidm instance
-  - ./kanidm-ingress-external-gateway.yaml

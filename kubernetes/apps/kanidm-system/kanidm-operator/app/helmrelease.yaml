@@ -14,10 +14,10 @@ spec:
   values:
     image:
       repository: ghcr.io/pando85/kaniop
-      tag: 0.25.2@sha256:886e58b7a89df34da395e6854b4a75cccf8446cfe48b25a7954de39be344b60e
+      tag: 0.26.0@sha256:1abc04e66bda0a4b69b48c0d43cf9ed6e171a49ecfd9c1eefa67eef0339e0e3b
     dataMoverImage:
       repository: ghcr.io/pando85/kaniop-data-mover
-      tag: 0.25.2@sha256:2e432dc248dc3289a5ce2ce00ad987d4ae52b4b879316dc13ace41718d59f9df
+      tag: 0.26.0@sha256:b249c5137a78f22a428577e6ab44a585d2947fcf11d9f1a2d88d840a38ef2629
     logging:
       level: info
       format: json
