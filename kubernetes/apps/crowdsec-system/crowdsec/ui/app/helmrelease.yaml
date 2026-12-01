@@ -1,0 +1,143 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app crowdsec-web-ui
+  namespace: crowdsec-system
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: *app
+    namespace: crowdsec-system
+  driftDetection:
+    mode: enabled
+  values:
+    controllers:
+      *app :
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            ingress.policy.home.arpa/internal-gateway: "true"
+            egress.policy.home.arpa/auth: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/theduffman85/crowdsec-web-ui
+              tag: 2026.11.14@sha256:d2b8820fcb8c5e5df644087f6f73d0ce50f326e07790f425f0b6cc132e560d19
+            env:
+              TZ: ${TIMEZONE}
+              # LAPI connection (mTLS watcher; ambient mesh also encrypts the channel)
+              CONFIG_INSTANCE_LAPI_URL: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
+              CONFIG_INSTANCE_LAPI_AUTH_TYPE: mtls
+              CONFIG_INSTANCE_LAPI_AUTH_CERT_FILE: /secrets/lapi/tls.crt
+              CONFIG_INSTANCE_LAPI_AUTH_KEY_FILE: /secrets/lapi/tls.key
+              CONFIG_INSTANCE_LAPI_TLS_CA_FILE: /secrets/lapi/ca.crt
+              # Native OIDC SSO (Kanidm); group->role via the access claim
+              CONFIG_AUTH_OIDC_ISSUER_URL: https://auth.${DOMAIN}/oauth2/openid/crowdsec
+              CONFIG_AUTH_OIDC_CLIENT_ID: crowdsec
+              CONFIG_AUTH_OIDC_CLIENT_SECRET_FILE: /secrets/oidc/client-secret
+              CONFIG_AUTH_OIDC_SCOPE: openid profile email
+              CONFIG_AUTH_OIDC_GROUPS_CLAIM: access
+              CONFIG_AUTH_OIDC_ADMIN_GROUPS: "[crowdsec]"
+              CONFIG_AUTH_OIDC_UNMATCHED_ROLE: deny
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: 3000
+                  initialDelaySeconds: 15
+                  periodSeconds: 30
+              readiness: *probe
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 256Mi
+        podDisruptionBudget:
+          maxUnavailable: 1
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      priorityClassName: platform-low
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: *app
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+
+    serviceAccount:
+      *app :
+        automountServiceAccountToken: false
+
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: 3000
+
+    route:
+      app:
+        enabled: true
+        kind: HTTPRoute
+        parentRefs:
+          - kind: ListenerSet
+            name: internal
+            namespace: gateways
+        hostnames:
+          - crowdsec.internal.${DOMAIN}
+        rules:
+          - name: main
+            backendRefs:
+              - kind: Service
+                identifier: app
+                port: http
+            matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+
+    persistence:
+      data:
+        existingClaim: "${KOPIUR_CLAIM}"
+        globalMounts:
+          - path: /app/data
+      lapi-tls:
+        type: secret
+        name: crowdsec-ui-lapi-client-tls
+        globalMounts:
+          - path: /secrets/lapi
+            readOnly: true
+      oidc:
+        type: secret
+        name: crowdsec-kanidm-oauth2-credentials
+        globalMounts:
+          - path: /secrets/oidc
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

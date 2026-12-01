@@ -1,0 +1,33 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-crowdsec
+spec:
+  instances: 3
+  inheritedMetadata:
+    annotations:
+      logs.observability.home.arpa/format: cnpg
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql-minimal-trixie
+    major: 18
+  storage:
+    size: 8Gi
+  resources:
+    requests:
+      cpu: 25m
+      memory: 192Mi
+    limits:
+      memory: 256Mi
+  bootstrap:
+    initdb:
+      database: crowdsec
+      owner: crowdsec
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: pg-${APP}
+        serverName: pg-crowdsec

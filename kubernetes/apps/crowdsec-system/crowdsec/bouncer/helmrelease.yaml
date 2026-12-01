@@ -1,0 +1,110 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app crowdsec-bouncer
+  namespace: crowdsec-system
+spec:
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  chartRef:
+    kind: OCIRepository
+    name: *app
+    namespace: crowdsec-system
+  values:
+    controllers:
+      *app :
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          annotations:
+            logs.observability.home.arpa/format: json
+          labels:
+            # Opt into the external-gateway egress/ingress baseline so the Envoy data plane can reach
+            # this bouncer as its ext_authz backend.
+            ingress.policy.home.arpa/external-gateway: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/kdwils/envoy-proxy-bouncer
+              tag: v0.6.0@sha256:4d7778a4bccb13ecd6d6b732e8d41b82cd3abf729fd552457e02bddf100d23e0
+            env:
+              ENVOY_BOUNCER_SERVER_GRPCPORT: "8080"
+              ENVOY_BOUNCER_SERVER_HTTPPORT: "8081"
+              ENVOY_BOUNCER_SERVER_LOGLEVEL: info
+              ENVOY_BOUNCER_BOUNCER_ENABLED: "true"
+              ENVOY_BOUNCER_BOUNCER_LAPIURL: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
+              ENVOY_BOUNCER_BOUNCER_METRICS: "true"
+              # Phase 1 is remediation only; the AppSec WAF is wired in a later phase.
+              ENVOY_BOUNCER_WAF_ENABLED: "false"
+              ENVOY_BOUNCER_PROMETHEUS_ENABLED: "true"
+              ENVOY_BOUNCER_PROMETHEUS_PORT: "9090"
+              # The LAPI serves mTLS; authenticate with the chart-issued bouncer cert (OU bouncer-ou)
+              # instead of an API key. ca.crt in the same secret validates the LAPI server cert.
+              ENVOY_BOUNCER_BOUNCER_TLS_ENABLED: "true"
+              ENVOY_BOUNCER_BOUNCER_TLS_CERTPATH: /tls/tls.crt
+              ENVOY_BOUNCER_BOUNCER_TLS_KEYPATH: /tls/tls.key
+              ENVOY_BOUNCER_BOUNCER_TLS_CAPATH: /tls/ca.crt
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 8080
+                  initialDelaySeconds: 5
+                  periodSeconds: 20
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness: *probe
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 128Mi
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: *app
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+
+    serviceAccount:
+      *app :
+        automountServiceAccountToken: false
+
+    service:
+      app:
+        controller: *app
+        ports:
+          grpc:
+            port: 8080
+          metrics:
+            port: 9090
+
+    persistence:
+      tls:
+        type: secret
+        name: crowdsec-bouncer-tls
+        globalMounts:
+          - path: /tls
+            readOnly: true

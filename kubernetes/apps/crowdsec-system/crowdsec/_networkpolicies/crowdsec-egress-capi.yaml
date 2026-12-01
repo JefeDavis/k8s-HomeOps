@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crowdsec-egress-capi
+  namespace: crowdsec-system
+spec:
+  description: >-
+    Allows the CrowdSec LAPI to reach the Central API (CAPI) over HTTPS for machine registration,
+    community blocklist (CTI) pulls, and console enrollment. In-cluster flows (bouncer -> LAPI,
+    LAPI -> Postgres) ride the ambient mesh and need no CNI policy.
+  endpointSelector:
+    matchLabels:
+      k8s:k8s-app: crowdsec
+      k8s:type: lapi
+  egress:
+    - toFQDNs:
+        - matchPattern: "*.crowdsec.net"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

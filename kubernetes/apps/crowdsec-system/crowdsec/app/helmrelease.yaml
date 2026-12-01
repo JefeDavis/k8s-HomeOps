@@ -1,0 +1,141 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: crowdsec
+  namespace: crowdsec-system
+spec:
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  chartRef:
+    kind: OCIRepository
+    name: crowdsec
+    namespace: crowdsec-system
+  values:
+    container_runtime: containerd
+    image:
+      repository: mirror.gcr.io/crowdsecurity/crowdsec
+      tag: v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
+
+    # Remediation-only (Phase 1): no log-parsing agent and no AppSec WAF. The LAPI pulls the
+    # CrowdSec community blocklist (CTI) and serves decisions to the Envoy bouncer at the edge.
+    agent:
+      enabled: false
+    appsec:
+      enabled: false
+
+    # cert-manager-issued mTLS for the LAPI. Generates a self-signed root -> Issuer
+    # crowdsec-ca-issuer, the LAPI server cert (crowdsec-lapi-tls), and client certs the LAPI trusts
+    # by OU (agent-ou / bouncer-ou). The Envoy bouncer and the crowdsec-web-ui watcher authenticate
+    # with client certs issued from this CA.
+    tls:
+      enabled: true
+      certManager:
+        enabled: true
+        # appsec-certificate.yaml emits secretTemplate.annotations unconditionally;
+        # empty renders as null and cert-manager rejects it, so keep one entry here
+        secretTemplate:
+          annotations:
+            app.kubernetes.io/managed-by: crowdsec
+
+    config:
+      config.yaml.local: |
+        api:
+          server:
+            auto_registration:
+              enabled: true
+              token: "$${REGISTRATION_TOKEN}"
+              allowed_ranges:
+                - "127.0.0.1/32"
+                - "10.0.0.0/8"
+                - "172.16.0.0/12"
+                - "192.168.0.0/16"
+        db_config:
+          type: postgresql
+          user: crowdsec
+          password: $${DB_PASSWORD}
+          db_name: crowdsec
+          host: pg-crowdsec-rw.crowdsec-system.svc.cluster.local
+          port: 5432
+          sslmode: require
+
+    lapi:
+      enabled: true
+      replicas: 1
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              k8s-app: crowdsec
+              type: lapi
+      deployAnnotations:
+        reloader.stakater.com/auto: "true"
+      podAnnotations:
+        logs.observability.home.arpa/format: plain
+      env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pg-crowdsec-app
+              key: password
+      resources:
+        requests:
+          cpu: 25m
+          memory: 256Mi
+        limits:
+          memory: 512Mi
+      podSecurityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      # The upstream image assembles /etc/crowdsec as root at boot, so runAsNonRoot and
+      # readOnlyRootFilesystem are not possible. Every other control is retained; the namespace is
+      # pinned to the baseline Pod Security level to contain this (see namespace.yaml).
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: false
+        capabilities:
+          drop: ["ALL"]
+      metrics:
+        enabled: true
+        serviceMonitor:
+          enabled: true
+
+  postRenderers:
+    - kustomize:
+        patches:
+          # The chart uses the namespace default ServiceAccount and exposes no automount knob. The
+          # LAPI never calls the Kubernetes API, so drop the standing token (ADR 0012).
+          - target:
+              kind: Deployment
+              name: crowdsec-lapi
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: crowdsec-lapi
+              spec:
+                template:
+                  spec:
+                    automountServiceAccountToken: false
+          # Pin the self-signed CA long and reuse its key on renewal. The chart ships the CA with no
+          # duration (cert-manager's 90d default) and no rotationPolicy, so a CA key rotation would
+          # re-sign the root and invalidate every agent/bouncer client cert that trusts it by CA.
+          - target:
+              kind: Certificate
+              name: crowdsec-ca
+            patch: |
+              apiVersion: cert-manager.io/v1
+              kind: Certificate
+              metadata:
+                name: crowdsec-ca
+              spec:
+                duration: 87600h
+                privateKey:
+                  algorithm: ECDSA
+                  size: 256
+                  rotationPolicy: Never

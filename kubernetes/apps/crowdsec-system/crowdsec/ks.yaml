@@ -1,0 +1,128 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: crowdsec-database
+  namespace: crowdsec-system
+spec:
+  targetNamespace: crowdsec-system
+  commonMetadata:
+    labels:
+      app.kubernetes.io/part-of: &app crowdsec
+  interval: 1h
+  path: "./kubernetes/apps/crowdsec-system/crowdsec/database"
+  components:
+    - ../../../../components/cnpg
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: *app
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+  wait: true
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
+      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+  dependsOn:
+    - name: cloudnative-pg
+      namespace: cnpg-system
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app crowdsec
+  namespace: crowdsec-system
+spec:
+  targetNamespace: crowdsec-system
+  interval: 1h
+  path: "./kubernetes/apps/crowdsec-system/crowdsec/app"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: *app
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: crowdsec-database
+      namespace: crowdsec-system
+    - name: crowdsec-exceptions
+      namespace: crowdsec-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: crowdsec-bouncer
+  namespace: crowdsec-system
+spec:
+  targetNamespace: crowdsec-system
+  interval: 1h
+  path: "./kubernetes/apps/crowdsec-system/crowdsec/bouncer"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: &app crowdsec
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: *app
+      namespace: crowdsec-system
+    - name: gateways
+      namespace: gateways
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: crowdsec-exceptions
+  namespace: crowdsec-system
+spec:
+  targetNamespace: kyverno-exceptions
+  interval: 1h
+  path: "./kubernetes/apps/crowdsec-system/crowdsec/exceptions"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: crowdsec
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: kyverno
+      namespace: kyverno
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app crowdsec-ui
+  namespace: crowdsec-system
+spec:
+  targetNamespace: crowdsec-system
+  interval: 1h
+  path: "./kubernetes/apps/crowdsec-system/crowdsec/ui/app"
+  components:
+    - ../../../../../components/kopiur
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: crowdsec
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+      KOPIUR_CLAIM: crowdsec-web-ui-data
+      KOPIUR_CAPACITY: 2Gi
+  wait: false
+  dependsOn:
+    - name: crowdsec
+      namespace: crowdsec-system
+    - name: kanidm-instance
+      namespace: kanidm-system

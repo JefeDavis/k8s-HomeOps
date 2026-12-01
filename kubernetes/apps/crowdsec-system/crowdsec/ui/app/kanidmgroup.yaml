@@ -1,0 +1,14 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: crowdsec-users
+  namespace: crowdsec-system
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: CrowdSec Web UI Users
+  members:
+    - admins

@@ -4,6 +4,10 @@ kind: Gateway
 metadata:
   name: internal-gateway
   namespace: gateways
+  labels:
+    app.kubernetes.io/name: internal-gateway
+    app.kubernetes.io/instance: internal-gateway
+    app.kubernetes.io/part-of: envoy-gateway
 spec:
   infrastructure:
     annotations:

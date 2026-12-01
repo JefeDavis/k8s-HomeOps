@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: crowdsec-ui-lapi-client
+  namespace: crowdsec-system
+spec:
+  secretName: crowdsec-ui-lapi-client-tls
+  commonName: crowdsec-web-ui
+  subject:
+    organizationalUnits:
+      - agent-ou
+  usages:
+    - client auth
+  issuerRef:
+    name: crowdsec-ca-issuer
+    kind: Issuer

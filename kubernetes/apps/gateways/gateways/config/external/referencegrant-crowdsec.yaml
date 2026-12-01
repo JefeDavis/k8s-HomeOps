@@ -1,0 +1,18 @@
+---
+# Authorizes the CrowdSec SecurityPolicy (in crowdsec-system) to select the external-gateway Gateway
+# across namespaces. Envoy Gateway ignores a cross-namespace targetSelector without a ReferenceGrant
+# in the target (gateway) namespace. Owned here by the gateway, which grants external policies
+# permission to attach.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: crowdsec-securitypolicy
+  namespace: gateways
+spec:
+  from:
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: crowdsec-system
+  to:
+    - group: gateway.networking.k8s.io
+      kind: Gateway

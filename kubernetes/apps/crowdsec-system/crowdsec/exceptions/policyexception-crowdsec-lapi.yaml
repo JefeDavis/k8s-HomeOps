@@ -1,0 +1,25 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: crowdsec-lapi
+  namespace: kyverno-exceptions
+  annotations:
+    policies.kyverno.io/justification: >-
+      The upstream CrowdSec image assembles /etc/crowdsec as root at boot, so the LAPI must run as
+      root. It still drops ALL capabilities, forbids privilege escalation, and uses RuntimeDefault
+      seccomp; running as root is the only restricted deviation (the namespace is pinned to baseline
+      Pod Security for the same reason).
+spec:
+  matchConditions:
+    - expression: >-
+        has(object.metadata.labels) && ("k8s-app" in object.metadata.labels)
+        && object.metadata.labels["k8s-app"] == "crowdsec"
+        && ("type" in object.metadata.labels) && object.metadata.labels["type"] == "lapi"
+      name: match-labels
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: require-run-as-nonroot
+    - kind: ValidatingPolicy
+      name: require-run-as-non-root-user
+  reportResult: skip

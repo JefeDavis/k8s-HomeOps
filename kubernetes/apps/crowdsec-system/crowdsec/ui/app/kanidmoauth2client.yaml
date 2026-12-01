@@ -1,0 +1,31 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: crowdsec
+  namespace: crowdsec-system
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: CrowdSec
+  origin: https://crowdsec.internal.${DOMAIN}
+  image:
+    url: http://crowdsec-web-ui.crowdsec-system.svc.cluster.local:3000/android-chrome-192x192.png
+  redirectUrl:
+    - https://crowdsec.internal.${DOMAIN}/api/auth/oidc/callback
+  scopeMap:
+    - group: crowdsec-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: crowdsec-users
+          values:
+            - crowdsec
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret
