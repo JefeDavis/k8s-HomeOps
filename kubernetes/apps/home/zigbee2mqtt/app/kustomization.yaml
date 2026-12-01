@@ -6,6 +6,9 @@ resources:
   - ./ocirepo.yaml
   - ./secret-zigbee2mqtt.sops.yaml
   - ./helmrelease.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client.yaml
+  - ./securitypolicy.yaml
 configMapGenerator:
   - name: zigbee2mqtt-loki-rules
     files:

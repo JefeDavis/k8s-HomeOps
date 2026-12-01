@@ -179,7 +179,8 @@ spec:
         hostnames:
           - zigbee.internal.${DOMAIN}
         rules:
-          - backendRefs:
+          - name: main
+            backendRefs:
               - kind: Service
                 identifier: *app
                 port: http

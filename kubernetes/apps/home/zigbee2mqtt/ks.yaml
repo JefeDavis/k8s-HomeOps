@@ -27,3 +27,5 @@ spec:
       namespace: home
     - name: kopiur-repository
       namespace: kopiur-system
+    - name: kanidm-instance
+      namespace: kanidm-system

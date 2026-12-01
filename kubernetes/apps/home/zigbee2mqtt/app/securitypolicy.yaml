@@ -1,0 +1,47 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: zigbee2mqtt
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: zigbee2mqtt
+      sectionName: main
+  oidc:
+    provider:
+      issuer: https://auth.${DOMAIN}/oauth2/openid/zigbee2mqtt
+    clientID: zigbee2mqtt
+    clientSecret:
+      name: zigbee2mqtt-kanidm-oauth2-credentials
+    redirectURL: https://zigbee.internal.${DOMAIN}/oauth2/callback
+    logoutPath: /oauth2/logout
+    scopes: [openid, profile, email]
+    cookieNames:
+      accessToken: oidc-access-token
+      idToken: oidc-id-token
+  jwt:
+    providers:
+      - name: kanidm
+        issuer: https://auth.${DOMAIN}/oauth2/openid/zigbee2mqtt
+        audiences:
+          - zigbee2mqtt
+        extractFrom:
+          cookies:
+            - oidc-id-token
+        remoteJWKS:
+          uri: https://auth.${DOMAIN}/oauth2/openid/zigbee2mqtt/public_key.jwk
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allowed-access
+        action: Allow
+        principal:
+          jwt:
+            provider: kanidm
+            claims:
+              - name: access
+                valueType: StringArray
+                values:
+                  - zigbee2mqtt
