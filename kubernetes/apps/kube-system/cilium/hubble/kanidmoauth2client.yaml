@@ -1,0 +1,31 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: hubble
+  namespace: kube-system
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Hubble
+  origin: https://hubble.internal.${DOMAIN}
+  image:
+    url: http://hubble-ui.kube-system.svc.cluster.local:80/favicon-32x32.png
+  redirectUrl:
+    - https://hubble.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: hubble-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: hubble-users
+          values:
+            - hubble
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

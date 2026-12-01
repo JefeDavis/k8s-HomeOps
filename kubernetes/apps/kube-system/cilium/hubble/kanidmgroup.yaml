@@ -1,0 +1,14 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: hubble-users
+  namespace: kube-system
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: Hubble UI Users
+  members:
+    - admins

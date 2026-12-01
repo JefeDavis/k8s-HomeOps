@@ -7,5 +7,4 @@ resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
   - ./bgpconfig.yaml
-  - ./httproute.yaml
   - ./grafanadashboard.yaml

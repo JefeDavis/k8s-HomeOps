@@ -19,7 +19,8 @@ spec:
       name: internal
       namespace: gateways
   rules:
-    - backendRefs:
+    - name: main
+      backendRefs:
         - kind: Service
           name: hubble-ui
           port: 80

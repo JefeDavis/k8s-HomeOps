@@ -219,32 +219,7 @@ spec:
           serviceMonitor:
             enabled: true
       ui:
-        enabled: true
-        rollOutPods: true
-        podAnnotations:
-          logs.observability.home.arpa/format: nginx
-        podLabels:
-          ingress.policy.home.arpa/internal-gateway: "true"
-
-        priorityClassName: platform-low
-        frontend:
-          resources:
-            requests:
-              cpu: 10m
-              memory: 64Mi
-            limits:
-              memory: 128Mi
-        backend:
-          resources:
-            requests:
-              cpu: 50m
-              memory: 128Mi
-            limits:
-              memory: 256Mi
-          # The backend lists namespaces/pods/services via the kube API, so it still needs a token even
-          # though serviceAccounts.ui.automount disables the auto-mounted one. Mount a projected token.
-          extraVolumes: *serviceAccountVolumes
-          extraVolumeMounts: *serviceAccountMounts
+        enabled: false
     tls:
       secretsNamespace:
         create: false

@@ -1,0 +1,89 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hubble-ui
+  namespace: kube-system
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: hubble-ui
+    namespace: kube-system
+  driftDetection:
+    mode: enabled
+  values:
+    agent: false
+    operator:
+      enabled: false
+    envoy:
+      enabled: false
+    envoyConfig:
+      enabled: false
+    ingressController:
+      enabled: false
+    gatewayAPI:
+      enabled: false
+    bgpControlPlane:
+      enabled: false
+    tls:
+      secretsNamespace:
+        create: false
+    serviceAccounts:
+      ui:
+        automount: false
+    hubble:
+      enabled: false
+      relay:
+        enabled: false
+      ui:
+        enabled: true
+        standalone:
+          enabled: true
+        rollOutPods: true
+        priorityClassName: platform-low
+        podAnnotations:
+          logs.observability.home.arpa/format: nginx
+        podLabels:
+          ingress.policy.home.arpa/internal-gateway: "true"
+        podDisruptionBudget:
+          enabled: true
+          maxUnavailable: 1
+        frontend:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+        backend:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          extraVolumes:
+            - name: serviceaccount-token
+              projected:
+                defaultMode: 0444
+                sources:
+                  - serviceAccountToken:
+                      expirationSeconds: 3607
+                      path: token
+                  - configMap:
+                      name: kube-root-ca.crt
+                      items:
+                        - key: ca.crt
+                          path: ca.crt
+                  - downwardAPI:
+                      items:
+                        - path: namespace
+                          fieldRef:
+                            apiVersion: v1
+                            fieldPath: metadata.namespace
+          extraVolumeMounts:
+            - name: serviceaccount-token
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
