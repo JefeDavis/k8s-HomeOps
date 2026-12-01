@@ -29,3 +29,7 @@ resources:
   - ./flux-operator-egress-artifacts.yaml
   - ./flux-operator-egress-kube-api.yaml
   - ./flux-operator-ingress-metrics.yaml
+
+  # ui
+  - ./flux-ui-egress-kube-api.yaml
+  - ./flux-ui-egress-oidc.yaml

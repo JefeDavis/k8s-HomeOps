@@ -33,6 +33,19 @@ spec:
           app.kubernetes.io/name: flux
       kustomize:
         patches:
+          # Add  root substitutions
+          - patch: |-
+              - op: add
+                path: /spec/postBuild
+                value:
+                  substituteFrom:
+                    - kind: Secret
+                      name: cluster-secrets
+            target:
+              group: kustomize.toolkit.fluxcd.io
+              kind: Kustomization
+              name: flux-system
+
           # Add Kustomization defaults for all child Kustomizations
           - patch: |-
               - op: add

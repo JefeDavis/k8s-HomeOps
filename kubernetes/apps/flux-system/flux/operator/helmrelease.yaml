@@ -24,23 +24,7 @@ spec:
       - key: CriticalAddonsOnly
         operator: Exists
     web:
-      config:
-        authentication:
-          type: Anonymous
-          anonymous:
-            username: flux
-            groups:
-              - flux-admin
-      httpRoute:
-        enabled: true
-        hostnames:
-          - flux.internal.${DOMAIN}
-        parentRefs:
-          - kind: ListenerSet
-            name: internal
-            namespace: gateways
-      networkPolicy:
-        create: false
+      enabled: false
     extraVolumes:
       - name: serviceaccount-token
         projected:

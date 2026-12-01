@@ -1,0 +1,103 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: flux-ui
+  namespace: flux-system
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: flux-operator
+    namespace: flux-system
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  valuesFrom:
+    - kind: Secret
+      name: flux-kanidm-oauth2-credentials
+      valuesKey: CLIENT_SECRET
+      targetPath: web.config.authentication.oauth2.clientSecret
+    - kind: Secret
+      name: flux-kanidm-oauth2-credentials
+      valuesKey: CLIENT_ID
+      targetPath: web.config.authentication.oauth2.clientID
+  values:
+    nameOverride: flux-ui
+    fullnameOverride: flux-ui
+    installCRDs: false
+    commonLabels:
+      ingress.policy.home.arpa/external-gateway: "true"
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+    priorityClassName: platform-low
+    web:
+      enabled: true
+      serverOnly: true
+      serverReplicas: 1
+      config:
+        baseURL: https://flux.${DOMAIN}
+        authentication:
+          type: OAuth2
+          oauth2:
+            provider: OIDC
+            issuerURL: https://auth.${DOMAIN}/oauth2/openid/flux
+            scopes: [openid, profile, email]
+            impersonation:
+              username: |
+                has(claims.email) ? claims.email : ''
+              groups: |
+                has(claims.access) ? claims.access : []
+            validations:
+              - expression: |
+                  has(claims.access) && claims.access.exists(a, a == 'flux-admins')
+                message: |
+                  not a member of correct group
+        userActions:
+          access: Impersonated
+      httpRoute:
+        enabled: true
+        hostnames:
+          - flux.${DOMAIN}
+        parentRefs:
+          - kind: ListenerSet
+            name: external
+            namespace: gateways
+      networkPolicy:
+        create: false
+    extraVolumes:
+      - name: serviceaccount-token
+        projected:
+          defaultMode: 444
+          sources:
+            - serviceAccountToken:
+                expirationSeconds: 3607
+                path: token
+            - configMap:
+                name: kube-root-ca.crt
+                items:
+                  - key: ca.crt
+                    path: ca.crt
+            - downwardAPI:
+                items:
+                  - path: namespace
+                    fieldRef:
+                      apiVersion: v1
+                      fieldPath: metadata.namespace
+    extraVolumeMounts:
+      - name: serviceaccount-token
+        mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+        readOnly: true
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false

@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: flux-ui-egress-kube-api
+  namespace: flux-system
+spec:
+  description: >-
+    The flux-ui web server reads Flux resources from the Kubernetes API (impersonating the signed-in
+    user), so egress to the kube-apiserver on 6443 is permitted.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: flux-ui
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
