@@ -10,7 +10,7 @@ spec:
   displayname: Qui
   image:
     url: "http://qui.download.svc.cluster.local:7476/pwa-192x192.png"
-  origin: https://qui.internal.${DOMAIN}
+  origin: https://qui.${DOMAIN}
   redirectUrl:
     - https://qui.${DOMAIN}/api/auth/oidc/callback
   scopeMap:
