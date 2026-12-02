@@ -5,9 +5,11 @@ metadata:
   name: crowdsec-allowlist-cscli
   namespace: crowdsec-system
 data:
-  # Points cscli at the LAPI over the network and authenticates with the chart-issued agent-ou client
-  # cert (mTLS) -- no database access, no kubectl. config_paths point at a writable emptyDir because
-  # cscli validates them on startup even though the allowlist commands only hit the LAPI API.
+  # `cscli allowlists` is a local/DB command (it calls require.LAPI, not the API client), so cscli
+  # must run as a local API itself: api.server.enable + db_config pointed at the SAME Postgres the real
+  # LAPI uses. cscli writes allowlists straight to the DB; the LAPI serves them. No server is started
+  # (cscli just runs the command and exits). $$ escapes Flux substitution so cscli expands ${DB_PASSWORD}
+  # from the pod env at runtime.
   config.yaml: |
     common:
       log_media: stdout
@@ -15,13 +17,19 @@ data:
     config_paths:
       config_dir: /tmp/crowdsec
       data_dir: /tmp/crowdsec/data
-      hub_dir: /tmp/crowdsec/hub
-      index_path: /tmp/crowdsec/hub/.index.json
+    db_config:
+      type: postgresql
+      user: crowdsec
+      password: $${DB_PASSWORD}
+      db_name: crowdsec
+      host: pg-crowdsec-rw.crowdsec-system.svc.cluster.local
+      port: 5432
+      sslmode: require
     api:
-      client:
-        credentials_path: /cscli/credentials.yaml
-  credentials.yaml: |
-    url: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
-    ca_cert_path: /certs/ca.crt
-    cert_path: /certs/tls.crt
-    key_path: /certs/tls.key
+      server:
+        enable: true
+        listen_uri: 127.0.0.1:8081
+        # cscli loads the full LAPI config in local mode; point profiles/console at the image's baked
+        # defaults under /staging. No online_client is set, so CAPI (online API) stays disabled.
+        profiles_path: /staging/etc/crowdsec/profiles.yaml
+        console_path: /staging/etc/crowdsec/console.yaml

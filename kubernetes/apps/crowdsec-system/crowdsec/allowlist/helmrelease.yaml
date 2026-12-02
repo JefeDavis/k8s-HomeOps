@@ -38,6 +38,11 @@ spec:
               tag: v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
             env:
               TZ: ${TIMEZONE}
+              DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: pg-crowdsec-app
+                    key: password
             command:
               - /bin/sh
               - -c
@@ -57,10 +62,15 @@ spec:
                 cur_dynamic="$($CS allowlists inspect homeops-dynamic -o json 2>/dev/null | grep -o 'gitops:[0-9a-f]*' | head -n1 | cut -d: -f2 || true)"
 
                 # homeops-static: reconcile only when the CSV changed.
-                if [ "$want_static" != "$cur_static" ]; then
+                # homeops-static: an all-header CSV (<= 1 line) has nothing to add -- skip it. Otherwise
+                # reconcile only when the CSV changed.
+                if [ "$(wc -l < /allowlist/allowlist.csv)" -le 1 ]; then
+                  echo "static allowlist empty; removing homeops-static if present"
+                  $CS allowlists delete homeops-static >/dev/null 2>&1 || true
+                elif [ "$want_static" != "$cur_static" ]; then
                   echo "static allowlist changed; syncing"
                   $CS allowlists delete homeops-static >/dev/null 2>&1 || true
-                  $CS allowlists create homeops-static -d "gitops:$want_static GitOps static allowlist"
+                  $CS allowlists create homeops-static -d "GitOps static allowlist gitops:$want_static"
                   $CS allowlists import homeops-static -i /allowlist/allowlist.csv
                 else
                   echo "static allowlist unchanged; skipping"
@@ -71,7 +81,7 @@ spec:
                   echo "dynamic home IP changed; syncing"
                   $CS allowlists delete homeops-dynamic >/dev/null 2>&1 || true
                   if [ -n "$home" ]; then
-                    $CS allowlists create homeops-dynamic -d "gitops:$want_dynamic home WAN IP"
+                    $CS allowlists create homeops-dynamic -d "home WAN IP gitops:$want_dynamic"
                     $CS allowlists add homeops-dynamic "$home" -d "home WAN IP (dynamic-dns)"
                   fi
                 else
@@ -127,12 +137,6 @@ spec:
         name: crowdsec-allowlist-entries
         globalMounts:
           - path: /allowlist
-            readOnly: true
-      certs:
-        type: secret
-        name: crowdsec-agent-tls
-        globalMounts:
-          - path: /certs
             readOnly: true
       dns:
         type: configMap
