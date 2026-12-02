@@ -5,9 +5,10 @@ kind: Kustomization
 resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
-  - ./certificate.yaml
+  - ./serviceaccount.yaml
   - ./externalsecret.yaml
   - ./backendtlspolicy.yaml
   - ./referencegrant.yaml
   - ./pdb.yaml
+  - ./prometheusrule.yaml
   - ./grafanadashboard.yaml

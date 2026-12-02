@@ -84,6 +84,7 @@ spec:
     defaultPodOptions:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      priorityClassName: platform-low
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname

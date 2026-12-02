@@ -6,16 +6,16 @@ metadata:
   namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
-      The upstream CrowdSec image assembles /etc/crowdsec as root at boot, so the LAPI must run as
-      root. It still drops ALL capabilities, forbids privilege escalation, and uses RuntimeDefault
-      seccomp; running as root is the only restricted deviation (the namespace is pinned to baseline
-      Pod Security for the same reason).
+      The upstream CrowdSec image assembles /etc/crowdsec as root at boot, so the LAPI and the agent
+      must run as root. They still drop ALL capabilities, forbid privilege escalation, and use
+      RuntimeDefault seccomp; running as root is the only restricted deviation (the namespace is
+      pinned to baseline Pod Security for the same reason).
 spec:
   matchConditions:
     - expression: >-
         has(object.metadata.labels) && ("k8s-app" in object.metadata.labels)
         && object.metadata.labels["k8s-app"] == "crowdsec"
-        && ("type" in object.metadata.labels) && object.metadata.labels["type"] == "lapi"
+        && ("type" in object.metadata.labels) && object.metadata.labels["type"] in ["lapi", "agent"]
       name: match-labels
   policyRefs:
     - kind: ValidatingPolicy

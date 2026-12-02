@@ -10,6 +10,7 @@ resources:
   - ./envoyextensionpolicy-crowdsec.yaml
   - ./httproute-redirect.yaml
   - ./podmonitor.yaml
+  - ./rbac-crowdsec-agent.yaml
 
 configMapGenerator:
   - name: envoy-lua-extensions

@@ -5,6 +5,7 @@ metadata:
   name: pg-crowdsec
 spec:
   instances: 3
+  priorityClassName: platform-high
   inheritedMetadata:
     annotations:
       logs.observability.home.arpa/format: cnpg

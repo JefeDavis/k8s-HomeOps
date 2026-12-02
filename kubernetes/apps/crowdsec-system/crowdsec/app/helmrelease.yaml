@@ -13,16 +13,83 @@ spec:
     kind: OCIRepository
     name: crowdsec
     namespace: crowdsec-system
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
   values:
     container_runtime: containerd
     image:
       repository: mirror.gcr.io/crowdsecurity/crowdsec
       tag: v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
 
-    # Remediation-only (Phase 1): no log-parsing agent and no AppSec WAF. The LAPI pulls the
-    # CrowdSec community blocklist (CTI) and serves decisions to the Envoy bouncer at the edge.
     agent:
-      enabled: false
+      enabled: true
+      isDeployment: true
+      priorityClassName: platform-low
+      replicas: 1
+      strategy:
+        type: Recreate
+      hostVarLog: false
+      serviceAccountName: crowdsec-agent
+      lapiURL: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
+      additionalAcquisition:
+        - source: kubernetes
+          namespace: gateways
+          selector: gateway.envoyproxy.io/owning-gateway-name=external-gateway
+          mode: tail
+          labels:
+            type: envoy
+      deploymentAnnotations:
+        reloader.stakater.com/auto: "true"
+      podAnnotations:
+        logs.observability.home.arpa/format: plain
+      env:
+        - name: COLLECTIONS
+          value: >-
+            crowdsecurity/base-http-scenarios
+            crowdsecurity/http-cve
+      resources:
+        requests:
+          cpu: 25m
+          memory: 256Mi
+        limits:
+          memory: 512Mi
+      podSecurityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: false
+        capabilities:
+          drop: ["ALL"]
+      metrics:
+        enabled: true
+        serviceMonitor:
+          enabled: true
+      extraVolumes:
+        - name: kube-api-access
+          projected:
+            defaultMode: 0444
+            sources:
+              - serviceAccountToken:
+                  expirationSeconds: 3607
+                  path: token
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        fieldPath: metadata.namespace
+      extraVolumeMounts:
+        - name: kube-api-access
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          readOnly: true
     appsec:
       enabled: false
 
@@ -32,6 +99,8 @@ spec:
     # with client certs issued from this CA.
     tls:
       enabled: true
+      agent:
+        tlsClientAuth: true
       certManager:
         enabled: true
         # appsec-certificate.yaml emits secretTemplate.annotations unconditionally;
@@ -65,9 +134,48 @@ spec:
           level: full
           listen_addr: 0.0.0.0
           listen_port: 6060
+      parsers:
+        s01-parse:
+          envoy-access-logs.yaml: |
+            filter: "evt.Line.Labels.type == 'envoy' && evt.Line.Raw contains 'downstream_remote_address'"
+            onsuccess: next_stage
+            name: homeops/envoy-logs
+            description: Parse external-gateway Envoy JSON access logs
+            statics:
+              - target: evt.StrTime
+                expression: JsonExtract(evt.Line.Raw, "start_time")
+              - parsed: remote_addr
+                expression: let a = JsonExtract(evt.Line.Raw, "downstream_remote_address"); trim(a[:lastIndexOf(a, ":")], "[]")
+              - parsed: verb
+                expression: JsonExtract(evt.Line.Raw, "method")
+              - parsed: request
+                expression: JsonExtract(evt.Line.Raw, "path")
+              - parsed: status
+                expression: JsonExtract(evt.Line.Raw, "response_code")
+              - parsed: http_user_agent
+                expression: JsonExtract(evt.Line.Raw, "user_agent")
+              - parsed: target_fqdn
+                expression: JsonExtract(evt.Line.Raw, "authority")
+              - meta: service
+                value: http
+              - meta: log_type
+                value: http_access-log
+              - meta: source_ip
+                expression: evt.Parsed.remote_addr
+              - meta: http_status
+                expression: evt.Parsed.status
+              - meta: http_path
+                expression: evt.Parsed.request
+              - meta: http_verb
+                expression: evt.Parsed.verb
+              - meta: http_user_agent
+                expression: evt.Parsed.http_user_agent
+              - meta: target_fqdn
+                expression: evt.Parsed.target_fqdn
 
     lapi:
       enabled: true
+      priorityClassName: platform-high
       replicas: 1
       topologySpreadConstraints:
         - maxSkew: 1
@@ -132,6 +240,38 @@ spec:
                 template:
                   spec:
                     automountServiceAccountToken: false
+          # The agent reads the k8s API (kubernetes acquisition) via a projected short-lived token
+          # mounted by the chart extraVolumes, so the standing auto-mount is dropped (ADR 0012). The
+          # chart exposes no topologySpread knob for the agent, so spread it here (ADR 0009). The
+          # chart gates the wait-for-lapi init container's LAPI_HOST/PORT env to the non-mTLS path, so
+          # with tls.agent.tlsClientAuth it runs `nc ""` and crashes; supply the env here.
+          - target:
+              kind: Deployment
+              name: crowdsec-agent
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: crowdsec-agent
+              spec:
+                template:
+                  spec:
+                    automountServiceAccountToken: false
+                    topologySpreadConstraints:
+                      - maxSkew: 1
+                        topologyKey: kubernetes.io/hostname
+                        whenUnsatisfiable: DoNotSchedule
+                        labelSelector:
+                          matchLabels:
+                            k8s-app: crowdsec
+                            type: agent
+                    initContainers:
+                      - name: wait-for-lapi
+                        env:
+                          - name: LAPI_HOST
+                            value: crowdsec-service.crowdsec-system.svc.cluster.local
+                          - name: LAPI_PORT
+                            value: "8080"
           # Pin the self-signed CA long and reuse its key on renewal. The chart ships the CA with no
           # duration (cert-manager's 90d default) and no rotationPolicy, so a CA key rotation would
           # re-sign the root and invalidate every agent/bouncer client cert that trusts it by CA.

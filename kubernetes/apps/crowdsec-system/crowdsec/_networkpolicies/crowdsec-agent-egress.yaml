@@ -1,0 +1,28 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crowdsec-agent-egress
+  namespace: crowdsec-system
+spec:
+  description: >-
+    The CrowdSec agent reads external-gateway pod logs via the Kubernetes API (kubernetes
+    acquisition) and installs hub collections/parsers at boot. Allow egress to the API server and
+    to the CrowdSec hub CDN. The agent -> LAPI channel rides the ambient mesh and needs no CNI policy.
+  endpointSelector:
+    matchLabels:
+      k8s:k8s-app: crowdsec
+      k8s:type: agent
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    - toFQDNs:
+        - matchPattern: "*.crowdsec.net"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

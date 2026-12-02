@@ -1,0 +1,48 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: crowdsec-rules
+  namespace: crowdsec-system
+spec:
+  groups:
+    - name: crowdsec.lapi
+      rules:
+        - alert: CrowdSecLAPITargetMissing
+          expr: |-
+            absent(up{namespace="crowdsec-system", service=~"crowdsec.*"})
+          for: 10m
+          annotations:
+            summary: >-
+              CrowdSec LAPI metrics target is missing from Prometheus
+          labels:
+            severity: critical
+        - alert: CrowdSecLAPIDown
+          expr: |-
+            up{namespace="crowdsec-system", service=~"crowdsec.*"} == 0
+          for: 5m
+          annotations:
+            summary: >-
+              CrowdSec LAPI {{ $labels.pod }} metrics endpoint is down
+          labels:
+            severity: critical
+    - name: crowdsec.remediation
+      rules:
+        - alert: CrowdSecBouncerNotStreaming
+          expr: |-
+            sum(rate(cs_lapi_route_requests_total{route=~".*decisions/stream.*"}[15m])) == 0
+          for: 15m
+          annotations:
+            summary: >-
+              No CrowdSec decision-stream pulls in 15m; the edge bouncer is not fetching decisions
+          labels:
+            severity: warning
+        - alert: CrowdSecNoBouncerRegistered
+          expr: |-
+            absent(cs_lapi_decisions_ok_total) and absent(cs_lapi_decisions_ko_total)
+          for: 30m
+          annotations:
+            summary: >-
+              No CrowdSec bouncer has queried the LAPI for decisions in 30m
+          labels:
+            severity: warning

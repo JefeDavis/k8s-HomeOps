@@ -10,3 +10,15 @@ spec:
     matchLabels:
       k8s-app: crowdsec
       type: lapi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: crowdsec-agent
+  namespace: crowdsec-system
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      k8s-app: crowdsec
+      type: agent
