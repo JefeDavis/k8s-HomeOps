@@ -1,0 +1,99 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app crowdsec-blocklist-import
+  namespace: crowdsec-system
+spec:
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  chartRef:
+    kind: OCIRepository
+    name: *app
+    namespace: crowdsec-system
+  values:
+    controllers:
+      *app :
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/wolffcatskyy/crowdsec-blocklist-import
+              tag: 3.9.0@sha256:71e36b47858f8f91f6dd92b5e6dbbc583775c7568b0459761127ce81f1944a08
+            env:
+              TZ: ${TIMEZONE}
+              # mTLS to the LAPI: agent-ou cert writes decisions, bouncer-ou cert reads them for dedup.
+              CROWDSEC_LAPI_URL: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
+              CROWDSEC_LAPI_CA_CERT_PATH: /agent-tls/ca.crt
+              CROWDSEC_LAPI_AGENT_CERT_PATH: /agent-tls/tls.crt
+              CROWDSEC_LAPI_AGENT_KEY_PATH: /agent-tls/tls.key
+              CROWDSEC_LAPI_BOUNCER_CERT_PATH: /bouncer-tls/tls.crt
+              CROWDSEC_LAPI_BOUNCER_KEY_PATH: /bouncer-tls/tls.key
+              INTERVAL: "3600"
+              # Spamhaus DROP, ET compromised, IPsum 3+/4+ (~21k IPs) -- fully self-hosted, no CAPI.
+              PRESET: embedded
+              # 0 = no cap (the default cap also counts CAPI decisions and would stall refreshes).
+              MAX_DECISIONS: "0"
+              # Feodo is botnet C2 (outbound), not inbound attackers; URLhaus was retired upstream.
+              ENABLE_ABUSE_CH: "false"
+              # GitHub delivers webhooks to the external gateway; never block it.
+              ALLOWLIST_GITHUB: "true"
+              # No third-party telemetry / no push to a nonexistent Pushgateway.
+              TELEMETRY_ENABLED: "false"
+              METRICS_ENABLED: "false"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+        podDisruptionBudget:
+          maxUnavailable: 1
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: *app
+      securityContext:
+        # The image's USER is the name "blocklist", which runAsNonRoot can't verify, so pin the uid.
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+    serviceAccount:
+      *app :
+        automountServiceAccountToken: false
+
+    persistence:
+      agent-tls:
+        type: secret
+        name: crowdsec-agent-tls
+        globalMounts:
+          - path: /agent-tls
+            readOnly: true
+      bouncer-tls:
+        type: secret
+        name: crowdsec-bouncer-tls
+        globalMounts:
+          - path: /bouncer-tls
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

@@ -5,3 +5,5 @@ kind: Kustomization
 resources:
   # crowdsec
   - ./crowdsec-egress-capi.yaml
+  # crowdsec-blocklist-import
+  - ./crowdsec-blocklist-import-egress-internet.yaml

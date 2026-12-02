@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crowdsec-blocklist-import-egress-internet
+  namespace: crowdsec-system
+spec:
+  description: >-
+    Allows the blocklist importer to fetch public threat feeds (Spamhaus DROP, Emerging Threats,
+    IPsum, GitHub allowlist) over HTTPS. The LAPI write path is same-namespace and rides the mesh.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: crowdsec-blocklist-import
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
