@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./ocirepo.yaml
+  - ./helmrelease.yaml
+  - ./secret-home-assistant.sops.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client-ui.yaml
+  - ./kanidmoauth2client-code.yaml
+  - ./securitypolicy-code.yaml

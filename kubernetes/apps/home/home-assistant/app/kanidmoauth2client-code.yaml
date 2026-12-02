@@ -1,0 +1,28 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: home-assistant-code
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Home Assistant Code
+  origin: https://hass-code.internal.${DOMAIN}
+  redirectUrl:
+    - https://hass-code.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: home-assistant-admins
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: home-assistant-admins
+          values:
+            - home-assistant-code
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret
