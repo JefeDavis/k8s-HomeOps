@@ -1,0 +1,18 @@
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: crowdsec-lapi-extension-backend
+  namespace: crowdsec-system
+spec:
+  from:
+    - group: gateway.envoyproxy.io
+      kind: EnvoyExtensionPolicy
+      namespace: gateways
+  to:
+    - group: ""
+      kind: Service
+      name: crowdsec-service
+    - group: ""
+      kind: Service
+      name: crowdsec-appsec-service

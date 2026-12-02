@@ -6,5 +6,8 @@ resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
   - ./certificate.yaml
+  - ./externalsecret.yaml
+  - ./backendtlspolicy.yaml
+  - ./referencegrant.yaml
   - ./pdb.yaml
   - ./grafanadashboard.yaml

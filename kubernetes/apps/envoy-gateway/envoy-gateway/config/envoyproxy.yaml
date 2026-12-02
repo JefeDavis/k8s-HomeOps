@@ -5,6 +5,11 @@ metadata:
   name: envoy-config
   namespace: envoy-gateway
 spec:
+  filterOrder:
+    - name: envoy.filters.http.wasm
+      before: envoy.filters.http.ext_authz
+    - name: envoy.filters.http.wasm
+      before: envoy.filters.http.basic_auth
   telemetry:
     metrics:
       prometheus: {}
@@ -110,6 +115,12 @@ spec:
           env:
             - name: GODEBUG
               value: "cgocheck=0"
+            - name: CROWDSEC_LAPI_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: crowdsec-bouncer-key
+                  key: key
+                  optional: true
           resources:
             requests:
               cpu: 10m

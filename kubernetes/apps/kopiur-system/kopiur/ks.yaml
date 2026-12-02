@@ -16,7 +16,7 @@ spec:
     namespace: flux-system
   wait: true
   dependsOn:
-    - name: gateways
+    - name: gateways-internal
       namespace: gateways
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json

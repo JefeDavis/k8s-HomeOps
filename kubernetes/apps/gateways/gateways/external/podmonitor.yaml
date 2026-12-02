@@ -1,0 +1,18 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: envoy-proxy-external
+  namespace: gateways
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: envoy
+      app.kubernetes.io/component: proxy
+      gateway.envoyproxy.io/owning-gateway-name: external-gateway
+  namespaceSelector:
+    matchNames:
+      - gateways
+  podMetricsEndpoints:
+    - port: metrics
+      path: /stats/prometheus

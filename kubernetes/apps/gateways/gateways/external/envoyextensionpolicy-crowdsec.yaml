@@ -1,0 +1,38 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: external-gateway-crowdsec
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: external-gateway
+  backends:
+    - name: lapi
+      backendRef:
+        group: ""
+        kind: Service
+        name: crowdsec-service
+        namespace: crowdsec-system
+        port: 8080
+  wasm:
+    - name: crowdsec
+      rootID: crowdsec-http
+      code:
+        type: Image
+        image:
+          url: oci://ghcr.io/kariton/crowdsec-wasm-bouncer:0.11.0@sha256:aa36ace04ccf8560c8cb34bad9d4e5750d4edadd34195ed89890c80fa2186b43
+      env:
+        hostKeys:
+          - CROWDSEC_LAPI_KEY
+      failOpen: false
+      config:
+        crowdsec:
+          trusted_ips:
+            - 172.22.0.0/16
+          lapi:
+            enabled: true
+            cluster: envoyextensionpolicy/gateways/external-gateway-crowdsec/backend/lapi/gateway/gateways/external-gateway/0
+            host: crowdsec-service.crowdsec-system.svc.cluster.local:8080
+            fail_open: false
