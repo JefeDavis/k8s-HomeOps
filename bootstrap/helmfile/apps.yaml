@@ -94,7 +94,7 @@ releases:
             set -eu
             kubectl wait --for=create crd/artifactgenerators.source.extensions.fluxcd.io --timeout=5m
             kubectl apply --server-side --force-conflicts \
-              --filename ../../kubernetes/apps/{{ .Release.Namespace }}/flux/instance/artifactgenerator.yaml
+              --filename ../../kubernetes/apps/{{ .Release.Namespace }}/flux/artifactgenerator.yaml
             kubectl wait --for=condition=Ready --namespace={{ .Release.Namespace }} artifactgenerator/apps --timeout=5m
         events:
           - postsync
