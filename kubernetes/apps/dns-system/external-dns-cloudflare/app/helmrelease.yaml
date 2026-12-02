@@ -66,7 +66,7 @@ spec:
         valueFrom:
           configMapKeyRef:
             name: dynamic-dns
-            key: EXTERNAL_DNS_DEFAULT_TARGETS
+            key: publicIP
 
     podAnnotations:
       reloader.stakater.com/auto: "true"

@@ -1,0 +1,146 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app crowdsec-allowlist
+  namespace: crowdsec-system
+spec:
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  chartRef:
+    kind: OCIRepository
+    name: *app
+    namespace: crowdsec-system
+  values:
+    controllers:
+      main:
+        type: cronjob
+        cronjob:
+          schedule: "@hourly"
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 1
+          backoffLimit: 3
+          activeDeadlineSeconds: 120
+          ttlSecondsAfterFinished: 3600
+        pod:
+          restartPolicy: Never
+          annotations:
+            logs.observability.home.arpa/format: plain
+        containers:
+          *app :
+            # The crowdsec image ships cscli (and sha256sum/grep). cscli talks to the LAPI over mTLS
+            # with the agent-ou client cert -- no kubectl, no DB, no pods/exec.
+            image:
+              repository: mirror.gcr.io/crowdsecurity/crowdsec
+              tag: v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
+            env:
+              TZ: ${TIMEZONE}
+            command:
+              - /bin/sh
+              - -c
+              - |
+                set -eu
+                mkdir -p /tmp/crowdsec/data /tmp/crowdsec/hub
+                CS="cscli -c /cscli/config.yaml"
+
+                # Desired fingerprints of each list's inputs.
+                want_static="$(sha256sum /allowlist/allowlist.csv | cut -c1-16)"
+                home="$(cat /dns/publicIP 2>/dev/null || true)"
+                echo "$home" | grep -Eqx '([0-9]{1,3}\.){3}[0-9]{1,3}' || home=""
+                want_dynamic="$(printf '%s' "$home" | sha256sum | cut -c1-16)"
+
+                # Current fingerprints (stashed in each allowlist's description as "gitops:<hash>").
+                cur_static="$($CS allowlists inspect homeops-static -o json 2>/dev/null | grep -o 'gitops:[0-9a-f]*' | head -n1 | cut -d: -f2 || true)"
+                cur_dynamic="$($CS allowlists inspect homeops-dynamic -o json 2>/dev/null | grep -o 'gitops:[0-9a-f]*' | head -n1 | cut -d: -f2 || true)"
+
+                # homeops-static: reconcile only when the CSV changed.
+                if [ "$want_static" != "$cur_static" ]; then
+                  echo "static allowlist changed; syncing"
+                  $CS allowlists delete homeops-static >/dev/null 2>&1 || true
+                  $CS allowlists create homeops-static -d "gitops:$want_static GitOps static allowlist"
+                  $CS allowlists import homeops-static -i /allowlist/allowlist.csv
+                else
+                  echo "static allowlist unchanged; skipping"
+                fi
+
+                # homeops-dynamic: reconcile only when the WAN IP changed.
+                if [ "$want_dynamic" != "$cur_dynamic" ]; then
+                  echo "dynamic home IP changed; syncing"
+                  $CS allowlists delete homeops-dynamic >/dev/null 2>&1 || true
+                  if [ -n "$home" ]; then
+                    $CS allowlists create homeops-dynamic -d "gitops:$want_dynamic home WAN IP"
+                    $CS allowlists add homeops-dynamic "$home" -d "home WAN IP (dynamic-dns)"
+                  fi
+                else
+                  echo "dynamic home IP unchanged; skipping"
+                fi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 128Mi
+        podDisruptionBudget:
+          maxUnavailable: 1
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      priorityClassName: platform-low
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: *app
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+
+    serviceAccount:
+      main:
+        automountServiceAccountToken: false
+
+    persistence:
+      cscli-config:
+        type: configMap
+        name: crowdsec-allowlist-cscli
+        globalMounts:
+          - path: /cscli
+            readOnly: true
+      allowlist:
+        type: secret
+        name: crowdsec-allowlist-entries
+        globalMounts:
+          - path: /allowlist
+            readOnly: true
+      certs:
+        type: secret
+        name: crowdsec-agent-tls
+        globalMounts:
+          - path: /certs
+            readOnly: true
+      dns:
+        type: configMap
+        name: dynamic-dns
+        globalMounts:
+          - path: /dns
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

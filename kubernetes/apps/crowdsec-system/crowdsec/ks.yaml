@@ -102,12 +102,32 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: crowdsec-blocklist-import
+  name: crowdsec-blocklist
   namespace: crowdsec-system
 spec:
   targetNamespace: crowdsec-system
   interval: 1h
-  path: "./kubernetes/apps/crowdsec-system/crowdsec/blocklist-import"
+  path: "./kubernetes/apps/crowdsec-system/crowdsec/blocklist"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: crowdsec
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: crowdsec
+      namespace: crowdsec-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: crowdsec-allowlist
+  namespace: crowdsec-system
+spec:
+  targetNamespace: crowdsec-system
+  interval: 1h
+  path: "./kubernetes/apps/crowdsec-system/crowdsec/allowlist"
   prune: true
   sourceRef:
     kind: ExternalArtifact
