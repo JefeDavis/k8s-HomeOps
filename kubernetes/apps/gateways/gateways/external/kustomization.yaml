@@ -7,7 +7,9 @@ resources:
   - ./listenerset.yaml
   - ./clienttrafficpolicy.yaml
   - ./envoyextensionpolicy-waf.yaml
-  - ./referencegrant-crowdsec.yaml
+  - ./envoyextensionpolicy-crowdsec.yaml
+  - ./httproute-redirect.yaml
+  - ./podmonitor.yaml
 
 configMapGenerator:
   - name: envoy-lua-extensions

@@ -87,6 +87,11 @@ spec:
             secretKeyRef:
               name: pg-crowdsec-app
               key: password
+        - name: BOUNCER_KEY_envoy
+          valueFrom:
+            secretKeyRef:
+              name: crowdsec-bouncer-key
+              key: key
       resources:
         requests:
           cpu: 25m

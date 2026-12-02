@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-gateway-controller-egress-wasm-oci
+  namespace: envoy-gateway
+spec:
+  description: >-
+    The Envoy Gateway controller fetches EnvoyExtensionPolicy Wasm OCI images in-process and serves
+    them to the managed proxies. Allow egress to the GitHub container registry over HTTPS so the
+    CrowdSec wasm bouncer image can be pulled.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: envoy-gateway
+  egress:
+    - toFQDNs:
+        - matchName: ghcr.io
+        - matchName: pkg-containers.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

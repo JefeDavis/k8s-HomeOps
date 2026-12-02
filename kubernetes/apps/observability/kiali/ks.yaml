@@ -37,7 +37,7 @@ spec:
       namespace: observability
     - name: kube-prometheus-stack
       namespace: observability
-    - name: gateways
+    - name: gateways-internal
       namespace: gateways
     - name: kanidm-instance
       namespace: kanidm-system

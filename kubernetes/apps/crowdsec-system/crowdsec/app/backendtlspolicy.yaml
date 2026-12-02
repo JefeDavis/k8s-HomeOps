@@ -1,0 +1,17 @@
+---
+apiVersion: gateway.networking.k8s.io/v1alpha3
+kind: BackendTLSPolicy
+metadata:
+  name: crowdsec-lapi
+  namespace: crowdsec-system
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: crowdsec-service
+  validation:
+    caCertificateRefs:
+      - group: ""
+        kind: Secret
+        name: crowdsec-root-secret
+    hostname: crowdsec-service.crowdsec-system.svc.cluster.local

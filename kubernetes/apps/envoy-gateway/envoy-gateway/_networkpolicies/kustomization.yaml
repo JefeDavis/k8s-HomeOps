@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   # controller
   - ./envoy-gateway-controller-egress-kube-api.yaml
+  - ./envoy-gateway-controller-egress-wasm-oci.yaml
   - ./envoy-gateway-controller-ingress-webhook.yaml
 
   # certgen

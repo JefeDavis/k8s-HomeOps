@@ -35,5 +35,5 @@ spec:
   dependsOn:
     - name: resume-operator
       namespace: resume
-    - name: gateways
+    - name: gateways-external
       namespace: gateways
