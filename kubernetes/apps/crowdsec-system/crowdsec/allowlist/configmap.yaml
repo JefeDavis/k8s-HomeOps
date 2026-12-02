@@ -1,0 +1,35 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crowdsec-allowlist-cscli
+  namespace: crowdsec-system
+data:
+  # `cscli allowlists` is a local/DB command (it calls require.LAPI, not the API client), so cscli
+  # must run as a local API itself: api.server.enable + db_config pointed at the SAME Postgres the real
+  # LAPI uses. cscli writes allowlists straight to the DB; the LAPI serves them. No server is started
+  # (cscli just runs the command and exits). $$ escapes Flux substitution so cscli expands ${DB_PASSWORD}
+  # from the pod env at runtime.
+  config.yaml: |
+    common:
+      log_media: stdout
+      log_level: info
+    config_paths:
+      config_dir: /tmp/crowdsec
+      data_dir: /tmp/crowdsec/data
+    db_config:
+      type: postgresql
+      user: crowdsec
+      password: $${DB_PASSWORD}
+      db_name: crowdsec
+      host: pg-crowdsec-rw.crowdsec-system.svc.cluster.local
+      port: 5432
+      sslmode: require
+    api:
+      server:
+        enable: true
+        listen_uri: 127.0.0.1:8081
+        # cscli loads the full LAPI config in local mode; point profiles/console at the image's baked
+        # defaults under /staging. No online_client is set, so CAPI (online API) stays disabled.
+        profiles_path: /staging/etc/crowdsec/profiles.yaml
+        console_path: /staging/etc/crowdsec/console.yaml

@@ -23,27 +23,50 @@ spec:
             image:
               repository: ghcr.io/wolffcatskyy/crowdsec-blocklist-import
               tag: 3.9.0@sha256:71e36b47858f8f91f6dd92b5e6dbbc583775c7568b0459761127ce81f1944a08
+            # List form (not the map form): app-template's env map rejects configMapKeyRef.
             env:
-              TZ: ${TIMEZONE}
+              - name: TZ
+                value: ${TIMEZONE}
               # mTLS to the LAPI: agent-ou cert writes decisions, bouncer-ou cert reads them for dedup.
-              CROWDSEC_LAPI_URL: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
-              CROWDSEC_LAPI_CA_CERT_PATH: /agent-tls/ca.crt
-              CROWDSEC_LAPI_AGENT_CERT_PATH: /agent-tls/tls.crt
-              CROWDSEC_LAPI_AGENT_KEY_PATH: /agent-tls/tls.key
-              CROWDSEC_LAPI_BOUNCER_CERT_PATH: /bouncer-tls/tls.crt
-              CROWDSEC_LAPI_BOUNCER_KEY_PATH: /bouncer-tls/tls.key
-              INTERVAL: "3600"
+              - name: CROWDSEC_LAPI_URL
+                value: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
+              - name: CROWDSEC_LAPI_CA_CERT_PATH
+                value: /agent-tls/ca.crt
+              - name: CROWDSEC_LAPI_AGENT_CERT_PATH
+                value: /agent-tls/tls.crt
+              - name: CROWDSEC_LAPI_AGENT_KEY_PATH
+                value: /agent-tls/tls.key
+              - name: CROWDSEC_LAPI_BOUNCER_CERT_PATH
+                value: /bouncer-tls/tls.crt
+              - name: CROWDSEC_LAPI_BOUNCER_KEY_PATH
+                value: /bouncer-tls/tls.key
+              - name: INTERVAL
+                value: "3600"
               # Spamhaus DROP, ET compromised, IPsum 3+/4+ (~21k IPs) -- fully self-hosted, no CAPI.
-              PRESET: embedded
+              - name: PRESET
+                value: embedded
               # 0 = no cap (the default cap also counts CAPI decisions and would stall refreshes).
-              MAX_DECISIONS: "0"
+              - name: MAX_DECISIONS
+                value: "0"
               # Feodo is botnet C2 (outbound), not inbound attackers; URLhaus was retired upstream.
-              ENABLE_ABUSE_CH: "false"
+              - name: ENABLE_ABUSE_CH
+                value: "false"
               # GitHub delivers webhooks to the external gateway; never block it.
-              ALLOWLIST_GITHUB: "true"
+              - name: ALLOWLIST_GITHUB
+                value: "true"
               # No third-party telemetry / no push to a nonexistent Pushgateway.
-              TELEMETRY_ENABLED: "false"
-              METRICS_ENABLED: "false"
+              - name: TELEMETRY_ENABLED
+                value: "false"
+              - name: METRICS_ENABLED
+                value: "false"
+              # Your WAN IP (bare IP = /32 for feeds), mirrored from the dns-system dynamic-dns
+              # ConfigMap by reflector so a feed can never ban your own address -- belt-and-suspenders
+              # alongside the centralized allowlist. reloader restarts the pod when the IP changes.
+              - name: ALLOWLIST
+                valueFrom:
+                  configMapKeyRef:
+                    name: dynamic-dns
+                    key: publicIP
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
