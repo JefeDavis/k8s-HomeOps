@@ -11,7 +11,7 @@ spec:
   from:
     - group: gateway.envoyproxy.io
       kind: EnvoyProxy
-      namespace: gateway-system
+      namespace: envoy-gateway
   to:
     - group: ""
       kind: Service

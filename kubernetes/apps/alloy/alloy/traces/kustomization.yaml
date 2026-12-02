@@ -6,4 +6,4 @@ resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
   - ./peerauthentication.yaml
-  - ./reference-grant.yaml
+  - ./referencegrant.yaml
