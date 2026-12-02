@@ -1,0 +1,24 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: home-assistant-egress-internet
+  namespace: home
+spec:
+  description: >-
+    Home Assistant reaches the internet on 443/80 for integration cloud APIs, HACS/custom-integration
+    dependency installs (uv/pip + GitHub), and version checks. Also covers the code-server sidecar in
+    the same pod fetching extensions. In-cluster talk (mosquitto, Postgres) rides the ambient mesh;
+    IoT-device traffic rides the Multus macvlan NIC, outside Cilium's scope.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: home-assistant
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP

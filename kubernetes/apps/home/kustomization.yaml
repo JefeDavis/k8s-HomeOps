@@ -5,8 +5,10 @@ kind: Kustomization
 resources:
   # Pre Flux-Kustomizations
   - ./namespace.yaml
+  - ./home-assistant/_networkpolicies/
   - ./mosquitto/_networkpolicies/
   - ./zigbee2mqtt/_networkpolicies/
   # Flux-Kustomizations
+  - ./home-assistant/ks.yaml
   - ./mosquitto/ks.yaml
   - ./zigbee2mqtt/ks.yaml

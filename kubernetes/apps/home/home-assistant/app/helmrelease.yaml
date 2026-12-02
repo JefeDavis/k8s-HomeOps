@@ -1,0 +1,202 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app home-assistant
+  namespace: home
+spec:
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  chartRef:
+    kind: OCIRepository
+    name: home-assistant
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      main:
+        type: statefulset
+        annotations:
+          reloader.stakater.com/auto: "true"
+        podDisruptionBudget:
+          maxUnavailable: 1
+        pod:
+          annotations:
+            logs.observability.home.arpa/format: plain
+            k8s.v1.cni.cncf.io/networks: |
+              [{
+                "name": "iot-vlan",
+                "namespace": "network",
+                "ips": ["10.0.90.42/24"],
+                "mac": "de:41:11:c5:8b:eb"
+              }]
+          labels:
+            ingress.policy.home.arpa/external-gateway: "true"
+            ingress.policy.home.arpa/internal-gateway: "true"
+        containers:
+          *app :
+            image:
+              repository: ghcr.io/home-operations/home-assistant
+              tag: 2026.11.3@sha256:ff4d1eac299572ed4f2858ca160df7e5e13e4c5ef74bf458f2a27fd1290a29bb
+            env:
+              TZ: ${TIMEZONE}
+              HASS_RECORDER_DB_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: pg-home-assistant-app
+                    key: uri
+            envFrom:
+              - secretRef:
+                  name: home-assistant-secret
+                prefix: "HASS_"
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 60
+                  periodSeconds: 10
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 50m
+                memory: 1Gi
+              limits:
+                memory: 2Gi
+          codeserver:
+            image:
+              repository: ghcr.io/coder/code-server
+              tag: 4.146.0@sha256:fc708b18f6c613b5a9d00f1d1801e58376d3df9c5b5de77f5c02d67b711f99c9
+            command:
+              - /usr/bin/code-server
+            args:
+              - --bind-addr
+              - 0.0.0.0:8080
+              - --auth
+              - "none"
+              - --user-data-dir
+              - /config/.vscode
+              - --extensions-dir
+              - /config/.vscode
+              - /config
+            env:
+              TZ: ${TIMEZONE}
+              HOME: /home/coder
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: "RuntimeDefault" }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: *app
+
+    service:
+      main:
+        ports:
+          http:
+            appProtocol: kubernetes.io/ws
+            port: 8123
+      code:
+        ports:
+          http:
+            port: 8080
+
+    route:
+      main:
+        enabled: true
+        kind: HTTPRoute
+        parentRefs:
+          - kind: ListenerSet
+            name: external
+            namespace: gateways
+        hostnames:
+          - home.${DOMAIN}
+        rules:
+          - name: api
+            backendRefs:
+              - kind: Service
+                identifier: main
+                port: http
+            matches:
+              - path:
+                  type: PathPrefix
+                  value: /api
+              - path:
+                  type: PathPrefix
+                  value: /auth
+          - name: ui
+            backendRefs:
+              - kind: Service
+                identifier: main
+                port: http
+            matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+      code:
+        enabled: true
+        kind: HTTPRoute
+        parentRefs:
+          - kind: ListenerSet
+            name: internal
+            namespace: gateways
+        hostnames:
+          - hass-code.internal.${DOMAIN}
+        rules:
+          - name: main
+            backendRefs:
+              - kind: Service
+                identifier: code
+                port: http
+            matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+
+    persistence:
+      config:
+        existingClaim: ${KOPIUR_CLAIM}
+      tmp:
+        type: emptyDir
+      code-home:
+        type: emptyDir
+        advancedMounts:
+          main:
+            codeserver:
+              - path: /home/coder
