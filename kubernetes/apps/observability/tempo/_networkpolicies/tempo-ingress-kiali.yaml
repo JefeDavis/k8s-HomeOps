@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tempo-ingress-kiali
+  namespace: observability
+spec:
+  description: >-
+    Allows Kiali to query Tempo's HTTP API (:3200) for the traces it overlays on the mesh graph.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: tempo
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: kiali
+      toPorts:
+        - ports:
+            - port: "3200"
+              protocol: TCP

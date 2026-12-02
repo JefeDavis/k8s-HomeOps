@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kiali-egress-tempo
+  namespace: observability
+spec:
+  description: >-
+    Allows Kiali to query Tempo's HTTP API (:3200) to show distributed traces on the mesh graph.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kiali
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: tempo
+      toPorts:
+        - ports:
+            - port: "3200"
+              protocol: TCP

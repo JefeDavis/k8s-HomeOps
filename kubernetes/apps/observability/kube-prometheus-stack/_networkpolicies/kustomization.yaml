@@ -22,5 +22,6 @@ resources:
   - ./prometheus-egress-alertmanager.yaml
   - ./prometheus-egress-kube-api.yaml
   - ./prometheus-ingress-grafana.yaml
+  - ./prometheus-ingress-kiali.yaml
   - ./prometheus-ingress-metrics.yaml
   - ./prometheus-ingress-tempo.yaml

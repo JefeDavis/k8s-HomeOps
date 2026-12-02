@@ -1,0 +1,100 @@
+---
+apiVersion: kiali.io/v1alpha1
+kind: Kiali
+metadata:
+  name: kiali
+  namespace: observability
+spec:
+  istio_namespace: istio-system
+  auth:
+    strategy: openid
+    openid:
+      issuer_uri: https://auth.${DOMAIN}/oauth2/openid/kiali
+      client_id: kiali
+      username_claim: preferred_username
+      scopes:
+        - openid
+        - profile
+        - email
+      disable_rbac: true
+  deployment:
+    namespace: observability
+    instance_name: kiali
+    secret_name: kiali-kanidm-oauth2-credentials
+    cluster_wide_access: true
+    view_only_mode: true
+    image_name: quay.io/kiali/kiali
+    image_version: 834e4c55f9495377aa7efdf792f2ea3b6cc1db53afc5837c75845ade99489e8c
+    image_digest: sha256
+    image_pull_policy: IfNotPresent
+    ingress:
+      enabled: false
+    network_policy:
+      enabled: false
+    logger:
+      log_format: json
+      log_level: info
+    pod_labels:
+      ingress.policy.home.arpa/internal-gateway: "true"
+      egress.policy.home.arpa/auth: "true"
+    pod_annotations:
+      reloader.stakater.com/auto: "true"
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+    topology_spread_constraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: kiali
+    pod_disruption_budget:
+      spec:
+        maxUnavailable: 1
+    security_context:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      capabilities:
+        drop:
+          - ALL
+      seccompProfile:
+        type: RuntimeDefault
+  external_services:
+    istio:
+      gateway_api_classes:
+        - name: istio
+          class_name: istio
+        - name: istio-remote
+          class_name: istio-remote
+        - name: istio-waypoint
+          class_name: istio-waypoint
+        - name: envoy
+          class_name: envoy
+    prometheus:
+      url: http://prometheus-operated.observability.svc.cluster.local:9090
+    grafana:
+      enabled: true
+      internal_url: http://grafana-service.observability.svc.cluster.local:3000
+      external_url: https://grafana.internal.${DOMAIN}
+      auth:
+        type: bearer
+        token: "secret:kiali-grafana-token:token"
+    tracing:
+      enabled: true
+      provider: tempo
+      use_grpc: false
+      internal_url: http://tempo.observability.svc.cluster.local:3200
+  server:
+    web_fqdn: kiali.internal.${DOMAIN}
+    web_schema: https
+    web_port: "443"
+    web_root: /
+    observability:
+      metrics:
+        enabled: true
+        port: 9090

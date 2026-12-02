@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: prometheus-ingress-kiali
+  namespace: observability
+spec:
+  description: >-
+    Allows Kiali to query Prometheus (:9090) for the service-mesh traffic metrics behind its
+    topology graph.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: prometheus
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: kiali
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP

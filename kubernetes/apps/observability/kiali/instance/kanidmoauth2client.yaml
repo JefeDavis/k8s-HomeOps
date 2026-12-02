@@ -1,0 +1,22 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: kiali
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Kiali
+  origin: https://kiali.internal.${DOMAIN}
+  redirectUrl:
+    - https://kiali.internal.${DOMAIN}
+  scopeMap:
+    - group: kiali-users
+      scopes: [openid, profile, email]
+  secretKeyAliases:
+    clientSecret:
+      - oidc-secret
+  preferShortUsername: true
+  strictRedirectUrl: true
+  jwtLegacyCryptoEnable: true

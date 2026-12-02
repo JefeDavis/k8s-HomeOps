@@ -6,4 +6,5 @@ resources:
   - ./tempo-ingress-otlp.yaml
   - ./tempo-ingress-metrics.yaml
   - ./tempo-ingress-grafana.yaml
+  - ./tempo-ingress-kiali.yaml
   - ./tempo-egress-prometheus.yaml

@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kiali-egress-kube-api
+  namespace: observability
+spec:
+  description: >-
+    Allows Kiali to reach the Kubernetes API server to read Istio config and workload resources
+    cluster-wide (its ClusterRole-granted read access).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kiali
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

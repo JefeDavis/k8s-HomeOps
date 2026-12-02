@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kiali-operator
+  namespace: observability
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: kiali-operator
+      version: 2.35.0
+      sourceRef:
+        kind: HelmRepository
+        name: kiali
+        namespace: observability
+      interval: 1h
+  driftDetection:
+    mode: enabled
+  values:
+    image:
+      repo: quay.io/kiali/kiali-operator
+      tag: 3a7da3c8d91263299773f250d02192e6e86bfab9ff44c162cd6b6ccd21d54714
+      digest: sha256
+      pullPolicy: IfNotPresent
+    watchNamespace: observability
+    clusterRoleCreator: true
+    onlyViewOnlyMode: true
+    allowAdHocKialiImage: true
+    cr:
+      create: false
+    metrics:
+      enabled: true
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi

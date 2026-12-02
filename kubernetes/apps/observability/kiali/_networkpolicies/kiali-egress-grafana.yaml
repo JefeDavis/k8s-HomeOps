@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kiali-egress-grafana
+  namespace: observability
+spec:
+  description: >-
+    Allows Kiali to reach Grafana's API (:3000) to resolve dashboard links for its Grafana
+    integration, authenticating with a Viewer service-account token.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kiali
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: grafana
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP

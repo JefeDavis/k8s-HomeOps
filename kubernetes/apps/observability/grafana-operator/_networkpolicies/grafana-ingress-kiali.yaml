@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: grafana-ingress-kiali
+  namespace: observability
+spec:
+  description: >-
+    Allows Kiali to query Grafana's API (:3000) to resolve dashboard links for its Grafana
+    integration.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: grafana
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: kiali
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP

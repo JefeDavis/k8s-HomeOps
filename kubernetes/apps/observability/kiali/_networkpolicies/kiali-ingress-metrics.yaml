@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kiali-ingress-metrics
+  namespace: observability
+spec:
+  description: >-
+    Allows the alloy-metrics collector to scrape Kiali's metrics endpoint (:9090).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kiali
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: alloy
+            k8s:app.kubernetes.io/name: alloy
+            k8s:app.kubernetes.io/instance: alloy-metrics
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP

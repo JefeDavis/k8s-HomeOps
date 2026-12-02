@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./kiali-operator-egress-kube-api.yaml
+  - ./kiali-operator-ingress-metrics.yaml
+  - ./kiali-egress-kube-api.yaml
+  - ./kiali-egress-prometheus.yaml
+  - ./kiali-egress-tempo.yaml
+  - ./kiali-egress-grafana.yaml
+  - ./kiali-ingress-metrics.yaml
