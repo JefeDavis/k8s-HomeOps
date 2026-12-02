@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/theduffman85/crowdsec-web-ui
-              tag: 2026.11.14@sha256:d2b8820fcb8c5e5df644087f6f73d0ce50f326e07790f425f0b6cc132e560d19
+              tag: 2026.12.1@sha256:bcbbd25222c58ad11768c18c0f5b6da139ef60066916e5af243e983984d39436
             env:
               TZ: ${TIMEZONE}
               # LAPI connection (mTLS watcher; ambient mesh also encrypts the channel)
@@ -36,6 +36,7 @@ spec:
               CONFIG_INSTANCE_LAPI_AUTH_KEY_FILE: /secrets/lapi/tls.key
               CONFIG_INSTANCE_LAPI_TLS_CA_FILE: /secrets/lapi/ca.crt
               CONFIG_INSTANCE_METRICS_URL: http://crowdsec-service.crowdsec-system.svc.cluster.local:6060/metrics
+              CONFIG_UPDATES_ENABLED: "false"
               # Native OIDC SSO (Kanidm); group->role via the access claim
               CONFIG_AUTH_OIDC_ISSUER_URL: https://auth.${DOMAIN}/oauth2/openid/crowdsec
               CONFIG_AUTH_OIDC_CLIENT_ID: crowdsec
