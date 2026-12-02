@@ -13,7 +13,7 @@ spec:
     - from:
         - source:
             principals:
-              - spiffe://cluster.local/ns/alloy/sa/alloy-metrics
+              - cluster.local/ns/alloy/sa/alloy-metrics
       to:
         - operation:
             ports:
