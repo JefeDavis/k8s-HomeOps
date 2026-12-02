@@ -60,6 +60,11 @@ spec:
           host: pg-crowdsec-rw.crowdsec-system.svc.cluster.local
           port: 5432
           sslmode: require
+        prometheus:
+          enabled: true
+          level: full
+          listen_addr: 0.0.0.0
+          listen_port: 6060
 
     lapi:
       enabled: true

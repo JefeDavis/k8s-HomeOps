@@ -35,6 +35,7 @@ spec:
               CONFIG_INSTANCE_LAPI_AUTH_CERT_FILE: /secrets/lapi/tls.crt
               CONFIG_INSTANCE_LAPI_AUTH_KEY_FILE: /secrets/lapi/tls.key
               CONFIG_INSTANCE_LAPI_TLS_CA_FILE: /secrets/lapi/ca.crt
+              CONFIG_INSTANCE_METRICS_URL: http://crowdsec-service.crowdsec-system.svc.cluster.local:6060/metrics
               # Native OIDC SSO (Kanidm); group->role via the access claim
               CONFIG_AUTH_OIDC_ISSUER_URL: https://auth.${DOMAIN}/oauth2/openid/crowdsec
               CONFIG_AUTH_OIDC_CLIENT_ID: crowdsec
