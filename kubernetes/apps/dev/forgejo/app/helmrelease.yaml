@@ -129,6 +129,9 @@ spec:
           REPO_INDEXER_ENABLED: true
         lfs:
           PATH: /data/git/lfs
+        log:
+          MODE: json
+          LEVEL: info
         mailer:
           ENABLED: false
         oauth2_client:
@@ -154,12 +157,12 @@ spec:
           DEFAULT_MERGE_STYLE: squash
         security:
           LOGIN_REMEMBER_DAYS: 14
-          REVERSE_PROXY_TRUSTED_PROXIES: 172.23.0.0/16
+          REVERSE_PROXY_TRUSTED_PROXIES: 172.22.0.0/16
+          INSTALL_LOCK: true
         server:
           LANDING_PAGE: home
           APP_DATA_PATH: /data/gitea
           DOMAIN: git.${DOMAIN}
-          INSTALL_LOCK: true
           SSH_DOMAIN: git.${DOMAIN}
           ROOT_URL: https://git.${DOMAIN}/
           HTTP_PORT: 3000
@@ -181,6 +184,5 @@ spec:
           PROVIDER: redis
           PROVIDER_CONFIG: redis://forgejo-cache.dev.svc.cluster.local:6379/0
           SESSION_LIFE_TIME: "1209600"
-        log:
-          MODE: json
-          LEVEL: info
+        webhook:
+          ALLOWED_HOST_LIST: "*"
