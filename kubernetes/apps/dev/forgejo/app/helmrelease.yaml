@@ -19,9 +19,10 @@ spec:
     disableSchemaValidation: true
   values:
     image:
-      tag: "17.0.2"
-      digest: sha256:39362ab93a94c0c9b8b330d2a877ddbb3f02fa8c0cba1b8d686d437b39f36a04
       rootless: true
+      registry: code.forgejo.org
+      repository: forgejo/forgejo
+      tag: 17.0.2-rootless
 
     strategy:
       type: Recreate
@@ -88,6 +89,8 @@ spec:
         username: ""
       metrics:
         enabled: true
+        serviceMonitor:
+          enabled: true
       # Native OIDC auth source; kaniop issues the client + secret (aliased to key/secret).
       oauth:
         - name: kanidm

@@ -6,8 +6,7 @@ resources:
   # Pre Flux-Kustomizations
   - ./namespace.yaml
   - ./atuin/_networkpolicies/
-  - ./forgejo-runner/_networkpolicies/
+  - ./forgejo/_networkpolicies/
   # Flux-Kustomizations
   - ./atuin/ks.yaml
   - ./forgejo/ks.yaml
-  - ./forgejo-runner/ks.yaml

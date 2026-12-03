@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: forgejo-ingress-metrics
+  namespace: dev
+spec:
+  description: >-
+    Allows the alloy-metrics collector to scrape Forgejo metrics on the HTTP port (3000, /metrics).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: forgejo
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: alloy
+            k8s:app.kubernetes.io/name: alloy
+            k8s:app.kubernetes.io/instance: alloy-metrics
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
