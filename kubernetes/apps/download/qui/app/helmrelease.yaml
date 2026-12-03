@@ -168,8 +168,6 @@ spec:
 
       media:
         existingClaim: media-nfs
-        globalMounts:
-          - path: /media
 
       tmp:
         type: emptyDir

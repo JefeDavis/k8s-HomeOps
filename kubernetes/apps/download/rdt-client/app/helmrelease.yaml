@@ -172,10 +172,6 @@ spec:
 
       run:
         type: emptyDir
-        globalMounts:
-          - path: /run
 
       tmp:
         type: emptyDir
-        globalMounts:
-          - path: /tmp
