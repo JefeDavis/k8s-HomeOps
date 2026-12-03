@@ -2,7 +2,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: istio-ztunnel
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: Istio ambient ztunnel is the per-node L4
       mTLS proxy; it requires elevated capabilities, host path access and root to

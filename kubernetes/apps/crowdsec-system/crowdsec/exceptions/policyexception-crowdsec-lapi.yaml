@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: crowdsec-lapi
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
       The upstream CrowdSec image assembles /etc/crowdsec as root at boot and ships the GeoLite2

@@ -4,7 +4,6 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: alloy-traces
-  namespace: alloy
 spec:
   interval: 15m
   layerSelector:

@@ -3,7 +3,6 @@ apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
   name: kube-prometheus-stack-prometheus-operator
-  namespace: observability
 spec:
   selector:
     matchLabels:

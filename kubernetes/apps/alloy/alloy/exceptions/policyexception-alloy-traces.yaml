@@ -2,10 +2,8 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: alloy-traces
-  namespace: kyverno-exceptions
   annotations:
-    policies.kyverno.io/justification:
-      The alloy-traces OTLP receiver (ports 4317/4318)
+    policies.kyverno.io/justification: The alloy-traces OTLP receiver (ports 4317/4318)
       accepts spans from any in-mesh workload, so its ALLOW AuthorizationPolicy is
       port-scoped rather than pinned to specific SPIFFE principals.
 spec:

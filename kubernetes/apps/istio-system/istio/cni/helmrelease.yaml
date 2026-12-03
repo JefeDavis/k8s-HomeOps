@@ -4,12 +4,10 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: istio-cni
-  namespace: istio-system
 spec:
   chartRef:
     kind: OCIRepository
     name: istio-cni
-    namespace: istio-system
   interval: 1h
   driftDetection:
     mode: enabled

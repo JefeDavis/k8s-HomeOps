@@ -3,7 +3,6 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: flux-ui
-  namespace: flux-system
 spec:
   maxUnavailable: 1
   selector:

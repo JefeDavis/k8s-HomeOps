@@ -4,12 +4,10 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: envoy-gateway
-  namespace: envoy-gateway
 spec:
   chartRef:
     kind: OCIRepository
     name: envoy-gateway
-    namespace: envoy-gateway
   interval: 1h
   driftDetection:
     mode: enabled

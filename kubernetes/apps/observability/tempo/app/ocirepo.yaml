@@ -4,7 +4,6 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: tempo
-  namespace: observability
 spec:
   interval: 15m
   layerSelector:

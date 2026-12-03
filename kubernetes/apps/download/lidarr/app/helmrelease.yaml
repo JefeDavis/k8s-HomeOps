@@ -4,7 +4,6 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: &app lidarr
-  namespace: download
   annotations:
     route.home.arpa/hostname: &hostname lidarr.internal.${DOMAIN}
     route.home.arpa/pwa: "/Content/manifest.json"
@@ -14,7 +13,6 @@ spec:
   chartRef:
     kind: OCIRepository
     name: lidarr
-    namespace: download
   driftDetection:
     mode: enabled
   values:

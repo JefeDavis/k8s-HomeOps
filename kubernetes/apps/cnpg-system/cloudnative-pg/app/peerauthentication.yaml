@@ -3,7 +3,6 @@ apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
   name: cloudnative-pg-webhook
-  namespace: cnpg-system
 spec:
   selector:
     matchLabels:

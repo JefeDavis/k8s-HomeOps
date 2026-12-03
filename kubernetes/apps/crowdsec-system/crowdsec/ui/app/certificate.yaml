@@ -4,7 +4,6 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: crowdsec-ui-lapi-client
-  namespace: crowdsec-system
 spec:
   secretName: crowdsec-ui-lapi-client-tls
   commonName: crowdsec-web-ui

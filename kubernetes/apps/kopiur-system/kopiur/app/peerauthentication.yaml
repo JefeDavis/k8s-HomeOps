@@ -3,7 +3,6 @@ apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
   name: kopiur-webhook
-  namespace: kopiur-system
 spec:
   selector:
     matchLabels:

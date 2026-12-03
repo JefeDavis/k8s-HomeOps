@@ -3,7 +3,6 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
 metadata:
   name: envoy-config
-  namespace: envoy-gateway
 spec:
   filterOrder:
     - name: envoy.filters.http.wasm

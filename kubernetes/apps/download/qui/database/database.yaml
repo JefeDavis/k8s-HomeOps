@@ -3,7 +3,6 @@ apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
   name: qui
-  namespace: download
 spec:
   cluster:
     name: pg-download
@@ -17,7 +16,6 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: qui
-  namespace: download
 spec:
   cluster:
     name: pg-download

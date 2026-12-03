@@ -4,12 +4,10 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: beyla
-  namespace: beyla
 spec:
   chartRef:
     kind: OCIRepository
     name: beyla
-    namespace: beyla
   interval: 1h
   driftDetection:
     mode: enabled

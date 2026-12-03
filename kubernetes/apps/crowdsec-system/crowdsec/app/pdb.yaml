@@ -3,7 +3,6 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: crowdsec-lapi
-  namespace: crowdsec-system
 spec:
   maxUnavailable: 1
   selector:
@@ -15,7 +14,6 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: crowdsec-agent
-  namespace: crowdsec-system
 spec:
   maxUnavailable: 1
   selector:
@@ -27,7 +25,6 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: crowdsec-appsec
-  namespace: crowdsec-system
 spec:
   maxUnavailable: 1
   selector:

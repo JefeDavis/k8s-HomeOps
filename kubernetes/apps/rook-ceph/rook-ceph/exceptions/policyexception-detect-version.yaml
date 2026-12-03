@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: rook-ceph-detect-version
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
       Rook's transient version-detection Job ships no securityContext and carries no rook_cluster label;

@@ -4,12 +4,10 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: cilium
-  namespace: kube-system
 spec:
   chartRef:
     kind: OCIRepository
     name: cilium
-    namespace: kube-system
   interval: 30m
   driftDetection:
     mode: enabled

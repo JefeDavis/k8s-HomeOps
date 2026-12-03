@@ -4,7 +4,6 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: external-dns-cloudflare
-  namespace: dns-system
 spec:
   interval: 1h
   layerSelector:

@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: rook-ceph-daemons
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
       Rook Ceph core daemons (mon/mgr/osd/rgw/mds/crashcollector/exporter, labeled rook_cluster by the

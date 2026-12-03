@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: rook-ceph-csi-rbd-provisioner
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
       The operator-managed RBD CSI provisioner needs host paths (/dev, /sys, /lib/modules) to provision

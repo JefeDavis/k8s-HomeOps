@@ -4,7 +4,6 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: plugin-barman-cloud
-  namespace: cnpg-system
 spec:
   interval: 15m
   layerSelector:

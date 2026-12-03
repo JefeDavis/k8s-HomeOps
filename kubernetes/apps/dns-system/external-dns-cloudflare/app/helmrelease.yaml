@@ -4,13 +4,11 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: &app external-dns-cloudflare
-  namespace: dns-system
 spec:
   interval: 1h
   chartRef:
     kind: OCIRepository
     name: *app
-    namespace: dns-system
   driftDetection:
     mode: enabled
   values:

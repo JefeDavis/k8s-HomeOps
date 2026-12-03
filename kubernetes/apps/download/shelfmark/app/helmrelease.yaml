@@ -4,13 +4,11 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: &app shelfmark
-  namespace: download
 spec:
   interval: 1h
   chartRef:
     kind: OCIRepository
     name: shelfmark
-    namespace: download
   driftDetection:
     mode: enabled
   values:

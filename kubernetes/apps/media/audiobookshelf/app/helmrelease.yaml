@@ -4,13 +4,11 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: &app audiobookshelf
-  namespace: media
 spec:
   interval: 1h
   chartRef:
     kind: OCIRepository
     name: audiobookshelf
-    namespace: media
   driftDetection:
     mode: enabled
   values:

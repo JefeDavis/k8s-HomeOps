@@ -3,7 +3,6 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: kiali-operator
-  namespace: observability
 spec:
   podMetricsEndpoints:
     - port: http-metrics

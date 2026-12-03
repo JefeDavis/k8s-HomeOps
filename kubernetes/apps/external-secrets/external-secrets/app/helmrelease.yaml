@@ -4,12 +4,10 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: external-secrets-operator
-  namespace: external-secrets
 spec:
   chartRef:
     kind: OCIRepository
     name: external-secrets-operator
-    namespace: external-secrets
   interval: 1h
   driftDetection:
     mode: enabled

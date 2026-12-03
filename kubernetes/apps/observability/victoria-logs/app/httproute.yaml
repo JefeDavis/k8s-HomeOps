@@ -9,7 +9,6 @@ metadata:
     app.kubernetes.io/name: victoria-logs-single
     app.kubernetes.io/instance: victoria-logs
   name: victoria-logs
-  namespace: observability
 spec:
   hostnames:
     - vlogs.internal.${DOMAIN}

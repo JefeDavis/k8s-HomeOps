@@ -4,13 +4,11 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: &app crowdsec-web-ui
-  namespace: crowdsec-system
 spec:
   interval: 1h
   chartRef:
     kind: OCIRepository
     name: *app
-    namespace: crowdsec-system
   driftDetection:
     mode: enabled
   values:

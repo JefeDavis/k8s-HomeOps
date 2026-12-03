@@ -9,7 +9,6 @@ metadata:
     app.kubernetes.io/name: kiali
     app.kubernetes.io/instance: kiali
   name: kiali
-  namespace: observability
 spec:
   hostnames:
     - kiali.internal.${DOMAIN}

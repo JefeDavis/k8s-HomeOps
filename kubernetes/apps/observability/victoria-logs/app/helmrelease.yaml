@@ -4,12 +4,10 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: victoria-logs
-  namespace: observability
 spec:
   chartRef:
     kind: OCIRepository
     name: victoria-logs
-    namespace: observability
   interval: 1h
   driftDetection:
     mode: enabled

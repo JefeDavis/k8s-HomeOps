@@ -4,7 +4,6 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: &app thelounge
-  namespace: download
 spec:
   interval: 1h
   driftDetection:
@@ -12,7 +11,6 @@ spec:
   chartRef:
     kind: OCIRepository
     name: thelounge
-    namespace: download
   values:
     controllers:
       *app :

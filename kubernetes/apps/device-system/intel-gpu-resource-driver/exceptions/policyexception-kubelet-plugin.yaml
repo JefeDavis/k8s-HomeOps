@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: intel-gpu-resource-driver-kubelet-plugin
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
       The Intel GPU DRA kubelet plugin runs as root (root group) and mounts host paths (the kubelet

@@ -3,7 +3,6 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: external-dns-cloudflare
-  namespace: dns-system
 spec:
   maxUnavailable: 1
   selector:

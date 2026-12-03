@@ -7,7 +7,6 @@ apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
   name: alloy-traces
-  namespace: alloy
 spec:
   selector:
     matchLabels:

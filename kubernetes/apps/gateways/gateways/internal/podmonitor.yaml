@@ -3,7 +3,6 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: envoy-proxy-internal
-  namespace: gateways
 spec:
   selector:
     matchLabels:

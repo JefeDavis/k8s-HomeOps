@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: rook-ceph-osd
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
       Rook Ceph OSD daemons and OSD-prepare jobs run privileged with hostPID to open and encrypt raw

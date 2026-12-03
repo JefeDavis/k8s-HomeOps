@@ -3,7 +3,6 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: cloudnative-pg
-  namespace: cnpg-system
 spec:
   maxUnavailable: 1
   selector:

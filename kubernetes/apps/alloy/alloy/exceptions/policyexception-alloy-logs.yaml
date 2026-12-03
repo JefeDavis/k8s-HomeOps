@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: alloy-logs
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: The Alloy logs DaemonSet mounts /var/log
       (read-only hostPath) to tail pod logs off disk; the pods still run non-root,

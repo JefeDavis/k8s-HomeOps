@@ -3,7 +3,6 @@ apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDatasource
 metadata:
   name: victorialogs
-  namespace: observability
 spec:
   instanceSelector:
     matchLabels:

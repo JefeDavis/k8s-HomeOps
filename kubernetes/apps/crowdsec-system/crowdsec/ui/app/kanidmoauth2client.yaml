@@ -3,7 +3,6 @@ apiVersion: kaniop.rs/v1beta1
 kind: KanidmOAuth2Client
 metadata:
   name: crowdsec
-  namespace: crowdsec-system
 spec:
   kanidmRef:
     name: kanidm

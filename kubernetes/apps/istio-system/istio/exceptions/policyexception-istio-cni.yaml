@@ -2,10 +2,8 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: istio-cni
-  namespace: kyverno-exceptions
   annotations:
-    policies.kyverno.io/justification:
-      The Istio CNI node agent installs and manages
+    policies.kyverno.io/justification: The Istio CNI node agent installs and manages
       the per-node CNI plugin, requiring host path access, added/elevated capabilities,
       a custom AppArmor profile and root (no non-root group) to program node networking;
       this is the upstream istio-cni DaemonSet's required posture.

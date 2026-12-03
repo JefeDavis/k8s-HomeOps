@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: beyla
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
       Beyla is an eBPF auto-instrumentation DaemonSet: it needs hostPID + hostNetwork to

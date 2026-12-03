@@ -3,7 +3,6 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: reflector
-  namespace: system
 spec:
   interval: 1h
   driftDetection:
@@ -11,7 +10,6 @@ spec:
   chartRef:
     kind: OCIRepository
     name: reflector
-    namespace: system
   values:
     repository: ghcr.io/emberstack/kubernetes-reflector
 

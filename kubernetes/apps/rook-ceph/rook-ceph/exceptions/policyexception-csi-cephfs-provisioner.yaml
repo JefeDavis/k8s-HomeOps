@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: rook-ceph-csi-cephfs-provisioner
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
       The operator-managed CephFS CSI provisioner needs host paths (/dev, /sys, /lib/modules) to

@@ -3,7 +3,6 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: crowdsec-appsec
-  namespace: crowdsec-system
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

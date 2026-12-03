@@ -8,7 +8,6 @@ metadata:
     app.kubernetes.io/part-of: flux
     app.kubernetes.io/component: webhook
   name: *app
-  namespace: flux-system
 spec:
   hostnames:
     - flux-webhook.${DOMAIN}

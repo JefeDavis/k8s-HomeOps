@@ -4,7 +4,6 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: forgejo-runner
-  namespace: dev
 spec:
   interval: 1h
   layerSelector:

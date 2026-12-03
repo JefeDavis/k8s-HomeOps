@@ -3,7 +3,6 @@ apiVersion: kiali.io/v1alpha1
 kind: Kiali
 metadata:
   name: kiali
-  namespace: observability
 spec:
   istio_namespace: istio-system
   auth:

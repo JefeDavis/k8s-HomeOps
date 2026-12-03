@@ -3,7 +3,6 @@ apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
   name: mosquitto
-  namespace: home
 spec:
   selector:
     matchLabels:

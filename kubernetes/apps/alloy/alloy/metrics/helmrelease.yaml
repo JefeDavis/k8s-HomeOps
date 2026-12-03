@@ -4,12 +4,10 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: alloy-metrics
-  namespace: alloy
 spec:
   chartRef:
     kind: OCIRepository
     name: alloy-metrics
-    namespace: alloy
   interval: 1h
   driftDetection:
     mode: enabled

@@ -3,7 +3,6 @@ apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDatasource
 metadata:
   name: prometheus
-  namespace: observability
 spec:
   instanceSelector:
     matchLabels:
@@ -21,7 +20,6 @@ apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDatasource
 metadata:
   name: alertmanager
-  namespace: observability
 spec:
   instanceSelector:
     matchLabels:

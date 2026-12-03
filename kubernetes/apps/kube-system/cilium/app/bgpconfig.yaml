@@ -4,7 +4,6 @@ apiVersion: cilium.io/v2
 kind: CiliumLoadBalancerIPPool
 metadata:
   name: pool
-  namespace: kube-system
 spec:
   allowFirstLastIPs: "No"
   blocks:
@@ -15,7 +14,6 @@ apiVersion: cilium.io/v2
 kind: CiliumBGPAdvertisement
 metadata:
   name: l3-bgp-advertisement
-  namespace: kube-system
   labels:
     advertise: bgp
 spec:
@@ -33,7 +31,6 @@ apiVersion: cilium.io/v2
 kind: CiliumBGPPeerConfig
 metadata:
   name: l3-bgp-peer-config
-  namespace: kube-system
 spec:
   timers:
     holdTimeSeconds: 9
@@ -50,7 +47,6 @@ apiVersion: cilium.io/v2
 kind: CiliumBGPClusterConfig
 metadata:
   name: l3-bgp-cluster-config
-  namespace: kube-system
 spec:
   nodeSelector:
     matchLabels:

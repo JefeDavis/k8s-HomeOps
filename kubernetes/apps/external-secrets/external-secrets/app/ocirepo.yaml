@@ -4,7 +4,6 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: external-secrets-operator
-  namespace: external-secrets
 spec:
   interval: 15m
   layerSelector:

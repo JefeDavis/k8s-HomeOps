@@ -3,7 +3,6 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: download-nfs
-  namespace: download
 spec:
   accessModes:
     - ReadWriteMany

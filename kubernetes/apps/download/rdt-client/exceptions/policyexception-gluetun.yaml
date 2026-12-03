@@ -3,7 +3,6 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: download-gluetun
-  namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
       Covers both containers in the VPN'd download pod. gluetun needs NET_ADMIN to bring up the

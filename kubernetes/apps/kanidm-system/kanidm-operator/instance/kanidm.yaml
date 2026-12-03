@@ -3,7 +3,6 @@ apiVersion: kaniop.rs/v1beta1
 kind: Kanidm
 metadata:
   name: kanidm
-  namespace: kanidm-system
   labels:
     app.kubernetes.io/name: kanidm
     app.kubernetes.io/instance: kanidm

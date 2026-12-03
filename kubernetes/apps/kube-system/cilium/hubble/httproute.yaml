@@ -10,7 +10,6 @@ metadata:
     app.kubernetes.io/name: hubble
     app.kubernetes.io/part-of: cilium
   name: hubble
-  namespace: kube-system
 spec:
   hostnames:
     - hubble.internal.${DOMAIN}
