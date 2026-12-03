@@ -83,6 +83,10 @@ spec:
             matchLabels:
               app.kubernetes.io/name: *app
 
+    serviceAccount:
+      main:
+        automountServiceAccountToken: false
+
     service:
       main:
         ports:
