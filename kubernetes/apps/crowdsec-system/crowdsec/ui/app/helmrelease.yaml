@@ -35,7 +35,15 @@ spec:
               CONFIG_INSTANCE_LAPI_AUTH_CERT_FILE: /secrets/lapi/tls.crt
               CONFIG_INSTANCE_LAPI_AUTH_KEY_FILE: /secrets/lapi/tls.key
               CONFIG_INSTANCE_LAPI_TLS_CA_FILE: /secrets/lapi/ca.crt
-              CONFIG_INSTANCE_METRICS_URL: http://crowdsec-service.crowdsec-system.svc.cluster.local:6060/metrics
+              # Split deployment: the LAPI, agent and appsec each instrument their own prometheus
+              # endpoint (the UI does not aggregate, so every component is wired explicitly). Parser/
+              # acquisition/scenario panels come from the agent; AppSec engines from the appsec pod.
+              CONFIG_INSTANCE_METRICS_0_URL: http://crowdsec-service.crowdsec-system.svc.cluster.local:6060/metrics
+              CONFIG_INSTANCE_METRICS_0_NAME: LAPI
+              CONFIG_INSTANCE_METRICS_1_URL: http://crowdsec-agent-service.crowdsec-system.svc.cluster.local:6060/metrics
+              CONFIG_INSTANCE_METRICS_1_NAME: Agent
+              CONFIG_INSTANCE_METRICS_2_URL: http://crowdsec-appsec-service.crowdsec-system.svc.cluster.local:6060/metrics
+              CONFIG_INSTANCE_METRICS_2_NAME: AppSec
               CONFIG_UPDATES_ENABLED: "false"
               # Native OIDC SSO (Kanidm); group->role via the access claim
               CONFIG_AUTH_OIDC_ISSUER_URL: https://auth.${DOMAIN}/oauth2/openid/crowdsec
