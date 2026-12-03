@@ -56,23 +56,13 @@ spec:
             probes:
               liveness:
                 enabled: true
-                spec:
-                  periodSeconds: 30
-                  timeoutSeconds: 5
-                  failureThreshold: 5
               readiness:
                 enabled: true
-                custom: true
-                spec:
-                  httpGet:
-                    path: /healthz
-                    port: &port 8123
-                  timeoutSeconds: 5
-                  failureThreshold: 5
               startup:
                 enabled: true
                 spec:
-                  failureThreshold: 30
+                  failureThreshold: 60
+                  periodSeconds: 10
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -141,9 +131,7 @@ spec:
         ports:
           http:
             appProtocol: kubernetes.io/ws
-            port: *port
-          sonos:
-            port: 1400
+            port: 8123
       code:
         ports:
           http:
