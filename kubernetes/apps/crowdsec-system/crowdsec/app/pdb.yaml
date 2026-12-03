@@ -22,3 +22,15 @@ spec:
     matchLabels:
       k8s-app: crowdsec
       type: agent
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: crowdsec-appsec
+  namespace: crowdsec-system
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      k8s-app: crowdsec
+      type: appsec

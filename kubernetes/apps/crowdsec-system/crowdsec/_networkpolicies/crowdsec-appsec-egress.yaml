@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crowdsec-appsec-egress
+  namespace: crowdsec-system
+spec:
+  description: >-
+    The CrowdSec AppSec component installs hub collections/rules at boot. Allow egress to the CrowdSec
+    hub CDN. AppSec -> LAPI and bouncer -> AppSec ride the ambient mesh and need no CNI policy.
+  endpointSelector:
+    matchLabels:
+      k8s:k8s-app: crowdsec
+      k8s:type: appsec
+  egress:
+    - toFQDNs:
+        - matchPattern: "*.crowdsec.net"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
