@@ -102,13 +102,9 @@ spec:
                   failureThreshold: 30
                   periodSeconds: 5
             securityContext:
-              runAsNonRoot: true
-              runAsUser: 65532
-              runAsGroup: 65532
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
-              seccompProfile: { type: "RuntimeDefault" }
             resources:
               requests:
                 cpu: 10m
@@ -120,6 +116,9 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
         fsGroup: 65532
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile: { type: "RuntimeDefault" }
