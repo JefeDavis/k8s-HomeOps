@@ -16,6 +16,13 @@ spec:
         name: crowdsec-service
         namespace: crowdsec-system
         port: 8080
+    - name: appsec
+      backendRef:
+        group: ""
+        kind: Service
+        name: crowdsec-appsec-service
+        namespace: crowdsec-system
+        port: 7422
   wasm:
     - name: crowdsec
       rootID: crowdsec-http
@@ -26,6 +33,7 @@ spec:
       env:
         hostKeys:
           - CROWDSEC_LAPI_KEY
+          - CROWDSEC_APPSEC_KEY
       failOpen: false
       config:
         crowdsec:
@@ -36,3 +44,11 @@ spec:
             cluster: envoyextensionpolicy/gateways/external-gateway-crowdsec/backend/lapi/gateway/gateways/external-gateway/0
             host: crowdsec-service.crowdsec-system.svc.cluster.local:8080
             fail_open: false
+          appsec:
+            enabled: true
+            cluster: envoyextensionpolicy/gateways/external-gateway-crowdsec/backend/appsec/gateway/gateways/external-gateway/1
+            host: crowdsec-appsec-service.crowdsec-system.svc.cluster.local:7422
+            forward_body: true
+            max_body_size_kb: 64
+            async_mode: false
+            fail_open: true

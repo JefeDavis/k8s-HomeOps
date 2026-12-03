@@ -6,5 +6,6 @@ resources:
   # crowdsec
   - ./crowdsec-egress-capi.yaml
   - ./crowdsec-agent-egress.yaml
+  - ./crowdsec-appsec-egress.yaml
   # crowdsec-blocklist-import
   - ./crowdsec-blocklist-import-egress-internet.yaml

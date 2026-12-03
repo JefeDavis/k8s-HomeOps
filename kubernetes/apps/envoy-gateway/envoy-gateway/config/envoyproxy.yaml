@@ -61,6 +61,10 @@ spec:
             name: alloy-traces
             namespace: alloy
             port: 4317
+  # Unset, Envoy runs one worker thread per host CPU (8 on these nodes), and each worker holds its
+  # own copy of the wasm VMs plus the CrowdSec decision cache, multiplying resident memory ~8x. Two
+  # workers carry this homelab's north-south load (single-digit mCPU) at a fraction of the memory.
+  concurrency: 2
   shutdown:
     drainTimeout: 300s
   logging:
@@ -121,12 +125,18 @@ spec:
                   name: crowdsec-bouncer-key
                   key: key
                   optional: true
+            - name: CROWDSEC_APPSEC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: crowdsec-bouncer-key
+                  key: key
+                  optional: true
           resources:
             requests:
-              cpu: 10m
-              memory: 192Mi
+              cpu: 50m
+              memory: 256Mi
             limits:
-              memory: 384Mi
+              memory: 512Mi
           securityContext:
             readOnlyRootFilesystem: true
             runAsNonRoot: true

@@ -54,6 +54,7 @@ spec:
           cpu: 25m
           memory: 256Mi
         limits:
+          cpu: null
           memory: 512Mi
       podSecurityContext:
         seccompProfile:
@@ -68,6 +69,18 @@ spec:
         enabled: true
         serviceMonitor:
           enabled: true
+      # Chart default is busybox:1.28 (2018) as root; its nc -z needs no privileges.
+      wait_for_lapi: &wait-for-lapi
+        image:
+          repository: ghcr.io/home-operations/busybox
+          tag: 1.38.0@sha256:ff88728f0d5fe50a9984f6cc04d7d1185590b628f29ef4e6a3ec8cae7169e0c8
+        securityContext:
+          capabilities:
+            drop:
+              - ALL
+          runAsNonRoot: true
+          runAsUser: 65534
+          runAsGroup: 65534
       extraVolumes:
         - name: kube-api-access
           projected:
@@ -91,7 +104,53 @@ spec:
           mountPath: /var/run/secrets/kubernetes.io/serviceaccount
           readOnly: true
     appsec:
-      enabled: false
+      enabled: true
+      replicas: 1
+      priorityClassName: platform-high
+      lapiURL: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
+      env:
+        - name: COLLECTIONS
+          value: >-
+            crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
+            crowdsecurity/appsec-crs
+      acquisitions:
+        - source: appsec
+          listen_addr: "0.0.0.0:7422"
+          path: /
+          appsec_config: homeops/appsec
+          labels:
+            type: appsec
+      configs:
+        homeops-appsec.yaml: |
+          name: homeops/appsec
+          default_remediation: ban
+          inband_rules:
+            - crowdsecurity/base-config
+            - crowdsecurity/vpatch-*
+            - crowdsecurity/generic-*
+          outofband_rules:
+            - crowdsecurity/crs
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: null
+          memory: 512Mi
+      podSecurityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: false
+        capabilities:
+          drop: ["ALL"]
+      metrics:
+        enabled: true
+        serviceMonitor:
+          enabled: true
+      wait_for_lapi: *wait-for-lapi
 
     # cert-manager-issued mTLS for the LAPI. Generates a self-signed root -> Issuer
     # crowdsec-ca-issuer, the LAPI server cert (crowdsec-lapi-tls), and client certs the LAPI trusts
@@ -100,6 +159,8 @@ spec:
     tls:
       enabled: true
       agent:
+        tlsClientAuth: true
+      appsec:
         tlsClientAuth: true
       certManager:
         enabled: true
@@ -129,6 +190,13 @@ spec:
           host: pg-crowdsec-rw.crowdsec-system.svc.cluster.local
           port: 5432
           sslmode: require
+          flush:
+            # Cap alert retention so Postgres does not grow unbounded.
+            max_age: 7d
+            # The agent authenticates by TLS client cert and re-registers as CrowdSec Agent@<podIP> on
+            # every reschedule; reap those stale cert machines once they go idle so the list stays clean.
+            agents_autodelete:
+              cert: 1d
         prometheus:
           enabled: true
           level: full
@@ -200,11 +268,14 @@ spec:
             secretKeyRef:
               name: crowdsec-bouncer-key
               key: key
+        - name: AGENTS_ALLOWED_OU
+          value: agent-ou,appsec-ou
       resources:
         requests:
           cpu: 25m
           memory: 256Mi
         limits:
+          cpu: null
           memory: 512Mi
       podSecurityContext:
         seccompProfile:
@@ -265,6 +336,36 @@ spec:
                           matchLabels:
                             k8s-app: crowdsec
                             type: agent
+                    initContainers:
+                      - name: wait-for-lapi
+                        env:
+                          - name: LAPI_HOST
+                            value: crowdsec-service.crowdsec-system.svc.cluster.local
+                          - name: LAPI_PORT
+                            value: "8080"
+          # AppSec never calls the k8s API, so drop the standing SA token (ADR 0012); the chart exposes
+          # no topologySpread knob for appsec (ADR 0009); and its wait-for-lapi init has the same
+          # mTLS env-gating bug as the agent, so supply LAPI_HOST/PORT here.
+          - target:
+              kind: Deployment
+              name: crowdsec-appsec
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: crowdsec-appsec
+              spec:
+                template:
+                  spec:
+                    automountServiceAccountToken: false
+                    topologySpreadConstraints:
+                      - maxSkew: 1
+                        topologyKey: kubernetes.io/hostname
+                        whenUnsatisfiable: DoNotSchedule
+                        labelSelector:
+                          matchLabels:
+                            k8s-app: crowdsec
+                            type: appsec
                     initContainers:
                       - name: wait-for-lapi
                         env:

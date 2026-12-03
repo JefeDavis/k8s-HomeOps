@@ -6,16 +6,17 @@ metadata:
   namespace: kyverno-exceptions
   annotations:
     policies.kyverno.io/justification: >-
-      The upstream CrowdSec image assembles /etc/crowdsec as root at boot, so the LAPI and the agent
-      must run as root. They still drop ALL capabilities, forbid privilege escalation, and use
-      RuntimeDefault seccomp; running as root is the only restricted deviation (the namespace is
-      pinned to baseline Pod Security for the same reason).
+      The upstream CrowdSec image assembles /etc/crowdsec as root at boot and ships the GeoLite2
+      databases root-owned (0600), so the LAPI, agent, and appsec must run as root. They still drop
+      ALL capabilities, forbid privilege escalation, and use RuntimeDefault seccomp; running as root is
+      the only restricted deviation (the namespace is pinned to baseline Pod Security for the same
+      reason).
 spec:
   matchConditions:
     - expression: >-
         has(object.metadata.labels) && ("k8s-app" in object.metadata.labels)
         && object.metadata.labels["k8s-app"] == "crowdsec"
-        && ("type" in object.metadata.labels) && object.metadata.labels["type"] in ["lapi", "agent"]
+        && ("type" in object.metadata.labels) && object.metadata.labels["type"] in ["lapi", "agent", "appsec"]
       name: match-labels
   policyRefs:
     - kind: ValidatingPolicy
