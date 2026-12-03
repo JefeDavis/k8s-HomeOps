@@ -1,0 +1,14 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: kopiur-ui
+spec:
+  credentialInjection:
+    header: X-Kopiur-Proxy-Token
+    overwrite: true
+    credential:
+      valueRef:
+        group: ""
+        kind: Secret
+        name: kopiur-ui-proxy-token

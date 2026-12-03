@@ -1,0 +1,54 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: kopiur-ui
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kopiur-ui
+      sectionName: main
+  oidc:
+    provider:
+      issuer: https://auth.${DOMAIN}/oauth2/openid/kopiur
+    clientID: kopiur
+    clientSecret:
+      name: kopiur-kanidm-oauth2-credentials
+    redirectURL: https://kopiur.internal.${DOMAIN}/oauth2/callback
+    logoutPath: /oauth2/logout
+    scopes: [openid, profile, email, groups]
+    cookieNames:
+      accessToken: oidc-access-token
+      idToken: oidc-id-token
+  jwt:
+    providers:
+      - name: kanidm
+        issuer: https://auth.${DOMAIN}/oauth2/openid/kopiur
+        audiences:
+          - kopiur
+        extractFrom:
+          cookies:
+            - oidc-id-token
+        remoteJWKS:
+          uri: https://auth.${DOMAIN}/oauth2/openid/kopiur/public_key.jwk
+        claimToHeaders:
+          - claim: preferred_username
+            header: x-user-username
+          - claim: groups
+            header: x-user-groups
+          - claim: email
+            header: x-user-email
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allowed-access
+        action: Allow
+        principal:
+          jwt:
+            provider: kanidm
+            claims:
+              - name: access
+                valueType: StringArray
+                values:
+                  - kopiur

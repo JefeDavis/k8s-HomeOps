@@ -6,5 +6,10 @@ resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
   - ./httproute.yaml
+  - ./httproutefilter.yaml
+  - ./securitypolicy.yaml
+  - ./kanidmgroup.yaml
+  - ./kanidmoauth2client.yaml
+  - ./externalsecret.yaml
   - ./peerauthentication.yaml
   - ./rolebinding.yaml
