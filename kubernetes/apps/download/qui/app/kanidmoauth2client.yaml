@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Qui
   image:
-    url: "http://qui.download.svc.cluster.local:7476/pwa-192x192.png"
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/qui.svg
   origin: https://qui.${DOMAIN}
   redirectUrl:
     - https://qui.${DOMAIN}/api/auth/oidc/callback

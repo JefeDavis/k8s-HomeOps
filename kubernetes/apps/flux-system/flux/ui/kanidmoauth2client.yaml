@@ -7,9 +7,9 @@ spec:
   kanidmRef:
     name: kanidm
     namespace: kanidm-system
-  displayname: Flux Operator
+  displayname: Flux
   image:
-    url: http://flux-ui.flux-system.svc.cluster.local:9080/favicon.svg
+    url: https://cdn.jsdelivr.net/gh/cncf/artwork/projects/flux/icon/color/flux-icon-color.svg
   origin: https://flux.${DOMAIN}
   redirectUrl:
     - https://flux.${DOMAIN}/oauth2/callback

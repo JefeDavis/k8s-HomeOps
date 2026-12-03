@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Kopiur
   image:
-    url: http://kopiur-ui.kopiur-system.svc.cluster.local:8090/favicon.ico
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/kopia.svg
   origin: https://kopiur.internal.${DOMAIN}
   redirectUrl:
     - https://kopiur.internal.${DOMAIN}/oauth2/callback

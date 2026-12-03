@@ -8,6 +8,8 @@ spec:
     name: kanidm
     namespace: kanidm-system
   displayname: Home Assistant Code
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/visual-studio-code.svg
   origin: https://hass-code.internal.${DOMAIN}
   redirectUrl:
     - https://hass-code.internal.${DOMAIN}/oauth2/callback

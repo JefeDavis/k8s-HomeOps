@@ -8,6 +8,8 @@ spec:
     name: kanidm
     namespace: kanidm-system
   displayname: Home Assistant
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/home-assistant.svg
   origin: https://home.${DOMAIN}
   redirectUrl:
     - https://home.${DOMAIN}/auth/oidc/callback

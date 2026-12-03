@@ -10,7 +10,7 @@ spec:
   displayname: Zigbee2MQTT
   origin: https://zigbee.internal.${DOMAIN}
   image:
-    url: http://zigbee2mqtt.home.svc.cluster.local:8080/assets/favicon-96x96-CdsmvkKc.png
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/zigbee2mqtt.svg
   redirectUrl:
     - https://zigbee.internal.${DOMAIN}/oauth2/callback
   scopeMap:

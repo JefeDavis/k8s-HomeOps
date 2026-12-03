@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kaniop-egress-logos
+  namespace: kanidm-system
+spec:
+  description: >-
+    kaniop fetches each OAuth2 client's display image to store on the Kanidm client, so it needs
+    egress to the jsdelivr CDN that serves the selfh.st and cncf/artwork logos referenced by the
+    KanidmOAuth2Client resources. Scoped to the CDN FQDN on 443; DNS visibility is provided by the
+    cluster-wide allow-dns policy.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kaniop
+  egress:
+    - toFQDNs:
+        - matchName: cdn.jsdelivr.net
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

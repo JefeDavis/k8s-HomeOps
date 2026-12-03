@@ -8,6 +8,8 @@ spec:
     name: kanidm
     namespace: kanidm-system
   displayname: Kiali
+  image:
+    url: https://cdn.jsdelivr.net/gh/cncf/artwork/projects/istio/icon/color/istio-icon-color.svg
   origin: https://kiali.internal.${DOMAIN}
   redirectUrl:
     - https://kiali.internal.${DOMAIN}

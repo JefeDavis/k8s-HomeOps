@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Vaultwarden
   image:
-    url: http://vaultwarden.vaultwarden.svc.cluster.local:80/images/icon-white.svg
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/vaultwarden.svg
   origin: https://vault.${DOMAIN}
   redirectUrl:
     - https://vault.${DOMAIN}/identity/connect/oidc-signin

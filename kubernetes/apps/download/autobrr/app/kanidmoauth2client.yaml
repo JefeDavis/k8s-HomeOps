@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Autobrr
   image:
-    url: "http://autobrr.download.svc.cluster.local:7474/logo192.png"
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/autobrr.svg
   origin: https://autobrr.internal.${DOMAIN}
   redirectUrl:
     - https://autobrr.internal.${DOMAIN}/api/auth/oidc/callback

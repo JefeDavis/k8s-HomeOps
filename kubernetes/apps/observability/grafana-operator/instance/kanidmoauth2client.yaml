@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Grafana
   image:
-    url: https://grafana.internal.${DOMAIN}/public/img/grafana_icon.svg
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/grafana.svg
   origin: https://grafana.internal.${DOMAIN}
   redirectUrl:
     - https://grafana.internal.${DOMAIN}/login/generic_oauth

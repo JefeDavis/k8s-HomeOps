@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: qbittorrent
   image:
-    url: "http://qbittorrent.download.svc.cluster.local:8080/images/qbittorrent-tray.svg"
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/qbittorrent.svg
   origin: https://qbittorrent.internal.${DOMAIN}
   redirectUrl:
     - https://qbittorrent.internal.${DOMAIN}/oauth2/callback

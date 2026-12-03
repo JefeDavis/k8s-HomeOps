@@ -11,7 +11,7 @@ spec:
   displayname: Hubble
   origin: https://hubble.internal.${DOMAIN}
   image:
-    url: http://hubble-ui.kube-system.svc.cluster.local:80/favicon-32x32.png
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/cilium-hubble.svg
   redirectUrl:
     - https://hubble.internal.${DOMAIN}/oauth2/callback
   scopeMap:

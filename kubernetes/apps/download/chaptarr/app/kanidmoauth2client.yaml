@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Chaptarr
   image:
-    url: http://chaptarr.download.svc.cluster.local:8789/Content/Images/logo.svg
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/png/chaptarr.png
   origin: https://chaptarr.internal.${DOMAIN}
   redirectUrl:
     - https://chaptarr.internal.${DOMAIN}/oauth2/callback

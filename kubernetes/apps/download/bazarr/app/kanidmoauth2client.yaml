@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Bazarr
   image:
-    url: http://bazarr.download.svc.cluster.local:6767/images/logo128.png
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/bazarr.svg
   origin: https://bazarr.internal.${DOMAIN}
   redirectUrl:
     - https://bazarr.internal.${DOMAIN}/oauth2/callback

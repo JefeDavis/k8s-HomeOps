@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Lidarr
   image:
-    url: "http://lidarr.download.svc.cluster.local:8686/Content/Images/logo.svg"
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/lidarr.svg
   origin: https://lidarr.internal.${DOMAIN}
   redirectUrl:
     - https://lidarr.internal.${DOMAIN}/oauth2/callback

@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Prowlarr
   image:
-    url: "http://prowlarr.download.svc.cluster.local:9696/Content/Images/logo.svg"
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/prowlarr.svg
   origin: https://prowlarr.internal.${DOMAIN}
   redirectUrl:
     - https://prowlarr.internal.${DOMAIN}/oauth2/callback

@@ -11,7 +11,7 @@ spec:
   displayname: CrowdSec
   origin: https://crowdsec.internal.${DOMAIN}
   image:
-    url: http://crowdsec-web-ui.crowdsec-system.svc.cluster.local:3000/android-chrome-192x192.png
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/crowdsec.svg
   redirectUrl:
     - https://crowdsec.internal.${DOMAIN}/api/auth/oidc/callback
   scopeMap:

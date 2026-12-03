@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Radarr
   image:
-    url: http://radarr.download.svc.cluster.local:7878/Content/Images/logo.svg
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/radarr.svg
   origin: https://radarr.internal.${DOMAIN}
   redirectUrl:
     - https://radarr.internal.${DOMAIN}/oauth2/callback

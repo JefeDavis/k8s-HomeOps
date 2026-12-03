@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Audiobookshelf
   image:
-    url: http://audiobookshelf.media.svc.cluster.local:80/Logo.png
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/audiobookshelf.svg
   origin: https://audiobookshelf.${DOMAIN}
   redirectUrl:
     - https://audiobookshelf.${DOMAIN}/auth/openid/callback

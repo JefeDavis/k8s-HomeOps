@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: RDT
   image:
-    url: "http://rdt-client.download.svc.cluster.local:6500/assets/logo.png"
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/real-debrid.svg
   origin: https://rdt.internal.${DOMAIN}
   redirectUrl:
     - https://rdt.internal.${DOMAIN}/oauth2/callback

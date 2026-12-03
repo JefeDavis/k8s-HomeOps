@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: TheLounge
   image:
-    url: http://thelounge.download.svc.cluster.local:9000/img/logo-vertical-transparent-bg-inverted.svg
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/the-lounge.svg
   origin: https://thelounge.internal.${DOMAIN}
   redirectUrl:
     - https://thelounge.internal.${DOMAIN}/oauth2/callback

@@ -9,7 +9,7 @@ spec:
     namespace: kanidm-system
   displayname: Sonarr
   image:
-    url: http://sonarr.download.svc.cluster.local:8989/Content/Images/logo.svg
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/sonarr.svg
   origin: https://sonarr.internal.${DOMAIN}
   redirectUrl:
     - https://sonarr.internal.${DOMAIN}/oauth2/callback
