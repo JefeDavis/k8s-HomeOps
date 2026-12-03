@@ -47,6 +47,7 @@ spec:
       accessLogFormat: |
         {
           "start_time": "%START_TIME%",
+          "message": "%REQ(:METHOD)% %REQ(:AUTHORITY)%%REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %RESPONSE_CODE% %RESPONSE_FLAGS%",
           "method": "%REQ(:METHOD)%",
           "path": "%REQ(X-ENVOY-ORIGINAL-PATH?:PATH)%",
           "protocol": "%PROTOCOL%",

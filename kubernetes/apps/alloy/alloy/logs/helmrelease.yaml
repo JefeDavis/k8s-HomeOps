@@ -282,6 +282,25 @@ spec:
             }
 
             stage.match {
+              selector = `{log_format="json"}`
+
+              stage.json {
+                expressions = {
+                  level = "",
+                  msg   = "",
+                }
+              }
+              stage.structured_metadata {
+                values = {
+                  level = "",
+                }
+              }
+              stage.output {
+                source = "msg"
+              }
+            }
+
+            stage.match {
               selector = `{log_format="cnpg"}`
 
               stage.json {

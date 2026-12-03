@@ -43,7 +43,7 @@ spec:
       deploymentAnnotations:
         reloader.stakater.com/auto: "true"
       podAnnotations:
-        logs.observability.home.arpa/format: plain
+        logs.observability.home.arpa/format: json
       env:
         - name: COLLECTIONS
           value: >-
@@ -111,6 +111,8 @@ spec:
       # All replicas share the bot-challenge master_secret via the mounted crowdsec-appsec-challenge-secret.
       priorityClassName: platform-high
       lapiURL: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
+      podAnnotations:
+        logs.observability.home.arpa/format: json
       env:
         - name: COLLECTIONS
           value: >-
@@ -197,6 +199,13 @@ spec:
               - filter: req.Host == "plex.${DOMAIN}"
                 apply:
                   - RemoveInBandRuleByName("crowdsecurity/crs")
+              # Grafana trips CRS arg/body scoring: Explore packs its query state as a URL-encoded JSON blob
+              # in the `panes` arg, and /api/ds/query bodies carry PromQL/LogsQL expressions. With
+              # default_remediation ban these would ban legit users cluster-wide; the host is SSO-locked to
+              # grafana-users/admins, so drop CRS for it (vpatch + generic rules stay active).
+              - filter: req.Host == "grafana.${DOMAIN}"
+                apply:
+                  - RemoveInBandRuleByName("crowdsecurity/crs")
       resources:
         requests:
           cpu: 100m
@@ -255,6 +264,9 @@ spec:
 
     config:
       config.yaml.local: |
+        common:
+          log_media: stdout
+          log_format: json
         api:
           server:
             auto_registration:
@@ -285,6 +297,14 @@ spec:
           level: full
           listen_addr: 0.0.0.0
           listen_port: 6060
+      agent_config.yaml.local: |
+        common:
+          log_media: stdout
+          log_format: json
+      appsec_config.yaml.local: |
+        common:
+          log_media: stdout
+          log_format: json
       parsers:
         s01-parse:
           envoy-access-logs.yaml: |
@@ -339,7 +359,7 @@ spec:
       deployAnnotations:
         reloader.stakater.com/auto: "true"
       podAnnotations:
-        logs.observability.home.arpa/format: plain
+        logs.observability.home.arpa/format: json
       env:
         - name: DB_PASSWORD
           valueFrom:
