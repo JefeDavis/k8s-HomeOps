@@ -7,6 +7,7 @@ resources:
   - ./namespace.yaml
   - ./autobrr/_networkpolicies/
   - ./bazarr/_networkpolicies/
+  - ./chaptarr/_networkpolicies/
   - ./flaresolverr/_networkpolicies/
   - ./lidarr/_networkpolicies/
   - ./prowlarr/_networkpolicies/
@@ -22,6 +23,7 @@ resources:
   - ./download/ks.yaml
   - ./autobrr/ks.yaml
   - ./bazarr/ks.yaml
+  - ./chaptarr/ks.yaml
   - ./flaresolverr/ks.yaml
   - ./lidarr/ks.yaml
   - ./prowlarr/ks.yaml
