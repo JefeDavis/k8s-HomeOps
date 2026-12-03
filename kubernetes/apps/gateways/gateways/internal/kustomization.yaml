@@ -6,5 +6,6 @@ resources:
   - ./gateway.yaml
   - ./listenerset.yaml
   - ./clienttrafficpolicy.yaml
+  - ./envoyextensionpolicy.yaml
   - ./httproute-redirect.yaml
   - ./podmonitor.yaml

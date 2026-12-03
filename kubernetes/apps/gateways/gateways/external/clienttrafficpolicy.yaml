@@ -12,8 +12,11 @@ spec:
   clientIPDetection:
     xForwardedFor:
       numTrustedHops: 1
+  connection:
+    bufferLimit: 1Mi
   http2:
     onInvalidMessage: TerminateStream
+    initialStreamWindowSize: 1Mi
   tcpKeepalive: {}
   timeout:
     http:
