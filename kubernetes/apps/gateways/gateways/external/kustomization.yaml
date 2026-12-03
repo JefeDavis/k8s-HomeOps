@@ -6,8 +6,7 @@ resources:
   - ./gateway.yaml
   - ./listenerset.yaml
   - ./clienttrafficpolicy.yaml
-  - ./envoyextensionpolicy-waf.yaml
-  - ./envoyextensionpolicy-crowdsec.yaml
+  - ./envoyextensionpolicy.yaml
   - ./httproute-redirect.yaml
   - ./podmonitor.yaml
   - ./rbac-crowdsec-agent.yaml

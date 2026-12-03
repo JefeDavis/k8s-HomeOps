@@ -1,0 +1,24 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: internal-gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: internal-gateway
+  wasm:
+    - name: eep
+      rootID: eep
+      code:
+        type: Image
+        image:
+          url: oci://ghcr.io/ishioni/eep:0.4.1@sha256:242c9b2d377f62be3216edb5794a716ca89b2c04ade9afde50f4e30768d7f78a
+      config:
+        theme: lost-in-space
+        showDetails: true
+        locale: auto
+        logLevel: warn
+        filterCodes: [403, 404, "500-504"]
+      failOpen: true

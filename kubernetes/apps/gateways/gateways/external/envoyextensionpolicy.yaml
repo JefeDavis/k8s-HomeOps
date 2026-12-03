@@ -2,7 +2,7 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyExtensionPolicy
 metadata:
-  name: external-gateway-crowdsec
+  name: external-gateway
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
@@ -23,7 +23,29 @@ spec:
         name: crowdsec-appsec-service
         namespace: crowdsec-system
         port: 7422
+  lua:
+    - type: ValueRef
+      valueRef:
+        group: ""
+        kind: ConfigMap
+        name: envoy-lua-extensions
+
   wasm:
+    - name: eep
+      rootID: eep
+      code:
+        type: Image
+        image:
+          url: oci://ghcr.io/ishioni/eep:0.4.1@sha256:242c9b2d377f62be3216edb5794a716ca89b2c04ade9afde50f4e30768d7f78a
+      config: # never echo request metadata on the public gateway
+        theme: lost-in-space
+        showDetails: false
+        locale: auto
+        logLevel: warn
+        filterCodes: [404, "500-599"]
+        # excludeDomains:
+        #   - "(?i)^(mcp)\\.${DOMAIN}(:[0-9]+)?$"
+      failOpen: false
     - name: crowdsec
       rootID: crowdsec-http
       code:
@@ -41,14 +63,14 @@ spec:
             - 172.22.0.0/16
           lapi:
             enabled: true
-            cluster: envoyextensionpolicy/gateways/external-gateway-crowdsec/backend/lapi/gateway/gateways/external-gateway/0
+            cluster: envoyextensionpolicy/gateways/external-gateway/backend/lapi/gateway/gateways/external-gateway/0
             host: crowdsec-service.crowdsec-system.svc.cluster.local:8080
             fail_open: false
           appsec:
             enabled: true
-            cluster: envoyextensionpolicy/gateways/external-gateway-crowdsec/backend/appsec/gateway/gateways/external-gateway/1
+            cluster: envoyextensionpolicy/gateways/external-gateway/backend/appsec/gateway/gateways/external-gateway/0
             host: crowdsec-appsec-service.crowdsec-system.svc.cluster.local:7422
             forward_body: true
             max_body_size_kb: 64
             async_mode: false
-            fail_open: true
+            fail_open: false

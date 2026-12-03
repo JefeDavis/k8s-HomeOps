@@ -13,6 +13,10 @@ spec:
   clientIPDetection:
     xForwardedFor:
       numTrustedHops: 0
+  connection:
+    bufferLimit: 1Mi
+  http2:
+    initialStreamWindowSize: 1Mi
   headers:
     earlyRequestHeaders:
       remove:
