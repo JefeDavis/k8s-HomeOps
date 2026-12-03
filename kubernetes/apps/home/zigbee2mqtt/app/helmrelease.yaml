@@ -17,7 +17,7 @@ spec:
       createDefaultServiceAccount: false
 
     controllers:
-      *app :
+      main:
         type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
@@ -150,8 +150,7 @@ spec:
               app.kubernetes.io/name: *app
 
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           http:
             port: *port
@@ -159,7 +158,7 @@ spec:
             port: *metrics
 
     serviceMonitor:
-      app:
+      metrics:
         serviceName: *app
         endpoints:
           - port: metrics
@@ -169,7 +168,7 @@ spec:
             scrapeTimeout: 10s
 
     route:
-      *app :
+      main:
         enabled: true
         kind: HTTPRoute
         parentRefs:
@@ -182,7 +181,6 @@ spec:
           - name: main
             backendRefs:
               - kind: Service
-                identifier: *app
                 port: http
             matches:
               - path:
@@ -192,5 +190,3 @@ spec:
     persistence:
       data:
         existingClaim: "${KOPIUR_CLAIM}"
-        globalMounts:
-          - path: /data

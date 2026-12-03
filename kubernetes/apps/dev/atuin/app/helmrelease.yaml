@@ -13,7 +13,7 @@ spec:
     name: atuin
   values:
     controllers:
-      *app :
+      main:
         replicas: 2
         strategy: RollingUpdate
         annotations:
@@ -24,7 +24,7 @@ spec:
           labels:
             ingress.policy.home.arpa/internal-gateway: "true"
         containers:
-          app:
+          *app :
             image:
               repository: ghcr.io/atuinsh/atuin
               tag: 18.25.1@sha256:8049083e74727566e314ca5de07f4d9db6f7baf357035b3adb23cbe23bcc2926
@@ -91,12 +91,11 @@ spec:
               app.kubernetes.io/name: *app
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           http:
             primary: true
@@ -105,7 +104,7 @@ spec:
             port: *metricsPort
 
     serviceMonitor:
-      *app :
+      metrics:
         serviceName: *app
         endpoints:
           - port: metrics
@@ -115,7 +114,7 @@ spec:
             scrapeTimeout: 10s
 
     route:
-      *app :
+      main:
         enabled: true
         kind: HTTPRoute
         parentRefs:
@@ -127,7 +126,6 @@ spec:
         rules:
           - backendRefs:
               - kind: Service
-                identifier: *app
                 port: http
             matches:
               - path:

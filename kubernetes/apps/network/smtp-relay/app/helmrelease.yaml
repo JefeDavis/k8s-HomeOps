@@ -13,7 +13,7 @@ spec:
     name: smtp-relay
   values:
     controllers:
-      *app :
+      main:
         annotations:
           configmap.reloader.stakater.com/reload: *app
           secret.reloader.stakater.com/reload: smtp-relay-secret,smtp-relay-tls
@@ -70,6 +70,8 @@ spec:
                 memory: 96Mi
 
     defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534
@@ -87,9 +89,12 @@ spec:
             matchLabels:
               app.kubernetes.io/name: *app
 
+    serviceAccount:
+      main:
+        automountServiceAccountToken: false
+
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           smtp:
             port: *smtpPort

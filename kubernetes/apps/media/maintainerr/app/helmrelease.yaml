@@ -13,7 +13,7 @@ spec:
     mode: enabled
   values:
     controllers:
-      *app :
+      main:
         type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
@@ -81,18 +81,17 @@ spec:
         seccompProfile: { type: "RuntimeDefault" }
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           http:
             port: *port
 
     route:
-      *app :
+      main:
         enabled: true
         kind: HTTPRoute
         annotations:
@@ -107,7 +106,6 @@ spec:
         rules:
           - backendRefs:
               - kind: Service
-                identifier: *app
                 port: http
             matches:
               - path:

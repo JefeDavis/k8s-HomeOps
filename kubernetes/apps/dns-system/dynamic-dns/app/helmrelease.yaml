@@ -13,10 +13,10 @@ spec:
     mode: enabled
   values:
     controllers:
-      *app :
+      main:
         type: cronjob
         serviceAccount:
-          identifier: dynamic-dns
+          identifier: main
         podDisruptionBudget:
           maxUnavailable: 1
         cronjob:
@@ -99,7 +99,7 @@ spec:
           type: RuntimeDefault
 
     serviceAccount:
-      dynamic-dns:
+      main:
         enabled: true
         automountServiceAccountToken: false
 
@@ -121,7 +121,7 @@ spec:
           roleRef:
             identifier: dynamic-dns
           subjects:
-            - identifier: dynamic-dns
+            - identifier: main
               kind: ServiceAccount
 
     persistence:
@@ -142,5 +142,3 @@ spec:
             readOnly: true
       tmp:
         type: emptyDir
-        globalMounts:
-          - path: /tmp

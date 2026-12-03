@@ -13,11 +13,11 @@ spec:
     name: *app
   values:
     controllers:
-      *app :
+      main:
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
-          app:
+          *app :
             image:
               repository: ghcr.io/wolffcatskyy/crowdsec-blocklist-import
               tag: 3.9.0@sha256:71e36b47858f8f91f6dd92b5e6dbbc583775c7568b0459761127ce81f1944a08
@@ -99,7 +99,7 @@ spec:
           type: RuntimeDefault
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     persistence:
@@ -117,5 +117,3 @@ spec:
             readOnly: true
       tmp:
         type: emptyDir
-        globalMounts:
-          - path: /tmp

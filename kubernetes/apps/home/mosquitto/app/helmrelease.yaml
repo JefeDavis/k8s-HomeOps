@@ -17,7 +17,7 @@ spec:
       createDefaultServiceAccount: false
 
     controllers:
-      *app :
+      main:
         type: statefulset
         containers:
           *app :
@@ -77,12 +77,11 @@ spec:
           type: RuntimeDefault
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      *app :
-        controller: *app
+      main:
         ports:
           mqtt:
             port: 1883
@@ -90,7 +89,7 @@ spec:
             port: *metrics
 
     serviceMonitor:
-      app:
+      metrics:
         serviceName: mosquitto
         endpoints:
           - port: metrics

@@ -13,11 +13,11 @@ spec:
     name: *app
   values:
     controllers:
-      forgejo-runner:
+      main:
         annotations:
           reloader.stakater.com/auto: "true"
         serviceAccount:
-          identifier: forgejo-runner
+          identifier: main
         pod:
           annotations:
             logs.observability.home.arpa/format: logfmt
@@ -43,7 +43,7 @@ spec:
               limits:
                 memory: 128Mi
         containers:
-          app:
+          *app :
             image:
               repository: code.forgejo.org/forgejo/runner
               tag: 13.3.0@sha256:99467ac759767c1e47088d766dc452d70a64cd737b077e9a374cf97927c2f015
@@ -80,7 +80,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
 
     serviceAccount:
-      forgejo-runner:
+      main:
         automountServiceAccountToken: false
 
     rbac:
@@ -106,7 +106,7 @@ spec:
           roleRef:
             identifier: forgejo-runner
           subjects:
-            - identifier: forgejo-runner
+            - identifier: main
               kind: ServiceAccount
 
     persistence:
@@ -120,22 +120,16 @@ spec:
         type: secret
         name: forgejo-runner
         advancedMounts:
-          forgejo-runner:
-            app:
+          main:
+            *app :
               - path: /etc/forgejo-runner-secret
                 readOnly: true
       plugin:
         type: emptyDir
-        globalMounts:
-          - path: /plugin
       data:
         type: emptyDir
-        globalMounts:
-          - path: /data
       tmp:
         type: emptyDir
-        globalMounts:
-          - path: /tmp
       kube-api-access:
         type: custom
         volumeSpec:
@@ -156,7 +150,7 @@ spec:
                       fieldRef:
                         fieldPath: metadata.namespace
         advancedMounts:
-          forgejo-runner:
+          main:
             k8s-plugin:
               - path: /var/run/secrets/kubernetes.io/serviceaccount
                 readOnly: true

@@ -13,7 +13,7 @@ spec:
     mode: enabled
   values:
     controllers:
-      *app :
+      main:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
@@ -21,7 +21,7 @@ spec:
             ingress.policy.home.arpa/internal-gateway: "true"
             egress.policy.home.arpa/auth: "true"
         containers:
-          app:
+          *app :
             image:
               repository: ghcr.io/theduffman85/crowdsec-web-ui
               tag: 2026.12.1@sha256:bcbbd25222c58ad11768c18c0f5b6da139ef60066916e5af243e983984d39436
@@ -97,18 +97,17 @@ spec:
           type: RuntimeDefault
 
     serviceAccount:
-      *app :
+      main:
         automountServiceAccountToken: false
 
     service:
-      app:
-        controller: *app
+      main:
         ports:
           http:
             port: 3000
 
     route:
-      app:
+      main:
         enabled: true
         kind: HTTPRoute
         parentRefs:
@@ -121,7 +120,6 @@ spec:
           - name: main
             backendRefs:
               - kind: Service
-                identifier: app
                 port: http
             matches:
               - path:
@@ -147,5 +145,3 @@ spec:
             readOnly: true
       tmp:
         type: emptyDir
-        globalMounts:
-          - path: /tmp
