@@ -32,6 +32,7 @@ Design documentation for this cluster.
 | [0014](adr/0014-label-namespace-home-arpa.md)               | Label and annotation namespace under home.arpa                     |
 | [0015](adr/0015-artifactgenerator-external-artifacts.md)    | Per-app ExternalArtifacts from an ArtifactGenerator                |
 | [0016](adr/0016-kanidm-oidc-identity-provider.md)           | Kanidm as the cluster OIDC identity provider                       |
+| [0017](adr/0017-dragonfly-in-cluster-cache.md)              | Dragonfly as the in-cluster cache/key-value store                  |
 
 ## Conventions
 

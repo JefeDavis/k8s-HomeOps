@@ -1,0 +1,46 @@
+---
+apiVersion: dragonflydb.io/v1alpha1
+kind: Dragonfly
+metadata:
+  name: ${APP}
+  labels:
+    app.kubernetes.io/name: ${APP}
+    app.kubernetes.io/part-of: ${APP}
+    app.kubernetes.io/component: dragonfly
+    app.kubernetes.io/managed-by: dragonfly-operator
+spec:
+  replicas: ${DRAGONFLY_REPLICAS:=2}
+  args:
+    - --proactor_threads=${DRAGONFLY_THREADS:=1}
+    - --maxmemory=${DRAGONFLY_MAXMEMORY:=512mb}
+  resources:
+    requests:
+      cpu: ${DRAGONFLY_CPU_REQUEST:=50m}
+      memory: ${DRAGONFLY_MEMORY_REQUEST:=256Mi}
+    limits:
+      memory: ${DRAGONFLY_MEMORY_LIMIT:=768Mi}
+  priorityClassName: application-default
+  pdb:
+    maxUnavailable: 1
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          app: ${APP}
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    fsGroup: 65532
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault

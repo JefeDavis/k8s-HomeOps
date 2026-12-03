@@ -12,6 +12,7 @@ resources:
   - ./device-system
   - ./dns-system
   - ./download
+  - ./dragonfly-system
   - ./envoy-gateway
   - ./external-secrets
   - ./flux-system

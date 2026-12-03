@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dragonfly-operator-egress-kube-api
+  namespace: dragonfly-system
+spec:
+  description: >-
+    Allows the dragonfly-operator to reach the API server to reconcile Dragonfly custom
+    resources and the StatefulSets/Services/PDBs they own, and to run leader election.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: dragonfly-operator
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
