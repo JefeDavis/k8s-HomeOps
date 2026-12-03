@@ -10,9 +10,9 @@ spec:
   displayname: Grafana
   image:
     url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/grafana.svg
-  origin: https://grafana.internal.${DOMAIN}
+  origin: https://grafana.${DOMAIN}
   redirectUrl:
-    - https://grafana.internal.${DOMAIN}/login/generic_oauth
+    - https://grafana.${DOMAIN}/login/generic_oauth
   scopeMap:
     - group: grafana-admins
       scopes: [openid, profile, email, groups, offline_access]
@@ -24,5 +24,7 @@ spec:
       valuesMap:
         - group: grafana-admins
           values: [Admin]
+        - group: grafana-users
+          values: [Viewer]
   preferShortUsername: true
   strictRedirectUrl: true

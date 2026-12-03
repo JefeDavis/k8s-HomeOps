@@ -25,7 +25,7 @@ spec:
     auth.generic_oauth:
       enabled: "true"
       name: Kanidm
-      auto_login: "true"
+      auto_login: "false"
       client_id: grafana
       scopes: "openid profile email groups offline_access"
       auth_url: https://auth.${DOMAIN}/ui/oauth2
@@ -36,7 +36,8 @@ spec:
       allow_sign_up: "true"
       login_attribute_path: preferred_username
       groups_attribute_path: groups
-      role_attribute_path: "contains(grafana_role[*], 'Admin') && 'Admin' || 'Viewer'"
+      role_attribute_path: "contains(grafana_role[*], 'Admin') && 'Admin' || contains(grafana_role[*], 'Viewer') && 'Viewer'"
+      role_attribute_strict: "true"
     log:
       mode: console
     log.console:
@@ -52,7 +53,7 @@ spec:
       angular_support_enabled: "true"
     server:
       enable_gzip: "true"
-      root_url: https://grafana.internal.${DOMAIN}
+      root_url: https://grafana.${DOMAIN}
   deployment:
     spec:
       strategy:
@@ -60,7 +61,7 @@ spec:
       template:
         metadata:
           labels:
-            ingress.policy.home.arpa/internal-gateway: "true"
+            ingress.policy.home.arpa/external-gateway: "true"
             egress.policy.home.arpa/auth: "true"
             app.kubernetes.io/name: grafana
             app.kubernetes.io/instance: grafana
@@ -127,10 +128,10 @@ spec:
   httpRoute:
     spec:
       hostnames:
-        - grafana.internal.${DOMAIN}
+        - grafana.${DOMAIN}
       parentRefs:
         - kind: ListenerSet
-          name: internal
+          name: external
           namespace: gateways
   persistentVolumeClaim:
     spec:
