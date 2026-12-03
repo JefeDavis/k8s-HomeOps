@@ -90,15 +90,27 @@ spec:
       podLabels:
         ingress.policy.home.arpa/internal-gateway: "true"
       auth:
-        anonymous:
-          enabled: true
-          user: kopiur-ui-anonymous
+        userHeader: x-user-username
+        groupsHeader: x-user-groups
+        groupsFormat: base64Json
+        groupsSeparator: ","
+        emailHeader: x-user-email
+        proxySecret:
+          existingSecret: kopiur-ui-proxy-token
+          key: credential
+        allowedGroups:
+          - kopiur-admins@auth.${DOMAIN}
+          - kopiur-users@auth.${DOMAIN}
       rbac:
-        browseRole: true
+        userRoles: true
         bindings:
           - role: user
-            users:
-              - kopiur-ui-anonymous
+            groups:
+              - kopiur-admins@auth.${DOMAIN}
+          - role: viewer
+            groups:
+              - kopiur-users@auth.${DOMAIN}
+        browseRole: false
       serviceMonitor:
         enabled: true
   postRenderers:

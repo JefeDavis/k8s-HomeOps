@@ -1,0 +1,33 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: kopiur
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Kopiur
+  image:
+    url: http://kopiur-ui.kopiur-system.svc.cluster.local:8090/favicon.ico
+  origin: https://kopiur.internal.${DOMAIN}
+  redirectUrl:
+    - https://kopiur.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: kopiur-admins
+      scopes: [openid, profile, email, groups]
+    - group: kopiur-users
+      scopes: [openid, profile, email, groups]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: kopiur-admins
+          values: [kopiur]
+        - group: kopiur-users
+          values: [kopiur]
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

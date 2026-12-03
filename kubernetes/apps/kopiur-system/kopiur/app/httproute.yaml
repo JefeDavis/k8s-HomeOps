@@ -19,7 +19,14 @@ spec:
       name: internal
       namespace: gateways
   rules:
-    - backendRefs:
+    - name: main
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: kopiur-ui
+      backendRefs:
         - kind: Service
           name: kopiur-ui
           port: 8090
