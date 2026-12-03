@@ -83,6 +83,13 @@ spec:
       mount: true
       claimName: ${KOPIUR_CLAIM}
 
+    # Instance commit signing. The configure-gpg init container imports the key from the
+    # forgejo-signing secret (key: privateKey, ASCII-armored, passphraseless) into GNUPGHOME on the
+    # data PVC; the server signs with it per the [repository.signing] policy above.
+    signing:
+      enabled: true
+      existingSecret: forgejo-signing
+
     gitea:
       # No static admin: the first forgejo-admins OIDC login becomes admin via --admin-group.
       admin:
@@ -158,6 +165,17 @@ spec:
           ROOT: /data/git/repositories
         repository.pull-request:
           DEFAULT_MERGE_STYLE: squash
+        repository.signing:
+          # SIGNING_KEY: default uses the single key configure-gpg imports into GNUPGHOME.
+          # SIGNING_EMAIL must match the UID of the GPG key in the forgejo-signing secret.
+          SIGNING_KEY: default
+          SIGNING_NAME: Forgejo
+          SIGNING_EMAIL: forgejo@${DOMAIN}
+          INITIAL_COMMIT: always
+          CRUD_ACTIONS: always
+          WIKI: always
+          MERGES: always
+          DEFAULT_TRUST_MODEL: committer
         security:
           LOGIN_REMEMBER_DAYS: 14
           REVERSE_PROXY_TRUSTED_PROXIES: 172.22.0.0/16

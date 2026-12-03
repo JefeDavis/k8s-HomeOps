@@ -8,3 +8,4 @@ resources:
   - ./kanidmoauth2client.yaml
   - ./helmrelease.yaml
   - ./httproute-metrics-deny.yaml
+  - ./secret-forgejo-signing.sops.yaml
