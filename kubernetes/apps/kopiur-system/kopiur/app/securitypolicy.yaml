@@ -17,7 +17,7 @@ spec:
       name: kopiur-kanidm-oauth2-credentials
     redirectURL: https://kopiur.internal.${DOMAIN}/oauth2/callback
     logoutPath: /oauth2/logout
-    scopes: [openid, profile, email, groups]
+    scopes: [openid, profile, email]
     cookieNames:
       accessToken: oidc-access-token
       idToken: oidc-id-token
@@ -35,7 +35,7 @@ spec:
         claimToHeaders:
           - claim: preferred_username
             header: x-user-username
-          - claim: groups
+          - claim: kopiur_groups
             header: x-user-groups
           - claim: email
             header: x-user-email

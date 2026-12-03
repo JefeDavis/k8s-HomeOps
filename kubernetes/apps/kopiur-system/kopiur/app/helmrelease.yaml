@@ -99,17 +99,17 @@ spec:
           existingSecret: kopiur-ui-proxy-token
           key: credential
         allowedGroups:
-          - kopiur-admins@auth.${DOMAIN}
-          - kopiur-users@auth.${DOMAIN}
+          - kopiur-admins
+          - kopiur-users
       rbac:
         userRoles: true
         bindings:
           - role: user
             groups:
-              - kopiur-admins@auth.${DOMAIN}
+              - kopiur-admins
           - role: viewer
             groups:
-              - kopiur-users@auth.${DOMAIN}
+              - kopiur-users
         browseRole: false
       serviceMonitor:
         enabled: true

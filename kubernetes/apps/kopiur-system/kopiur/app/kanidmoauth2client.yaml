@@ -15,9 +15,9 @@ spec:
     - https://kopiur.internal.${DOMAIN}/oauth2/callback
   scopeMap:
     - group: kopiur-admins
-      scopes: [openid, profile, email, groups]
+      scopes: [openid, profile, email]
     - group: kopiur-users
-      scopes: [openid, profile, email, groups]
+      scopes: [openid, profile, email]
   claimMap:
     - name: access
       joinStrategy: array
@@ -26,6 +26,13 @@ spec:
           values: [kopiur]
         - group: kopiur-users
           values: [kopiur]
+    - name: kopiur_groups
+      joinStrategy: array
+      valuesMap:
+        - group: kopiur-admins
+          values: [kopiur-admins]
+        - group: kopiur-users
+          values: [kopiur-users]
   preferShortUsername: true
   strictRedirectUrl: true
   secretKeyAliases:
