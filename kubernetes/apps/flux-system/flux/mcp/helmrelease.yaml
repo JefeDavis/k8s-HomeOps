@@ -1,0 +1,75 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: flux-mcp
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: flux-mcp
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  values:
+    nameOverride: flux-mcp
+    fullnameOverride: flux-mcp
+    readonly: true
+    priorityClassName: platform-low
+    commonLabels:
+      ingress.policy.home.arpa/internal-gateway: "true"
+    networkPolicy:
+      create: false
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - kind: ListenerSet
+          name: internal
+          namespace: gateways
+      hostnames:
+        - flux-mcp.internal.${DOMAIN}
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: flux-mcp
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
+              - op: remove
+                path: /spec/template/spec/containers/0/resources/limits/cpu
+              - op: add
+                path: /spec/template/spec/volumes/-
+                value:
+                  name: serviceaccount-token
+                  projected:
+                    defaultMode: 444
+                    sources:
+                      - serviceAccountToken:
+                          expirationSeconds: 3607
+                          path: token
+                      - configMap:
+                          name: kube-root-ca.crt
+                          items:
+                            - key: ca.crt
+                              path: ca.crt
+                      - downwardAPI:
+                          items:
+                            - path: namespace
+                              fieldRef:
+                                apiVersion: v1
+                                fieldPath: metadata.namespace
+              - op: add
+                path: /spec/template/spec/containers/0/volumeMounts/-
+                value:
+                  name: serviceaccount-token
+                  mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                  readOnly: true
