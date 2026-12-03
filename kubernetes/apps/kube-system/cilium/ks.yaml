@@ -25,7 +25,7 @@ metadata:
 spec:
   targetNamespace: kube-system
   interval: 1h
-  path: "./kubernetes/apps/kube-system/cilium/hubble/"
+  path: "./kubernetes/apps/kube-system/cilium/hubble"
   prune: true
   sourceRef:
     kind: ExternalArtifact
