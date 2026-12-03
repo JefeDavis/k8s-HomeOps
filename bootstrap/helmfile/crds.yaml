@@ -18,6 +18,9 @@ releases:
   - name: grafana-operator
     namespace: observability
 
+  - name: kanidm-operator
+    namespace: kanidm-system
+
   - name: kube-prometheus-stack-crds
     namespace: observability
 

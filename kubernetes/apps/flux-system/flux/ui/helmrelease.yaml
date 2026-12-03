@@ -18,10 +18,12 @@ spec:
       name: flux-kanidm-oauth2-credentials
       valuesKey: CLIENT_SECRET
       targetPath: web.config.authentication.oauth2.clientSecret
+      optional: true
     - kind: Secret
       name: flux-kanidm-oauth2-credentials
       valuesKey: CLIENT_ID
       targetPath: web.config.authentication.oauth2.clientID
+      optional: true
   values:
     nameOverride: flux-ui
     fullnameOverride: flux-ui
