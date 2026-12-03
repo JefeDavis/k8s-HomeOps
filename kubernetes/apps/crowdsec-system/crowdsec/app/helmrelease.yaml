@@ -379,3 +379,36 @@ spec:
                   algorithm: ECDSA
                   size: 256
                   rotationPolicy: Never
+          # The chart's ServiceMonitors only relabel `machine` (node name) and leave `instance` at the
+          # default scrape address (podIP:6060), so every pod reschedule churns the Grafana series.
+          # Pin `instance` to the stable Service name (one series per component across restarts).
+          - target:
+              kind: ServiceMonitor
+              name: crowdsec-service
+            patch: |
+              - op: add
+                path: /spec/endpoints/0/relabelings/-
+                value:
+                  action: replace
+                  sourceLabels: ["__meta_kubernetes_service_name"]
+                  targetLabel: instance
+          - target:
+              kind: ServiceMonitor
+              name: crowdsec-agent-service
+            patch: |
+              - op: add
+                path: /spec/endpoints/0/relabelings/-
+                value:
+                  action: replace
+                  sourceLabels: ["__meta_kubernetes_service_name"]
+                  targetLabel: instance
+          - target:
+              kind: ServiceMonitor
+              name: crowdsec-appsec-service
+            patch: |
+              - op: add
+                path: /spec/endpoints/0/relabelings/-
+                value:
+                  action: replace
+                  sourceLabels: ["__meta_kubernetes_service_name"]
+                  targetLabel: instance
