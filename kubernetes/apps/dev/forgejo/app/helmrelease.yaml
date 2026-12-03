@@ -1,0 +1,186 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app forgejo
+  namespace: dev
+spec:
+  interval: 30m
+  driftDetection:
+    mode: enabled
+  chartRef:
+    kind: OCIRepository
+    name: *app
+    namespace: dev
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
+  values:
+    image:
+      tag: "17.0.2"
+      digest: sha256:39362ab93a94c0c9b8b330d2a877ddbb3f02fa8c0cba1b8d686d437b39f36a04
+      rootless: true
+
+    strategy:
+      type: Recreate
+    replicaCount: 1
+
+    # deployment.labels land on the pod template; the external-gateway + auth egress
+    # cluster network policies select on these.
+    deployment:
+      labels:
+        ingress.policy.home.arpa/external-gateway: "true"
+        egress.policy.home.arpa/auth: "true"
+
+    serviceAccount:
+      create: true
+      automountServiceAccountToken: false
+
+    podSecurityContext:
+      fsGroup: 1000
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      capabilities:
+        drop: ["ALL"]
+      seccompProfile:
+        type: RuntimeDefault
+
+    podDisruptionBudget:
+      maxUnavailable: 1
+
+    resources:
+      requests:
+        cpu: 25m
+        memory: 256Mi
+      limits:
+        memory: 512Mi
+
+    service:
+      http:
+        type: ClusterIP
+        port: 3000
+
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - kind: ListenerSet
+          name: external
+          namespace: gateways
+      hostnames:
+        - git.${DOMAIN}
+      terminate: true
+
+    persistence:
+      enabled: true
+      create: false
+      mount: true
+      claimName: ${KOPIUR_CLAIM}
+
+    gitea:
+      # No static admin: the first forgejo-admins OIDC login becomes admin via --admin-group.
+      admin:
+        username: ""
+      metrics:
+        enabled: true
+      # Native OIDC auth source; kaniop issues the client + secret (aliased to key/secret).
+      oauth:
+        - name: kanidm
+          provider: openidConnect
+          existingSecret: forgejo-kanidm-oauth2-credentials
+          autoDiscoverUrl: https://auth.${DOMAIN}/oauth2/openid/forgejo/.well-known/openid-configuration
+          scopes: openid email profile groups
+          group-claim-name: forgejo-groups
+          admin-group: forgejo-admins
+          skip-local-2fa: true
+      # Inject the cnpg-generated DB password into app.ini without rendering it in a ConfigMap.
+      additionalConfigFromEnvs:
+        - name: GITEA__database__PASSWD
+          valueFrom:
+            secretKeyRef:
+              name: pg-forgejo-app
+              key: password
+      config:
+        APP_NAME: Forgejo
+        RUN_MODE: prod
+        authorized_integration:
+          ALLOW_LOCALNETWORKS: true
+        cache:
+          ADAPTER: redis
+          HOST: redis://forgejo-cache.dev.svc.cluster.local:6379/0
+        cron.archive_cleanup:
+          ENABLED: true
+          RUN_AT_START: true
+          SCHEDULE: "@every 1h"
+          OLDER_THAN: 2h
+        database:
+          DB_TYPE: postgres
+          HOST: pg-forgejo-rw.dev.svc.cluster.local:5432
+          NAME: forgejo
+          USER: forgejo
+          SSL_MODE: disable
+        indexer:
+          ISSUE_INDEXER_TYPE: bleve
+          REPO_INDEXER_ENABLED: true
+        lfs:
+          PATH: /data/git/lfs
+        mailer:
+          ENABLED: false
+        oauth2_client:
+          ENABLE_AUTO_REGISTRATION: true
+          USERNAME: preferred_username
+          ACCOUNT_LINKING: auto
+          OPENID_CONNECT_SCOPES: openid email profile groups
+          UPDATE_AVATAR: true
+        openid:
+          ENABLE_OPENID_SIGNIN: false
+          ENABLE_OPENID_SIGNUP: false
+        picture:
+          DISABLE_GRAVATAR: true
+          ENABLE_FEDERATED_AVATAR: false
+        queue:
+          TYPE: redis
+          CONN_STR: redis://forgejo-cache.dev.svc.cluster.local:6379/0
+        repository:
+          DEFAULT_REPO_UNITS: repo.code,repo.releases,repo.issues,repo.pulls,repo.actions
+          DISABLED_REPO_UNITS: repo.ext_wiki,repo.ext_issues
+          ROOT: /data/git/repositories
+        repository.pull-request:
+          DEFAULT_MERGE_STYLE: squash
+        security:
+          LOGIN_REMEMBER_DAYS: 14
+          REVERSE_PROXY_TRUSTED_PROXIES: 172.23.0.0/16
+        server:
+          LANDING_PAGE: home
+          APP_DATA_PATH: /data/gitea
+          DOMAIN: git.${DOMAIN}
+          INSTALL_LOCK: true
+          SSH_DOMAIN: git.${DOMAIN}
+          ROOT_URL: https://git.${DOMAIN}/
+          HTTP_PORT: 3000
+          PROTOCOL: http
+          DISABLE_SSH: true
+          START_SSH_SERVER: false
+        service:
+          ALLOW_ONLY_EXTERNAL_REGISTRATION: true
+          DEFAULT_ENABLE_TIMETRACKING: false
+          ENABLE_INTERNAL_SIGNIN: false
+          ENABLE_PASSWORD_SIGNIN_FORM: false
+          SHOW_REGISTRATION_BUTTON: false
+        service.explore:
+          DISABLE_CODE_PAGE: false
+          DISABLE_ORGANIZATIONS_PAGE: true
+          DISABLE_USERS_PAGE: true
+          REQUIRE_SIGNIN_VIEW: false
+        session:
+          PROVIDER: redis
+          PROVIDER_CONFIG: redis://forgejo-cache.dev.svc.cluster.local:6379/0
+          SESSION_LIFE_TIME: "1209600"
+        log:
+          MODE: json
+          LEVEL: info

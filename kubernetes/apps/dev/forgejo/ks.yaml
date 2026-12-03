@@ -1,0 +1,114 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: forgejo-database
+  namespace: dev
+spec:
+  targetNamespace: dev
+  commonMetadata:
+    labels:
+      app.kubernetes.io/part-of: &app forgejo
+  interval: 1h
+  path: "./kubernetes/apps/dev/forgejo/database"
+  components:
+    - ../../../../components/cnpg
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: forgejo
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+  wait: true
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
+      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+  dependsOn:
+    - name: cloudnative-pg
+      namespace: cnpg-system
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: forgejo-cache
+  namespace: dev
+spec:
+  targetNamespace: dev
+  interval: 1h
+  path: "./kubernetes/apps/dev/forgejo/cache"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: forgejo
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: forgejo-cache
+  wait: true
+  dependsOn:
+    - name: dragonfly-operator
+      namespace: dragonfly-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app forgejo
+  namespace: dev
+spec:
+  targetNamespace: dev
+  interval: 1h
+  path: "./kubernetes/apps/dev/forgejo/app"
+  components:
+    - ../../../../components/kopiur
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: forgejo
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+      KOPIUR_CLAIM: forgejo-data
+      KOPIUR_CAPACITY: 20Gi
+  wait: true
+  dependsOn:
+    - name: forgejo-database
+      namespace: dev
+    - name: forgejo-cache
+      namespace: dev
+    - name: kopiur
+      namespace: kopiur-system
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app forgejo-runner
+  namespace: dev
+spec:
+  targetNamespace: dev
+  interval: 1h
+  path: "./kubernetes/apps/dev/forgejo/runner"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: forgejo
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+  wait: true
+  dependsOn:
+    - name: forgejo
+      namespace: dev

@@ -1,0 +1,38 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: forgejo
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Forgejo
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/forgejo.svg
+  origin: https://git.${DOMAIN}
+  redirectUrl:
+    - https://git.${DOMAIN}/user/oauth2/kanidm/callback
+  scopeMap:
+    - group: forgejo-admins
+      scopes: [openid, profile, email, groups]
+    - group: forgejo-users
+      scopes: [openid, profile, email, groups]
+  # Emit a claim with controlled, exact values Forgejo's --group-claim-name/--admin-group match
+  # against. kanidm's native `groups` claim carries SPNs (forgejo-admins@domain), which never equal
+  # the bare "forgejo-admins" string -- so Forgejo would try to demote the last admin and 500.
+  claimMap:
+    - name: forgejo-groups
+      joinStrategy: array
+      valuesMap:
+        - group: forgejo-admins
+          values: [forgejo-admins]
+        - group: forgejo-users
+          values: [forgejo-users]
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientId:
+      - key
+    clientSecret:
+      - secret

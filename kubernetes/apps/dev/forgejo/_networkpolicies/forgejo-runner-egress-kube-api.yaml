@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: forgejo-runner-egress-kube-api
+  namespace: dev
+spec:
+  description: >-
+    Allows the forgejo-runner k8s-plugin sidecar to reach the Kubernetes API server to create and
+    manage the ephemeral job pods that execute Forgejo Actions workflows.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: forgejo-runner
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

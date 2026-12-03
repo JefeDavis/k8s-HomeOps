@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./ocirepo.yaml
+  - ./configmap.yaml
+  - ./helmrelease.yaml
+  # Uncomment once the registration uuid/token are filled in and the file is SOPS-encrypted:
+  # - ./secret-forgejo-runner.sops.yaml

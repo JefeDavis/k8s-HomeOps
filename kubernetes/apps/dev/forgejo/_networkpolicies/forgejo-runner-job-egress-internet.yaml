@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: forgejo-runner-job-egress-internet
+  namespace: dev
+spec:
+  description: >-
+    Allows Forgejo Actions job pods (labelled by the k8s-plugin) to reach the internet on 80/443 to
+    fetch actions, container digests, and workflow dependencies. In-cluster talk to the Forgejo
+    service rides the ambient mesh and needs no policy here.
+  endpointSelector:
+    matchLabels:
+      k8s:forgejo-ci-job: "true"
+  egress:
+    - toEntities: [world]
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
+            - { port: "80", protocol: TCP }

@@ -1,0 +1,66 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: forgejo-runner-config
+  namespace: dev
+data:
+  runner.yaml: |-
+    log:
+      level: info
+    cache:
+      enabled: true
+      dir: /data/cache
+      port: 8088
+      proxy_port: 8089
+    container:
+      docker_host: "-"
+      workdir_parent: shared/workdir
+    host:
+      workdir_parent: /data/act
+    plugins:
+      k8s:
+        address: "unix:///plugin/forgejo-runner-k8s.sock"
+        options:
+          namespace: dev
+          poll_timeout: 10m
+          labels: "app.kubernetes.io/part-of=forgejo-runner,forgejo-ci-job=true"
+          resources: |
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+    runner:
+      capacity: 2
+      labels:
+        - ubuntu-latest:k8s:///config/podspec-default.yaml
+        - default:k8s:///config/podspec-default.yaml
+      timeout: 1h
+      shutdown_timeout: 3m
+  podspec-default.yaml: |-
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      seccompProfile:
+        type: RuntimeDefault
+    containers:
+      - name: main
+        image: ghcr.io/catthehacker/ubuntu:act-24.04
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        env:
+          - name: DEBIAN_FRONTEND
+            value: noninteractive
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            memory: 2Gi
+    restartPolicy: Never

@@ -1,0 +1,164 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app forgejo-runner
+  namespace: dev
+spec:
+  interval: 30m
+  driftDetection:
+    mode: enabled
+  chartRef:
+    kind: OCIRepository
+    name: *app
+    namespace: dev
+  values:
+    controllers:
+      forgejo-runner:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        serviceAccount:
+          identifier: forgejo-runner
+        pod:
+          annotations:
+            logs.observability.home.arpa/format: logfmt
+        initContainers:
+          # Native sidecar: serves the Kubernetes backend over a unix socket in the shared
+          # /plugin volume. It (not the runner) talks to the API server to create job pods.
+          k8s-plugin:
+            image:
+              repository: registry.erwanleboucher.dev/eleboucher/runner-k8s-plugin
+              tag: 13.3.1@sha256:efb3dedcdd60ce99243dd3d560bf1fad2a06bb1f27a689feb9a220b84e3497e2
+            restartPolicy: Always
+            args:
+              - --listen
+              - unix:///plugin/forgejo-runner-k8s.sock
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+        containers:
+          app:
+            image:
+              repository: code.forgejo.org/forgejo/runner
+              tag: 13.3.0@sha256:99467ac759767c1e47088d766dc452d70a64cd737b077e9a374cf97927c2f015
+            command:
+              - sh
+              - -ec
+              - |
+                exec /bin/forgejo-runner daemon \
+                  --config /config/runner.yaml \
+                  --url http://forgejo-http.dev.svc.cluster.local:3000 \
+                  --uuid "$(cat /etc/forgejo-runner-secret/uuid)" \
+                  --token-url file:///etc/forgejo-runner-secret/token
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 300
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    serviceAccount:
+      forgejo-runner:
+        automountServiceAccountToken: false
+
+    rbac:
+      roles:
+        forgejo-runner:
+          type: Role
+          rules:
+            - apiGroups: ["batch"]
+              resources: ["jobs"]
+              verbs: ["create", "get", "list", "watch", "delete"]
+            - apiGroups: [""]
+              resources: ["pods"]
+              verbs: ["create", "get", "list", "watch", "delete"]
+            - apiGroups: [""]
+              resources: ["pods/exec"]
+              verbs: ["create", "get"]
+            - apiGroups: [""]
+              resources: ["pods/log"]
+              verbs: ["get", "list", "watch"]
+      bindings:
+        forgejo-runner:
+          type: RoleBinding
+          roleRef:
+            identifier: forgejo-runner
+          subjects:
+            - identifier: forgejo-runner
+              kind: ServiceAccount
+
+    persistence:
+      config:
+        type: configMap
+        name: forgejo-runner-config
+        globalMounts:
+          - path: /config
+            readOnly: true
+      runner-secret:
+        type: secret
+        name: forgejo-runner
+        advancedMounts:
+          forgejo-runner:
+            app:
+              - path: /etc/forgejo-runner-secret
+                readOnly: true
+      plugin:
+        type: emptyDir
+        globalMounts:
+          - path: /plugin
+      data:
+        type: emptyDir
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      kube-api-access:
+        type: custom
+        volumeSpec:
+          projected:
+            defaultMode: 0444
+            sources:
+              - serviceAccountToken:
+                  expirationSeconds: 3607
+                  path: token
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        fieldPath: metadata.namespace
+        advancedMounts:
+          forgejo-runner:
+            k8s-plugin:
+              - path: /var/run/secrets/kubernetes.io/serviceaccount
+                readOnly: true
