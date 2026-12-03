@@ -5,7 +5,7 @@ kind: HelmRelease
 metadata:
   name: &app vaultwarden
 spec:
-  interval: 30m
+  interval: 1h
   driftDetection:
     mode: enabled
   chartRef:
