@@ -6,3 +6,6 @@ resources:
   # home-assistant
   - ./home-assistant-egress-internet.yaml
   - ./home-assistant-egress-mqtt.yaml
+  - ./home-assistant-ingress-mcp.yaml
+  # home-assistant-mcp
+  - ./home-assistant-mcp-egress-home-assistant.yaml

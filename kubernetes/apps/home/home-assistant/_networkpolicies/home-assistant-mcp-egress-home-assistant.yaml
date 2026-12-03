@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: home-assistant-mcp-egress-home-assistant
+  namespace: home
+spec:
+  description: >-
+    Allows the ha-mcp server to reach Home Assistant's REST + WebSocket API on 8123. In the ambient
+    mesh the connection is carried over ztunnel HBONE; the matching home-assistant-ingress-mcp policy
+    admits it on the Home Assistant side.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: home-assistant-mcp
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            k8s:app.kubernetes.io/name: home-assistant
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
