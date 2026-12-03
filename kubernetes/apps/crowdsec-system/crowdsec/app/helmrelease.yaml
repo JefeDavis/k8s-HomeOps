@@ -49,6 +49,7 @@ spec:
           value: >-
             crowdsecurity/base-http-scenarios
             crowdsecurity/http-cve
+            crowdsecurity/plex
       resources:
         requests:
           cpu: 25m
@@ -105,6 +106,9 @@ spec:
           readOnly: true
     appsec:
       enabled: true
+      # Single replica for now: appsec auto-generates its challenge master_secret per process. Multi
+      # replica needs a shared master_secret, which CrowdSec won't env-expand in appsec configs, so it
+      # has to be substituted in at build time (TODO) before scaling back out for HA.
       replicas: 1
       priorityClassName: platform-high
       lapiURL: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
@@ -112,12 +116,32 @@ spec:
         - name: COLLECTIONS
           value: >-
             crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
-            crowdsecurity/appsec-crs
+            crowdsecurity/appsec-crs crowdsecurity/appsec-bot-challenge
       acquisitions:
         - source: appsec
+          # The allowlisted home WAN IP logs a per-request "skipping WAF" info line; warning quiets the
+          # datasource (matches/decisions still surface as alerts + metrics).
+          log_level: warning
           listen_addr: "0.0.0.0:7422"
           path: /
-          appsec_config: homeops/appsec
+          # Composed config: our CRS/vpatch block + our host exemptions + the bot-challenge engine
+          # (stock scoring + good-bot/path exclusions).
+          appsec_configs:
+            - homeops/appsec
+            - homeops/appsec-bot-challenge
+            - crowdsecurity/appsec-bot-challenge-exclude-api
+            - crowdsecurity/appsec-bot-challenge-exclude-feeds
+            - crowdsecurity/appsec-bot-challenge-exclude-webhooks
+            - crowdsecurity/appsec-bot-challenge-exclude-static
+            - crowdsecurity/appsec-bot-challenge-exclude-crawler-files
+            - crowdsecurity/appsec-bot-challenge-exclude-search-engines
+            - crowdsecurity/appsec-bot-challenge-exclude-ai-crawlers
+            - crowdsecurity/appsec-bot-challenge-exclude-google-ads
+            - crowdsecurity/appsec-bot-challenge-exclude-social
+            - crowdsecurity/appsec-bot-challenge-exclude-monitoring
+            - crowdsecurity/appsec-bot-challenge-exclude-wikimedia-citation
+            - crowdsecurity/appsec-bot-challenge-scoring
+            - crowdsecurity/appsec-bot-challenge-scoring-balanced
           labels:
             type: appsec
       configs:
@@ -129,13 +153,57 @@ spec:
             - crowdsecurity/vpatch-*
             - crowdsecurity/generic-*
             - crowdsecurity/crs
+        homeops-appsec-bot-challenge.yaml: |
+          name: homeops/appsec-bot-challenge
+          inband:
+            pre_eval:
+              # Native-client hosts whose clients hit many non-/api paths and cannot solve a JS challenge.
+              - filter: req.Host in ["plex.${DOMAIN}", "vault.${DOMAIN}"]
+                apply:
+                  - ExemptFromChallenge("native-client-host")
+              # Apps with a browser UI plus native/mobile clients: challenge the UI, but exempt the
+              # API/OPDS/websocket/token paths the native clients hit directly without a browser.
+              - filter: >-
+                  req.Host in ["request.${DOMAIN}", "audiobookshelf.${DOMAIN}", "home.${DOMAIN}"] &&
+                  (req.URL.Path startsWith "/api/" || req.URL.Path startsWith "/opds/" ||
+                  req.URL.Path startsWith "/socket.io/" || req.URL.Path == "/auth/token")
+                apply:
+                  - ExemptFromChallenge("app-api")
+              # The Kanidm OIDC/OAuth provider: browser auth flows plus server-to-server token/jwks
+              # calls; challenging it would break SSO for every downstream app.
+              - filter: req.Host == "auth.${DOMAIN}"
+                apply:
+                  - ExemptFromChallenge("oidc-provider")
+              # Forgejo: exempt only the git/LFS/registry/API machine protocols; the web UI still gets challenged.
+              - filter: >-
+                  req.Host == "git.${DOMAIN}" && (req.URL.Path endsWith "/info/refs" ||
+                  req.URL.Path endsWith "/git-upload-pack" || req.URL.Path endsWith "/git-receive-pack" ||
+                  req.URL.Path contains "/info/lfs/" || req.URL.Path startsWith "/v2/" ||
+                  req.URL.Path == "/v2" || req.URL.Path startsWith "/api/" ||
+                  req.URL.Path startsWith "/twirp/" || req.URL.Path contains "/archive/" ||
+                  req.URL.Path startsWith "/.well-known/")
+                apply:
+                  - ExemptFromChallenge("forgejo-machine-protocol")
+              # The Flux git webhook (GitHub POSTs; cannot solve a JS challenge).
+              - filter: req.Host == "flux-webhook.${DOMAIN}"
+                apply:
+                  - ExemptFromChallenge("flux-webhook")
+              # Signed HTTP requests (ActivityPub/federation, signed webhooks) are machine-to-machine.
+              - filter: req.Header.Get("Signature") contains "keyId="
+                apply:
+                  - ExemptFromChallenge("signed-request")
+              # Plex also trips CRS arg scoring (the s1001 false positive); drop CRS for the Plex host.
+              - filter: req.Host == "plex.${DOMAIN}"
+                apply:
+                  - RemoveInBandRuleByName("crowdsecurity/crs")
       resources:
         requests:
           cpu: 100m
-          memory: 256Mi
+          memory: 512Mi
         limits:
           cpu: null
-          memory: 512Mi
+          # Bot-challenge fingerprint engine is memory-heavy; 1Gi start (frostlink runs 2Gi, raise if OOM).
+          memory: 1Gi
       podSecurityContext:
         seccompProfile:
           type: RuntimeDefault
