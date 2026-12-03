@@ -10,5 +10,6 @@ resources:
   - ./backendtlspolicy.yaml
   - ./referencegrant.yaml
   - ./pdb.yaml
+  - ./hpa.yaml
   - ./prometheusrule.yaml
   - ./grafanadashboard.yaml

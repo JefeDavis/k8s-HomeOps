@@ -106,10 +106,9 @@ spec:
           readOnly: true
     appsec:
       enabled: true
-      # Single replica for now: appsec auto-generates its challenge master_secret per process. Multi
-      # replica needs a shared master_secret, which CrowdSec won't env-expand in appsec configs, so it
-      # has to be substituted in at build time (TODO) before scaling back out for HA.
-      replicas: 1
+      # replicas intentionally unset: the HorizontalPodAutoscaler (hpa.yaml, min 2) owns the count, and
+      # spec.replicas is stripped from the rendered Deployment below so drift detection won't fight it.
+      # All replicas share the bot-challenge master_secret via the mounted crowdsec-appsec-challenge-secret.
       priorityClassName: platform-high
       lapiURL: https://crowdsec-service.crowdsec-system.svc.cluster.local:8080
       env:
@@ -129,6 +128,8 @@ spec:
           appsec_configs:
             - homeops/appsec
             - homeops/appsec-bot-challenge
+            # Secret-mounted file (not in appsec.configs); carries only challenge.master_secret.
+            - homeops/appsec-challenge-secret
             - crowdsecurity/appsec-bot-challenge-exclude-api
             - crowdsecurity/appsec-bot-challenge-exclude-feeds
             - crowdsecurity/appsec-bot-challenge-exclude-webhooks
@@ -218,6 +219,21 @@ spec:
         serviceMonitor:
           enabled: true
       wait_for_lapi: *wait-for-lapi
+      # The master_secret-only appsec config comes from a Secret (not a ConfigMap) so the shared HMAC
+      # key stays encrypted at rest. The chart subPath-mounts each appsec.configs file individually, so
+      # this file (absent from appsec.configs) mounts alongside them without collision.
+      extraVolumes:
+        - name: challenge-secret
+          secret:
+            secretName: crowdsec-appsec-challenge-secret
+            items:
+              - key: homeops-appsec-challenge-secret.yaml
+                path: homeops-appsec-challenge-secret.yaml
+      extraVolumeMounts:
+        - name: challenge-secret
+          mountPath: /etc/crowdsec/appsec-configs/homeops-appsec-challenge-secret.yaml
+          subPath: homeops-appsec-challenge-secret.yaml
+          readOnly: true
 
     # cert-manager-issued mTLS for the LAPI. Generates a self-signed root -> Issuer
     # crowdsec-ca-issuer, the LAPI server cert (crowdsec-lapi-tls), and client certs the LAPI trusts
@@ -490,3 +506,11 @@ spec:
                   action: replace
                   sourceLabels: ["__meta_kubernetes_service_name"]
                   targetLabel: instance
+          # The chart hardcodes spec.replicas on the appsec Deployment; strip it so the HPA owns the
+          # replica count and Flux drift detection does not revert the HPA's scaling (ADR 0009 HA).
+          - target:
+              kind: Deployment
+              name: crowdsec-appsec
+            patch: |
+              - op: remove
+                path: /spec/replicas
