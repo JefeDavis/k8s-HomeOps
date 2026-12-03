@@ -70,3 +70,26 @@ spec:
       namespace: home
     - name: mosquitto
       namespace: home
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app home-assistant-mcp
+  namespace: home
+spec:
+  targetNamespace: home
+  interval: 1h
+  path: "./kubernetes/apps/home/home-assistant/mcp"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: home-assistant
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+  wait: true
+  dependsOn:
+    - name: home-assistant
+      namespace: home
