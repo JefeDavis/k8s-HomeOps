@@ -6,5 +6,4 @@ resources:
   - ./ocirepo.yaml
   - ./configmap.yaml
   - ./helmrelease.yaml
-  # Uncomment once the registration uuid/token are filled in and the file is SOPS-encrypted:
-  # - ./secret-forgejo-runner.sops.yaml
+  - ./secret-forgejo-runner.sops.yaml
