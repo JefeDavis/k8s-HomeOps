@@ -1,0 +1,47 @@
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: jsdyb-nuc-004
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  topology.kubernetes.io/region: jsdyb
+  topology.kubernetes.io/zone: jsdyb-u
+---
+# This box has no 2.5GbE igc NIC (unlike the NUC 11 control planes). Its active
+# link is the onboard Intel I219-LM (e1000e); the second I211 (igb) is unused.
+# Override the shared net0 alias so DHCPv4/VLAN/nodeIP bind to the right link.
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: net0
+selector:
+  match: link.driver == "e1000e"
+---
+# Single 4TB NVMe (CT4000P3SSD8) holds both the OS and ephemeral storage; there
+# is no separate SATA install disk or Rook disk on this node. Override the
+# shared install selector (CT1000MX500SSD1) to target the NVMe.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.model == "CT4000P3SSD8"
+---
+# NVIDIA RTX A2000 (GA106, Ampere). Load the open-driver kernel modules shipped
+# by the nvidia-open-gpu-kernel-modules-production extension (see this node's
+# schematic override). Scoped to this node so the control planes never load them.
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_uvm
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_drm
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_modeset

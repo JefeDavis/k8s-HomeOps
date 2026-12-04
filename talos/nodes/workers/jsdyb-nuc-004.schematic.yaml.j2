@@ -1,0 +1,20 @@
+---
+# Per-node schematic for jsdyb-nuc-004 (GPU worker). Adds the NVIDIA open-source
+# driver stack for the RTX A2000 (Ampere, GA106). This box is a C246 workstation
+# board: the CPU's iGPU is not present on the PCI bus and there is no Thunderbolt
+# port, so the i915 and thunderbolt extensions (and their kernel args) are omitted.
+customization:
+  extraKernelArgs:
+    - -selinux # Disable SELinux (removes the default selinux=1)
+    - audit=0 # Disable kernel audit
+    - intel_iommu=on # Enable VT-d for PCI/DMA
+    - iommu=pt # IOMMU passthrough mode (direct DMA, low overhead)
+    - selinux=0 # Disable SELinux
+    - talos.auditd.disabled=1 # Disable Talos auditd (pair with audit=0)
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/gvisor # Sandboxed Containers
+      - siderolabs/intel-ucode # Intel CPU microcode
+      - siderolabs/nut-client # UPS notifications (global nut-client ExtensionServiceConfig)
+      - siderolabs/nvidia-container-toolkit-production # NVIDIA driver userspace + CDI
+      - siderolabs/nvidia-open-gpu-kernel-modules-production # NVIDIA open GPU kernel modules

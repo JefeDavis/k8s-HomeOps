@@ -1,0 +1,12 @@
+---
+# Worker-only document. Cluster-wide settings, the OS CA cert, and the trustd +
+# bootstrap tokens all come from cluster.yaml.j2; a worker only needs its
+# machine.type. It joins via machine.token (trustd) against the control-plane
+# endpoint and receives its certs from trustd, so no CA keys are present here.
+machine:
+  type: worker
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  node-role.kubernetes.io/worker: ""

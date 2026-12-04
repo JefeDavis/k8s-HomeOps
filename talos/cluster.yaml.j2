@@ -41,12 +41,6 @@ kind: DHCPv4Config
 name: net0
 clientIdentifier: mac
 ---
-# Control-plane shared VIP (Layer 2 advertisement) on the VLAN 77 segment.
-apiVersion: v1alpha1
-kind: Layer2VIPConfig
-name: 10.77.0.10
-link: net0
----
 # Tagged VLAN 90 (IoT) sub-interface only, no host IP; serves as the Multus
 # macvlan/ipvlan parent for Home Assistant discovery.
 apiVersion: v1alpha1
