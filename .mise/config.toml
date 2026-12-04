@@ -7,6 +7,7 @@ monorepo_root = true
 "aqua:getsops/sops" = "3.13.3"
 "aqua:mikefarah/yq" = "4.54.3"
 "aqua:jqlang/jq" = "1.8.2"
+"aqua:derailed/k9s" = "latest"
 "aqua:charmbracelet/gum" = "2.0.2"
 "aqua:kubernetes/kubernetes/kubectl" = "1.37.2"
 "aqua:helm/helm" = "4.3.2"
@@ -20,8 +21,11 @@ monorepo_root = true
 "aqua:oxc-project/oxc/oxfmt" = "0.79.0"
 "aqua:koalaman/shellcheck" = "0.11.0"
 "aqua:zizmorcore/zizmor" = "1.32.0"
+"aqua:cilium/hubble" = "latest"
+gh = "latest"
 
 [env]
+SOPS_AGE_KEY_FILE = "$HOME/.config/sops/age/keys.txt"
 FLATE_PATH = '{{config_root}}/kubernetes'
 MINIJINJA_CONFIG_FILE = "{{config_root}}/.minijinja.toml"
 TALOSCONFIG = "{{config_root}}/talos/clusterconfig/talosconfig"
@@ -62,6 +66,7 @@ shell = "bash -euo pipefail -c"
 
 [monorepo]
 config_roots = ["bootstrap", "kubernetes", "talos"]
+lockfile = true
 
 [settings]
 task.quiet = true

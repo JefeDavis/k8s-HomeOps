@@ -45,7 +45,6 @@ done
 '''
 
 [tasks.kubeconfig]
-hide = true
 run = '''
 mise run //:log info "Running stage..." stage "$MISE_TASK_NAME"
 controller="$(talosctl config info -o yaml | yq -r -e '.endpoints[0]')"
