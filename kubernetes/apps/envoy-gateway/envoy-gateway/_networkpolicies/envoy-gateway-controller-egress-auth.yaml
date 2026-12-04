@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-gateway-controller-egress-auth
+  namespace: envoy-gateway
+spec:
+  description: >-
+    The Envoy Gateway controller fetches the Kanidm OIDC provider's discovery document and JWKS at
+    auth.${DOMAIN} to program the oauth2/JWT filters for SecurityPolicies. This is the control-plane
+    fetch, distinct from the managed proxies' runtime egress (cluster-egress-auth opt-in label).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: envoy-gateway
+  egress:
+    - toFQDNs:
+        - matchName: auth.${DOMAIN}
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
