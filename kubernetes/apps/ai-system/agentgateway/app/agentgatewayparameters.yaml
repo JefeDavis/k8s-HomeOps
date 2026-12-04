@@ -13,6 +13,13 @@ spec:
   spiffe: {}
   logging:
     level: info
+  # The provisioned proxy Service defaults to LoadBalancer. This is an in-cluster AI data plane
+  # consumed east-west over the mesh (ai-gateway.ai-system.svc:8080), not a north-south ingress, so
+  # pin it to ClusterIP: no external IP is drawn from the pool. LAN/browser access, if ever needed,
+  # is an HTTPRoute on the existing internal EnvoyGateway pointing at this Service.
+  service:
+    spec:
+      type: ClusterIP
   resources:
     requests:
       cpu: 25m
