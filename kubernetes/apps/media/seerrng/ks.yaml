@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app seerrng
+  namespace: media
+spec:
+  targetNamespace: media
+  interval: 1h
+  path: "./kubernetes/apps/media/seerrng/app"
+  components:
+    - ../../../../components/kopiur
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: seerrng
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+      KOPIUR_CLAIM: seerrng-config
+      KOPIUR_CAPACITY: 5Gi
+  wait: true
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: kopiur
+      namespace: kopiur-system
+    - name: kanidm-instance
+      namespace: kanidm-system

@@ -1,0 +1,23 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: seerrng
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: SeerrNG
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/overseerr.svg
+  origin: https://requests-ng.${DOMAIN}
+  redirectUrl:
+    - https://requests-ng.${DOMAIN}/login
+    - https://requests-ng.${DOMAIN}/profile/settings/linked-accounts
+  scopeMap:
+    - group: seerrng-admins
+      scopes: [openid, profile, email]
+    - group: seerrng-users
+      scopes: [openid, profile, email]
+  preferShortUsername: true
+  strictRedirectUrl: true

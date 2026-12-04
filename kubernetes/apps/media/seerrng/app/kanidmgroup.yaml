@@ -1,0 +1,26 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: seerrng-admins
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: SeerrNG Admins
+  members:
+    - admins
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: seerrng-users
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: SeerrNG Users
+  members:
+    - family

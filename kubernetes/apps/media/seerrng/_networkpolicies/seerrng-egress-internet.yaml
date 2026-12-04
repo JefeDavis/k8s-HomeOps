@@ -1,0 +1,26 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: seerrng-egress-internet
+  namespace: media
+spec:
+  description: >-
+    SeerrNG reaches external metadata providers (TheMovieDB, and book providers such as
+    Hardcover / Google Books / Open Library) and plex.tv auth over HTTPS/HTTP, so egress to the world
+    on 443/80 is permitted. In-cluster talk to Plex (media) and Sonarr/Radarr/Chaptarr (download)
+    rides the ambient mesh (ztunnel); reaching the Kanidm OIDC issuer is granted by the
+    egress.policy.home.arpa/auth label, and ingress from the external gateway by the
+    ingress.policy.home.arpa/external-gateway label (global policies).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: seerrng
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP
