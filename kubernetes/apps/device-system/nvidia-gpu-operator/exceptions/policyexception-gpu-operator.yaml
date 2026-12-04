@@ -1,0 +1,53 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: nvidia-gpu-operator
+  annotations:
+    policies.kyverno.io/justification: >-
+      The NVIDIA GPU Operator and its runtime-created operands (container-toolkit
+      installer, device plugin, GFD, CUDA/operator validators) mount host paths
+      (/dev, /run/nvidia, /var/lib/nvidia, /sys), run as root, take elevated
+      capabilities, and some use host namespaces to install the CDI runtime and
+      enumerate the GPU. This is the upstream operator's required posture. Scoped
+      to the operator's own pods (operands label app.kubernetes.io/managed-by ==
+      gpu-operator, controller label app == gpu-operator) in device-system so the
+      colocated intel-gpu-resource-driver posture is untouched.
+spec:
+  matchConditions:
+    - name: gpu-operator-pods
+      expression: >-
+        request.namespace == "device-system" &&
+        has(object.metadata.labels) &&
+        (
+          (("app.kubernetes.io/managed-by" in object.metadata.labels) &&
+            object.metadata.labels["app.kubernetes.io/managed-by"] == "gpu-operator") ||
+          (("app" in object.metadata.labels) &&
+            object.metadata.labels["app"] == "gpu-operator")
+        )
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: disallow-host-path
+    - kind: ValidatingPolicy
+      name: restrict-volume-types
+    - kind: ValidatingPolicy
+      name: require-run-as-nonroot
+    - kind: ValidatingPolicy
+      name: require-run-as-non-root-user
+    - kind: ValidatingPolicy
+      name: disallow-privileged-containers
+    - kind: ValidatingPolicy
+      name: disallow-privilege-escalation
+    - kind: ValidatingPolicy
+      name: disallow-capabilities
+    - kind: ValidatingPolicy
+      name: disallow-capabilities-strict
+    - kind: ValidatingPolicy
+      name: disallow-host-namespaces
+    - kind: ValidatingPolicy
+      name: disallow-host-ports
+    - kind: ValidatingPolicy
+      name: restrict-seccomp
+    - kind: ValidatingPolicy
+      name: restrict-seccomp-strict
+  reportResult: skip

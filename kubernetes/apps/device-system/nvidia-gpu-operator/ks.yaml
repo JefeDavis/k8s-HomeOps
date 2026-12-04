@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: nvidia-gpu-operator-exceptions
+  namespace: device-system
+spec:
+  targetNamespace: kyverno-exceptions
+  interval: 1h
+  path: "./kubernetes/apps/device-system/nvidia-gpu-operator/exceptions"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: nvidia-gpu-operator
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: kyverno
+      namespace: kyverno
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: nvidia-gpu-operator
+  namespace: device-system
+spec:
+  targetNamespace: device-system
+  interval: 1h
+  path: "./kubernetes/apps/device-system/nvidia-gpu-operator/app"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: nvidia-gpu-operator
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: nvidia-gpu-operator-exceptions
+      namespace: device-system
+    - name: node-feature-discovery
+      namespace: device-system

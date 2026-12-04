@@ -1,0 +1,35 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nvidia-gpu-operator-ingress-health
+  namespace: device-system
+spec:
+  description: >-
+    Allows the node kubelet (host) and peer nodes to reach the GPU Operator
+    operands' health, liveness, and metrics endpoints (device-plugin, GFD,
+    validators).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/managed-by: gpu-operator
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nvidia-gpu-operator-controller-ingress-health
+  namespace: device-system
+spec:
+  description: >-
+    Allows the node kubelet (host) to reach the GPU Operator controller's
+    liveness/readiness probe endpoints.
+  endpointSelector:
+    matchLabels:
+      k8s:app: gpu-operator
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node

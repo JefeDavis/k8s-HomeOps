@@ -6,6 +6,10 @@ resources:
   # Pre Flux-Kustomizations
   - ./namespace.yaml
   - ./intel-gpu-resource-driver/_networkpolicies/
+  - ./node-feature-discovery/_networkpolicies/
+  - ./nvidia-gpu-operator/_networkpolicies/
   # Flux-Kustomizations
   - ./gvisor/ks.yaml
   - ./intel-gpu-resource-driver/ks.yaml
+  - ./node-feature-discovery/ks.yaml
+  - ./nvidia-gpu-operator/ks.yaml

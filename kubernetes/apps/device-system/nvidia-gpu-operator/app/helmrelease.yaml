@@ -1,0 +1,174 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nvidia-gpu-operator
+spec:
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  chart:
+    spec:
+      chart: gpu-operator
+      version: v26.7.3
+      sourceRef:
+        kind: HelmRepository
+        name: nvidia
+        namespace: device-system
+      interval: 1h
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  values:
+    # The NVIDIA driver (kernel modules + userspace) is supplied by the Talos
+    # system extensions on jsdyb-nuc-004, not by the operator. The operator only
+    # installs the container toolkit + CDI and advertises the GPU.
+    driver:
+      enabled: false
+    # Common config for all operator-managed operand DaemonSets.
+    daemonsets:
+      priorityClassName: platform-node-critical
+      annotations:
+        # Operands (toolkit, device-plugin, gfd, validator, dcgm-exporter) log via klog.
+        logs.observability.home.arpa/format: klog
+    # The operator controller runs in production mode (develMode:false => JSON
+    # logs, auto-parsed), non-root; harden resources (no CPU limit, ADR 0010).
+    operator:
+      priorityClassName: platform-high
+      resources:
+        requests:
+          cpu: 50m
+          memory: 100Mi
+        limits:
+          memory: 350Mi
+    toolkit:
+      enabled: true
+      installDir: /var/lib/nvidia
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+    cdi:
+      enabled: true
+      nriPluginEnabled: true
+    # Where the Talos extension stages the driver on the host.
+    hostPaths:
+      driverInstallDir: /usr/local
+    # NFD is deployed separately (node-feature-discovery app); the operator
+    # consumes the existing NFD (feature.node.kubernetes.io/pci-10de.present).
+    nfd:
+      enabled: false
+    # gpu-feature-discovery disabled: it only adds nvidia.com/gpu.* node labels,
+    # which basic `nvidia.com/gpu` scheduling does not require.
+    gfd:
+      enabled: false
+    devicePlugin:
+      enabled: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+    validator:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
+    # GPU metrics for Prometheus (dcgm-exporter with embedded DCGM + ServiceMonitor).
+    dcgmExporter:
+      enabled: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+      serviceMonitor:
+        enabled: true
+        interval: 30s
+    dcgm:
+      enabled: false
+    # RTX A2000 (GA106) has no MIG; disable MIG + datacenter-only components.
+    mig:
+      strategy: none
+    migManager:
+      enabled: false
+    gds:
+      enabled: false
+    gdrcopy:
+      enabled: false
+    sandboxWorkloads:
+      enabled: false
+    vgpuManager:
+      enabled: false
+    vgpuDeviceManager:
+      enabled: false
+    vfioManager:
+      enabled: false
+  # Patches for the chart-deployed controller (the operator-managed operands are
+  # generated at runtime from the ClusterPolicy and cannot be reached here):
+  #  - strip the chart's CPU limit (ADR 0010: memory limits only, never CPU);
+  #  - ADR 0012: disable SA-token auto-mount and mount a projected, short-lived
+  #    (3607s) token at the standard path.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: gpu-operator
+            patch: |
+              - op: remove
+                path: /spec/template/spec/containers/0/resources/limits/cpu
+          - target:
+              kind: ServiceAccount
+              name: gpu-operator
+            patch: |
+              apiVersion: v1
+              kind: ServiceAccount
+              metadata:
+                name: gpu-operator
+              automountServiceAccountToken: false
+          - target:
+              kind: Deployment
+              name: gpu-operator
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: gpu-operator
+              spec:
+                template:
+                  spec:
+                    automountServiceAccountToken: false
+                    containers:
+                      - name: gpu-operator
+                        volumeMounts:
+                          - name: kube-api-access
+                            mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                            readOnly: true
+                    volumes:
+                      - name: kube-api-access
+                        projected:
+                          defaultMode: 420
+                          sources:
+                            - serviceAccountToken:
+                                expirationSeconds: 3607
+                                path: token
+                            - configMap:
+                                name: kube-root-ca.crt
+                                items:
+                                  - key: ca.crt
+                                    path: ca.crt
+                            - downwardAPI:
+                                items:
+                                  - path: namespace
+                                    fieldRef:
+                                      apiVersion: v1
+                                      fieldPath: metadata.namespace
