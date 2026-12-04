@@ -42,14 +42,14 @@ Concrete shape:
 
 - **Dedicated SPIRE as the app-identity plane (`spire-system`).** Deploy SPIRE (server + agent
   DaemonSet + `spiffe-csi-driver` + OIDC discovery provider) in its own trust domain
-  `spiffe://${SPIFFE_TRUST_DOMAIN}`, a single Flux substitution variable defaulting to
-  `trust.internal`. `.internal` is the ICANN-reserved private-use TLD: it has no mDNS semantics
-  (unlike `.local`), will never become a public TLD, and matches the cluster's existing
-  `*.internal.${DOMAIN}` naming, while staying distinct from Istio's `cluster.local`. Keeping the
-  trust domain in one variable means it can be repointed later, including at a separately-owned
-  domain, as a one-line change; a trust-domain name does not need to resolve in DNS (it is only a label in the
-  SVID), so federation bundle endpoints and the OIDC issuer URL are kept on real resolvable
-  hostnames rather than on the trust-domain name itself. The CSI driver mounts the Workload API
+  `spiffe://wklds.d7s.me`, a dedicated owned domain hardcoded as a literal (not a Flux variable
+  or SOPS value). Using a domain we own makes the trust domain **globally unique**, which matters the
+  moment we federate outward, and keeps it distinct from Istio's `cluster.local`. mecatl runs a
+  **sibling** domain `spiffe://agents.d7s.me` (the two are flat, independent, federated peers, not a
+  hierarchy). A trust-domain name need not resolve in DNS (it is only a label in the SVID); it is kept
+  literal rather than `${...}`-substituted both because it is public (not a secret) and because the
+  OIDC provider `urlParse()`s the issuer at Helm-template time, which flate (CI) renders without Flux
+  substitution, so literals are what validate. The CSI driver mounts the Workload API
   socket into consumer pods so apps can read X.509-SVIDs (for mTLS) and JWT-SVIDs (for OIDC-style
   bearer auth), and the OIDC discovery provider publishes a JWKS endpoint for validating those
   JWT-SVIDs. Node attestation is Kubernetes
@@ -83,9 +83,9 @@ Concrete shape:
 
 - **Consumers sit on top and route through the gateway.**
   - **mecatl (`mecatl-system`)** runs as its own issuer in a **separate, federated** trust domain
-    `spiffe://agents.internal`; its bundle is federated with SPIRE's so agentgateway trusts agent
+    `spiffe://agents.d7s.me`; its bundle is federated with SPIRE's so agentgateway trusts agent
     SVIDs and vice versa (a trust domain is a single CA authority, so mecatl cannot be a second issuer
-    inside `trust.internal`). Its Redis is a `components/dragonfly` instance
+    inside `wklds.d7s.me`). Its Redis is a `components/dragonfly` instance
     ([ADR 0017](0017-dragonfly-in-cluster-cache.md)); its model calls target agentgateway in external-
     gateway mode. An optional Studio UI fronts via the internal gateway + Kanidm OIDC.
   - **kritika (`kirtika-system`)** gets a CNPG Postgres with the VectorChord extension, reviews PRs on
@@ -105,11 +105,12 @@ Concrete shape:
 ### Rollout is phased and each phase is independently shippable
 
 1. **SPIRE foundation.** Stand up and prove identity: a throwaway pod fetches an X.509-SVID and a
-   JWT-SVID from the Workload API. The OIDC discovery provider is enabled and fronted by the internal
-   gateway at `https://spire-oidc.internal.${DOMAIN}`, publishing the discovery doc + JWKS so
-   OIDC/JWT-aware systems (Vault, LiteLLM, agentgateway, cloud IAM) can validate SPIRE JWT-SVIDs.
-   SPIFFE _trust-domain_ federation is a separate endpoint (`spire-server.federation` bundle
-   endpoint) and is enabled with its first consumer (mecatl's `agents.internal`, phase 3). The server
+   JWT-SVID from the Workload API. The OIDC discovery provider is enabled with issuer
+   `https://oidc.d7s.me` (serving the discovery doc + JWKS so OIDC/JWT-aware systems, Vault, LiteLLM,
+   agentgateway, cloud IAM, can validate SPIRE JWT-SVIDs), but reachable **in-cluster only** for now;
+   public/gateway exposure of `d7s.me` (DNS + cert + gateway listener + HTTPRoute) is a deliberate
+   follow-up. SPIFFE _trust-domain_ federation is a separate endpoint (`spire-server.federation`
+   bundle endpoint), enabled with its first consumer (mecatl's `agents.d7s.me`, phase 3). The server
    runs single-replica on a SQLite datastore (Ceph PVC + Kopiur backup); an external Postgres (CNPG)
    for HA is a later switch if a brief issuance pause on server restart becomes unacceptable.
 2. **agentgateway + Ollama.** One governed, SPIFFE-authenticated completion call reaches Anthropic,
@@ -132,7 +133,7 @@ Concrete shape:
   SPIRE is the standard, least-surprising way to expose that, and it keeps Cilium as datapath and
   Istio as mesh exactly as those ADRs drew the lines.
 - **Two identity planes, cleanly separated, over one invasive one.** We rejected rewiring Istio to use
-  SPIRE as its CA. Keeping mesh identity (`cluster.local`, transport) and app identity (`trust.internal`,
+  SPIRE as its CA. Keeping mesh identity (`cluster.local`, transport) and app identity (`wklds.d7s.me`,
   application) as independent planes means the working, STRICT-mTLS mesh is untouched and low-risk,
   while the new, app-facing identity surface can evolve on its own. mecatl's own-issuer model is a
   natural fit for federation between the two SPIRE-shaped domains.
@@ -152,8 +153,8 @@ Concrete shape:
 - **A new platform plane to own.** SPIRE (server, agent DaemonSet, CSI driver, OIDC provider) is more
   moving parts than any single app, with its own CA, attestation policy, and federation to keep
   correct. Its outage pauses SVID issuance/rotation for AI workloads; it does not touch mesh mTLS.
-- **Two trust domains and a federation relationship.** `spiffe://trust.internal` (SPIRE) and
-  `spiffe://agents.internal` (mecatl) must be federated and kept in sync. Misconfigured federation
+- **Two trust domains and a federation relationship.** `spiffe://wklds.d7s.me` (SPIRE) and
+  `spiffe://agents.d7s.me` (mecatl) must be federated and kept in sync. Misconfigured federation
   surfaces as agentgateway rejecting agent SVIDs. This is new operational surface we did not have.
 - **agentgateway and ambient may need reconciliation.** agentgateway terminating its own SPIRE mTLS
   inside an ambient-meshed namespace could interact with ztunnel redirection; the pod may need to opt

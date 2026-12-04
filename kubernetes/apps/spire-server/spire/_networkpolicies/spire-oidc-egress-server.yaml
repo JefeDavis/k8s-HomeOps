@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: spire-oidc-egress-server
+  namespace: spire-server
+spec:
+  description: >-
+    Allow the OIDC discovery provider to reach the SPIRE server API (8081) in this namespace to
+    retrieve the signing keys it republishes at its JWKS endpoint. The provider is in-cluster only
+    (not exposed on a gateway yet).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: spiffe-oidc-discovery-provider
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: server
+            k8s:io.kubernetes.pod.namespace: spire-server
+      toPorts:
+        - ports:
+            - { port: "8081", protocol: TCP }

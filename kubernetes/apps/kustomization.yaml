@@ -30,6 +30,8 @@ resources:
   - ./resume
   - ./rook-ceph
   - ./spegel-system
+  - ./spire-server
+  - ./spire-system
   - ./system
   - ./vaultwarden
   - ./volsync-system

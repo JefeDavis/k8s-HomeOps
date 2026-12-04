@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: spire-agent
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: spire
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  values:
+    global:
+      spire:
+        clusterName: ${CLUSTER_NAME}
+        trustDomain: wklds.d7s.me
+        recommendations:
+          enabled: true
+          # This release is the node plane only (agent + CSI driver); the server plane is a separate
+          # release in spire-server, so the chart's namespace split is disabled here.
+          namespaceLayout: false
+    spire-server:
+      enabled: false
+    spiffe-oidc-discovery-provider:
+      enabled: false
+    spire-agent:
+      enabled: true
+      # The server runs in its own namespace/release; point the agent at its cross-namespace Service.
+      # The trust bundle is delivered as the spire-bundle ConfigMap written into this namespace by the
+      # server release's k8sBundle notifier, and mounted by the agent (default bundleConfigMap).
+      server:
+        address: spire-server.spire-server.svc.cluster.local
+        port: 443
+    spiffe-csi-driver:
+      enabled: true

@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: spire-crds
+  namespace: spire-server
+spec:
+  targetNamespace: spire-server
+  interval: 1h
+  path: "./kubernetes/apps/spire-server/spire/crds"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: spire
+    namespace: flux-system
+  wait: true
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app spire-server
+  namespace: spire-server
+spec:
+  targetNamespace: spire-server
+  interval: 1h
+  path: "./kubernetes/apps/spire-server/spire/app"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: spire
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: spire-crds
+      namespace: spire-server
+    - name: rook-ceph-cluster
+      namespace: rook-ceph

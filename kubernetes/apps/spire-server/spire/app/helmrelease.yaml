@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: spire-server
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: spire
+  interval: 1h
+  driftDetection:
+    mode: enabled
+  values:
+    global:
+      spire:
+        clusterName: ${CLUSTER_NAME}
+        trustDomain: wklds.d7s.me
+        jwtIssuer: https://oidc.d7s.me
+        caSubject:
+          country: US
+          organization: davishaus
+          commonName: wklds.d7s.me
+        persistence:
+          storageClass: ceph-block
+        recommendations:
+          enabled: true
+          # This release is the server plane only; the agent plane is a separate release in
+          # spire-system, so the chart's namespace split is disabled here.
+          namespaceLayout: false
+    spire-server:
+      enabled: true
+      persistence:
+        type: pvc
+        size: 1Gi
+        storageClass: ceph-block
+      # Push the trust bundle ConfigMap (and its RBAC) into spire-system so the agent release can
+      # mount it; the server reaches the API server for this via its kube-api egress policy.
+      notifier:
+        k8sBundle:
+          namespace: spire-system
+    spire-agent:
+      enabled: false
+    spiffe-csi-driver:
+      enabled: false
+    spiffe-oidc-discovery-provider:
+      enabled: true
