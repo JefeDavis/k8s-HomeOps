@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cluster-ingress-health
+spec:
+  description: >-
+    Allows Cilium's cluster connectivity health checking to reach the per-node cilium-health
+    endpoint. Under policyEnforcementMode: always the health endpoint is default-deny on ingress,
+    so the node-level probes (the local host, peer nodes, and the apiserver identity that
+    control-plane node IPs carry, over ICMP and TCP 4240) must be permitted or cilium-health
+    reports nodes unreachable once audit mode is disabled.
+  endpointSelector:
+    matchLabels:
+      reserved:health: ""
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+        - kube-apiserver
+        - health

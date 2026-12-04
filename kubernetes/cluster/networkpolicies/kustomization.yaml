@@ -9,4 +9,5 @@ resources:
   - ./cluster-egress-minio.yaml
   - ./cluster-egress-rgw.yaml
   - ./cluster-ingress-external-gateway.yaml
+  - ./cluster-ingress-health.yaml
   - ./cluster-ingress-internal-gateway.yaml
