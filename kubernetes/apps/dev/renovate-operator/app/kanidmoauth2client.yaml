@@ -1,0 +1,27 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: renovate-operator
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Renovate
+  origin: https://renovate.internal.${DOMAIN}
+  redirectUrl:
+    - https://renovate.internal.${DOMAIN}/auth/callback
+  scopeMap:
+    - group: renovate-admins
+      scopes: [openid, profile, email, groups]
+  claimMap:
+    - name: renovate-groups
+      joinStrategy: array
+      valuesMap:
+        - group: renovate-admins
+          values: [renovate-admins]
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

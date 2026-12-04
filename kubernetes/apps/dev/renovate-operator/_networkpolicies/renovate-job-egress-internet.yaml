@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: renovate-job-egress-internet
+  namespace: dev
+spec:
+  description: >-
+    Allows renovate executor/discovery Job pods (labelled renovate-job=true by the operator via
+    config.podLabelTemplates) to reach the internet on 80/443 to clone git forges, query package
+    registries, and fetch release metadata. In-cluster talk rides the ambient mesh.
+  endpointSelector:
+    matchLabels:
+      k8s:renovate-job: "true"
+  egress:
+    - toEntities: [world]
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
+            - { port: "80", protocol: TCP }
