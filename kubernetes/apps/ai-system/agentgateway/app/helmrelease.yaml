@@ -1,0 +1,71 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentgateway
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: agentgateway
+    namespace: ai-system
+  driftDetection:
+    mode: enabled
+  values:
+    image:
+      registry: cr.agentgateway.dev
+    controller:
+      logLevel: info
+      image:
+        repository: controller
+        tag: v1.8.1@sha256:3020537a8a54041b7fdfe011e1510d24956056ca82788beb72e9e2643f465813
+      podDisruptionBudget:
+        maxUnavailable: 1
+    # Data-plane proxy image the controller provisions per Gateway. Pinned by digest.
+    proxy:
+      image:
+        repository: agentgateway
+        tag: v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
+    # Only discover Gateways/config in the AI namespaces.
+    discoveryNamespaceSelectors:
+      - matchExpressions:
+          - key: kubernetes.io/metadata.name
+            operator: In
+            values: [ai-system, ai]
+    securityContext:
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      seccompProfile:
+        type: RuntimeDefault
+      capabilities:
+        drop: ["ALL"]
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        matchLabelKeys:
+          - pod-template-hash
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: agentgateway
+    monitoring:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+      proxy:
+        podMonitor:
+          enabled: true
+      grafanaDashboard:
+        enabled: true

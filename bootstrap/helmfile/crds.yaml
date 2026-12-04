@@ -12,6 +12,9 @@ bases:
 defaultInherit: default
 
 releases:
+  - name: agentgateway-crds
+    namespace: ai-system
+
   - name: envoy-gateway
     namespace: envoy-gateway
 
