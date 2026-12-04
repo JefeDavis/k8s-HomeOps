@@ -42,7 +42,7 @@ spec:
         showDetails: false
         locale: auto
         logLevel: warn
-        filterCodes: [404, "500-599"]
+        filterCodes: [404, 419, "500-599"]
         # excludeDomains:
         #   - "(?i)^(mcp)\\.${DOMAIN}(:[0-9]+)?$"
       failOpen: false
