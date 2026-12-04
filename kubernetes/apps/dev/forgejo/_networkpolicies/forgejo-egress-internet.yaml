@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: forgejo-egress-internet
+  namespace: dev
+spec:
+  description: >-
+    Allows the Forgejo server to reach the internet on 80/443 for outbound repository mirroring,
+    webhook delivery, and remote avatar/OAuth fetches.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: forgejo
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
+            - { port: "80", protocol: TCP }

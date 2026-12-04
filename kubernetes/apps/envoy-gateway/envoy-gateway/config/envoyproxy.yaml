@@ -96,6 +96,10 @@ spec:
         pod:
           annotations:
             ambient.istio.io/bypass-inbound-capture: "true"
+          # Opt the managed proxies into cluster-egress-auth so server-side OIDC (discovery, JWKS,
+          # token exchange) to the Kanidm provider at auth.${DOMAIN}:443 is permitted under default-deny.
+          labels:
+            egress.policy.home.arpa/auth: "true"
           # The managed Envoy fleet is the live north-south ingress data plane: its loss drops external
           # traffic instantly, so it is platform-critical (the control plane in app/chart stays high).
           priorityClassName: platform-critical

@@ -6,3 +6,4 @@ resources:
   - ./spire-server-ingress.yaml
   - ./spire-egress-kube-api.yaml
   - ./spire-oidc-egress-server.yaml
+  - ./spire-oidc-ingress-health.yaml

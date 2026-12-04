@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: spire-oidc-ingress-health
+  namespace: spire-server
+spec:
+  description: >-
+    Allow the node kubelet (host) and peer nodes to reach the SPIRE OIDC discovery provider's
+    health probe endpoint (8008). The provider is in-cluster only and has no gateway route, so
+    only the kubelet liveness/readiness probes reach it.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: spiffe-oidc-discovery-provider
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - { port: "8008", protocol: TCP }

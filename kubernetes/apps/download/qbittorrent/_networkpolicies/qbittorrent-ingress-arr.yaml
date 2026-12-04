@@ -22,6 +22,7 @@ spec:
                 - lidarr
                 - radarr
                 - sonarr
+                - chaptarr
                 - qui
                 - autobrr
                 - shelfmark

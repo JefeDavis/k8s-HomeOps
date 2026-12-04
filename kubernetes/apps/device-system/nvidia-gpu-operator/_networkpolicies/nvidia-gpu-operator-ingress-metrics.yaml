@@ -6,14 +6,18 @@ metadata:
   namespace: device-system
 spec:
   description: >-
-    Allows Prometheus (observability) to scrape the GPU Operator operands'
-    metrics, principally dcgm-exporter GPU telemetry. device-system is not in the
+    Allows the alloy-metrics collector and Prometheus (observability) to scrape the GPU Operator
+    operands' metrics, principally dcgm-exporter GPU telemetry on 9400. device-system is not in the
     ambient mesh, so the scrape path needs an explicit ingress allow.
   endpointSelector:
     matchLabels:
       k8s:app.kubernetes.io/managed-by: gpu-operator
   ingress:
     - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: alloy
+            k8s:app.kubernetes.io/name: alloy
+            k8s:app.kubernetes.io/instance: alloy-metrics
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
             k8s:app.kubernetes.io/name: prometheus

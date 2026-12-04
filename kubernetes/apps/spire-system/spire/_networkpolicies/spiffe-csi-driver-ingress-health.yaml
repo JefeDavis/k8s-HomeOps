@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: spiffe-csi-driver-ingress-health
+  namespace: spire-system
+spec:
+  description: >-
+    Allow the node kubelet (host) and peer nodes to reach the SPIFFE CSI driver's node-driver-registrar
+    health probe endpoint (9809). The driver runs a pod-networked DaemonSet, so the kubelet liveness
+    probe is subject to CNI policy.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: spiffe-csi-driver
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - { port: "9809", protocol: TCP }
