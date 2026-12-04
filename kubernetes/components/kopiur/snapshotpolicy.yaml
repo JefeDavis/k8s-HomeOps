@@ -11,6 +11,11 @@ spec:
       capacity: ${KOPIUR_CAPACITY:=5Gi}
       mode: Persistent
       storageClassName: ceph-block
+    podSecurityContext:
+      runAsUser: ${KOPIUR_PUID:=65532}
+      runAsGroup: ${KOPIUR_PGID:=65532}
+      fsGroup: ${KOPIUR_PGID:=65532}
+      fsGroupChangePolicy: OnRootMismatch
     securityContext:
       runAsUser: ${KOPIUR_PUID:=65532}
       runAsGroup: ${KOPIUR_PGID:=65532}
