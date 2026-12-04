@@ -11,6 +11,13 @@ spec:
   # cluster's default ClusterSPIFFEID (fallback, all namespaces) issues the proxy
   # spiffe://wklds.d7s.me/ns/ai-system/sa/<proxy-sa>; no dedicated registration entry is required.
   spiffe: {}
+  # The proxy is an L7 gateway: ztunnel capturing its pod breaks its own HBONE/egress (it binds the
+  # 15008/15020/15021 range Istio reserves), so a plain ambient pod cannot reach the STRICT-mTLS mesh.
+  # Enabling the native Istio integration makes the controller opt the proxy pod out of ztunnel
+  # capture (istio.io/dataplane-mode: none) and the proxy speaks HBONE mTLS to meshed upstreams
+  # (e.g. Ollama) itself. trustDomain/caAddress default to cluster.local / istiod.istio-system:15012.
+  istio:
+    enabled: true
   logging:
     level: info
   # The provisioned proxy Service defaults to LoadBalancer. This is an in-cluster AI data plane
