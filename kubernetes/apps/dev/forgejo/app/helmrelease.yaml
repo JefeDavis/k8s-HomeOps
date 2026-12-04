@@ -138,7 +138,6 @@ spec:
         lfs:
           PATH: /data/git/lfs
         log:
-          MODE: json
           LEVEL: info
         mailer:
           ENABLED: false
