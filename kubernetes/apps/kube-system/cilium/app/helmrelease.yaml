@@ -94,9 +94,9 @@ spec:
     logOptions:
       format: json
 
-    # Discovery pass: default-deny every endpoint but log (don't drop) missing-policy flows as AUDIT
-    # verdicts in Hubble, so the policy set can be regenerated before enforcement is re-enabled.
-    policyAuditMode: true
+    # Default-deny every endpoint and enforce it: flows with no matching policy are dropped. The
+    # discovery pass (policyAuditMode) that logged gaps as AUDIT verdicts in Hubble is complete.
+    policyAuditMode: false
     policyEnforcementMode: always
 
     dashboards:
