@@ -1,0 +1,22 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: resume-pdf-converter
+  annotations:
+    policies.kyverno.io/justification: >-
+      The resume pdf converter renders PDFs with a headless browser toolchain that writes
+      font caches and scratch across the container rootfs at runtime and cannot run with a
+      read-only root filesystem. Scoped to the resume-operator-managed pdf component.
+spec:
+  matchConditions:
+    - expression: request.namespace in ["resume"]
+      name: in-namespaces
+    - expression: >-
+        has(object.metadata.labels) && ("app.kubernetes.io/name" in object.metadata.labels)
+        && object.metadata.labels["app.kubernetes.io/name"] == "pdf"
+      name: match-labels
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: kyverno-require-ro-rootfs
+  reportResult: skip

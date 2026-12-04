@@ -37,3 +37,26 @@ spec:
       namespace: kube-system
     - name: kanidm-instance
       namespace: kanidm-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+# NOTE: cilium is the CNI and bootstraps before kyverno, so the cilium app
+# Kustomization deliberately does NOT depend on this (would deadlock). The
+# policies run in Audit mode, so cilium does not need the exception to start.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cilium-exceptions
+  namespace: kube-system
+spec:
+  targetNamespace: kyverno-exceptions
+  interval: 1h
+  path: "./kubernetes/apps/kube-system/cilium/exceptions"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: cilium
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: kyverno
+      namespace: kyverno

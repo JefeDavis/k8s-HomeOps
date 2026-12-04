@@ -11,6 +11,36 @@ spec:
     name: hubble-ui
   driftDetection:
     mode: enabled
+  postRenderers:
+    - kustomize:
+        patches:
+          # hubble-ui's nginx frontend can run read-only; give it writable scratch
+          # for the pid and cache (temp paths already go to the tmp emptyDir).
+          - target:
+              kind: Deployment
+              name: hubble-ui
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: hubble-ui
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: frontend
+                        securityContext:
+                          readOnlyRootFilesystem: true
+                        volumeMounts:
+                          - name: var-cache-nginx
+                            mountPath: /var/cache/nginx
+                          - name: var-run
+                            mountPath: /var/run
+                    volumes:
+                      - name: var-cache-nginx
+                        emptyDir: {}
+                      - name: var-run
+                        emptyDir: {}
   values:
     agent: false
     operator:

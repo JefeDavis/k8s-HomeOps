@@ -1,0 +1,19 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: kopiur-movers
+  annotations:
+    policies.kyverno.io/justification: >-
+      Kopiur backup/restore mover jobs (kopia maintenance, verify, snapshot-delete and
+      per-app restore movers) run the kopia/restic engine, which writes its cache,
+      staging and working directories across the container rootfs and cannot run
+      read-only. Scoped to the kopiur-system namespace, which only hosts these jobs.
+spec:
+  matchConditions:
+    - expression: request.namespace in ["kopiur-system"]
+      name: in-namespaces
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: kyverno-require-ro-rootfs
+  reportResult: skip

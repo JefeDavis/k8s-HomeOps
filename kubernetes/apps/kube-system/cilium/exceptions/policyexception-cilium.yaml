@@ -1,0 +1,23 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: cilium
+  annotations:
+    policies.kyverno.io/justification: >-
+      The Cilium agent and operator write runtime state across the container rootfs
+      (BPF maps/state under /run and /var/run, generated CNI config, CA material) and
+      cannot run with a read-only root filesystem. Scoped to the cilium-agent DaemonSet
+      and cilium-operator Deployment (hubble-ui is read-only and not covered here).
+spec:
+  matchConditions:
+    - expression: request.namespace in ["kube-system"]
+      name: in-namespaces
+    - expression: >-
+        has(object.metadata.labels) && ("app.kubernetes.io/name" in object.metadata.labels)
+        && object.metadata.labels["app.kubernetes.io/name"] in ["cilium-agent", "cilium-operator"]
+      name: match-labels
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: kyverno-require-ro-rootfs
+  reportResult: skip

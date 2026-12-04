@@ -37,3 +37,25 @@ spec:
       namespace: resume
     - name: gateways-external
       namespace: gateways
+    - name: resume-exceptions
+      namespace: resume
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: resume-exceptions
+  namespace: resume
+spec:
+  targetNamespace: kyverno-exceptions
+  interval: 1h
+  path: "./kubernetes/apps/resume/resume/exceptions"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: resume
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: kyverno
+      namespace: kyverno
