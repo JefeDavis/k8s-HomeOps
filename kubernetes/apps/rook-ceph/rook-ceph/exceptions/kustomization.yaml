@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./policyexception-ceph-daemons.yaml
   - ./policyexception-ceph-osd.yaml
+  - ./policyexception-rook-operator.yaml
   - ./policyexception-csi-cephfs-plugin.yaml
   - ./policyexception-csi-cephfs-provisioner.yaml
   - ./policyexception-csi-rbd-plugin.yaml

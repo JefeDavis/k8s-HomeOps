@@ -1,0 +1,24 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: rook-ceph-operator
+  annotations:
+    policies.kyverno.io/justification: >-
+      The Rook operator and its toolbox write runtime state across the container rootfs
+      (generated manifests, ceph admin keyring/config, caches) and cannot run with a
+      read-only root filesystem. Both are otherwise hardened via postRenderer patches
+      (RuntimeDefault seccomp, allowPrivilegeEscalation=false); read-only rootfs is the
+      only remaining restricted deviation.
+spec:
+  matchConditions:
+    - expression: request.namespace in ["rook-ceph"]
+      name: in-namespaces
+    - expression: >-
+        has(object.metadata.labels) && ("app" in object.metadata.labels)
+        && object.metadata.labels["app"] in ["rook-ceph-operator", "rook-ceph-tools"]
+      name: match-labels
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: kyverno-require-ro-rootfs
+  reportResult: skip

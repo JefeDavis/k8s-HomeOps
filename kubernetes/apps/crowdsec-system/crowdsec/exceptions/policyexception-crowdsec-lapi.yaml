@@ -22,4 +22,6 @@ spec:
       name: require-run-as-nonroot
     - kind: ValidatingPolicy
       name: require-run-as-non-root-user
+    - kind: ValidatingPolicy
+      name: kyverno-require-ro-rootfs
   reportResult: skip

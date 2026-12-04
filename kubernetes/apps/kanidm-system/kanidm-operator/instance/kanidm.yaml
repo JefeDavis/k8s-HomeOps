@@ -53,6 +53,7 @@ spec:
     - name: kanidm
       securityContext:
         allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
         capabilities:
           drop:
             - ALL
@@ -60,6 +61,7 @@ spec:
     - name: kanidm-generate-replication-config
       securityContext:
         allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
         capabilities:
           drop:
             - ALL

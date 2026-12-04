@@ -1,0 +1,24 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: flaresolverr
+  annotations:
+    policies.kyverno.io/justification: >-
+      FlareSolverr drives a headless Chrome (undetected-chromedriver) to solve browser
+      challenges; Chrome writes scratch (user-data dir, caches, crashpad handler) across
+      the container rootfs at runtime and cannot run with a read-only root filesystem. It
+      still runs as a non-root user (1000), drops ALL capabilities and disables privilege
+      escalation; read-only rootfs is the only restricted deviation.
+spec:
+  matchConditions:
+    - expression: request.namespace in ["download"]
+      name: in-namespaces
+    - expression: >-
+        has(object.metadata.labels) && ("app.kubernetes.io/name" in object.metadata.labels)
+        && object.metadata.labels["app.kubernetes.io/name"] == "flaresolverr"
+      name: match-labels
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: kyverno-require-ro-rootfs
+  reportResult: skip
