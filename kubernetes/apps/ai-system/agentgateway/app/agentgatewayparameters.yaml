@@ -1,0 +1,54 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: agentgateway
+  namespace: ai-system
+spec:
+  # Source the data-plane proxy's X.509-SVID and trust bundle from the SPIRE Workload API via the
+  # csi.spiffe.io driver. An empty block uses the driver defaults (mount /spiffe-workload-api, socket
+  # spire-agent.sock), which match this cluster's spiffe-csi-driver and spire-agent exactly. The
+  # cluster's default ClusterSPIFFEID (fallback, all namespaces) issues the proxy
+  # spiffe://wklds.d7s.me/ns/ai-system/sa/<proxy-sa>; no dedicated registration entry is required.
+  spiffe: {}
+  logging:
+    level: info
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+  podDisruptionBudget:
+    spec:
+      maxUnavailable: 1
+  deployment:
+    spec:
+      template:
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              matchLabelKeys:
+                - pod-template-hash
+              labelSelector:
+                matchLabels:
+                  gateway.networking.k8s.io/gateway-name: agentgateway
+          containers:
+            - name: agentgateway
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                capabilities:
+                  drop: ["ALL"]
+                seccompProfile:
+                  type: RuntimeDefault
