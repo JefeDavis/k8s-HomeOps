@@ -23,6 +23,8 @@ spec:
         operator: Exists
     web:
       enabled: false
+    serviceMonitor:
+      create: true
     extraVolumes:
       - name: serviceaccount-token
         projected:
