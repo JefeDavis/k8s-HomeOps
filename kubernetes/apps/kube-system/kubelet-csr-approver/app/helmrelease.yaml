@@ -15,7 +15,7 @@ spec:
     priorityClassName: system-cluster-critical
 
     providerRegex: |
-      ^(jsdyb-nuc-00[1-3])$
+      ^(jsdyb-nuc-00[1-4])$
 
     # Leader-elected reconciler: a single replica is sufficient (the chart default of 2 is overridden).
     # Brief absence only defers CSR approval.
