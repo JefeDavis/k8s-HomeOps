@@ -27,3 +27,5 @@ spec:
               protocol: TCP
             - port: "6667"
               protocol: TCP
+            - port: "7021"
+              protocol: TCP

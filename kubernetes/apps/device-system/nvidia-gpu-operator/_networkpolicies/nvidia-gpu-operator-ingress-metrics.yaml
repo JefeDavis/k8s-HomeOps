@@ -21,3 +21,30 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
             k8s:app.kubernetes.io/name: prometheus
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nvidia-gpu-operator-controller-ingress-metrics
+  namespace: device-system
+spec:
+  description: >-
+    Allows the alloy-metrics collector and Prometheus (observability) to scrape the GPU Operator
+    controller's own metrics on 8080. The managed operands carry the gpu-operator managed-by label,
+    but the controller itself does not, so it needs its own ingress allow.
+  endpointSelector:
+    matchLabels:
+      k8s:app: gpu-operator
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: alloy
+            k8s:app.kubernetes.io/name: alloy
+            k8s:app.kubernetes.io/instance: alloy-metrics
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kiali-egress-istiod
+  namespace: observability
+spec:
+  description: >-
+    Allows Kiali to reach the istiod monitoring port (15014) in istio-system to query the mesh
+    config/registry and control-plane health that drive the topology graph and validations.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kiali
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            k8s:app.kubernetes.io/name: istiod
+      toPorts:
+        - ports:
+            - port: "15014"
+              protocol: TCP

@@ -14,6 +14,7 @@ spec:
         - matchName: pkg-containers.githubusercontent.com
         - matchName: ghcr.io
         - matchName: mirror.gcr.io
+        - matchName: code.forgejo.org
         - matchPattern: quay.io
         - matchPattern: "**.quay.io"
       toPorts:

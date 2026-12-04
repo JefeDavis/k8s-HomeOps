@@ -6,7 +6,8 @@ metadata:
   namespace: istio-system
 spec:
   description: >-
-    Allows observability stack to scrape istiod metrics.
+    Allows the observability stack to reach the istiod monitoring port (http-monitoring, 15014):
+    alloy-metrics scrapes its metrics and Kiali queries its config/debug endpoints for the mesh graph.
   endpointSelector:
     matchLabels:
       k8s:app.kubernetes.io/name: istiod
@@ -16,6 +17,9 @@ spec:
             k8s:io.kubernetes.pod.namespace: alloy
             k8s:app.kubernetes.io/name: alloy
             k8s:app.kubernetes.io/instance: alloy-metrics
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: kiali
       toPorts:
         - ports:
             - port: "http-monitoring" # istiod metrics
