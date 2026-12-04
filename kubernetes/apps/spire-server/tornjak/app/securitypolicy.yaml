@@ -1,0 +1,46 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: tornjak
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: tornjak
+  oidc:
+    provider:
+      issuer: https://auth.${DOMAIN}/oauth2/openid/tornjak
+    clientID: tornjak
+    clientSecret:
+      name: tornjak-kanidm-oauth2-credentials
+    redirectURL: https://spire.internal.${DOMAIN}/oauth2/callback
+    logoutPath: /oauth2/logout
+    scopes: [openid, profile, email]
+    cookieNames:
+      accessToken: oidc-access-token
+      idToken: oidc-id-token
+  jwt:
+    providers:
+      - name: kanidm
+        issuer: https://auth.${DOMAIN}/oauth2/openid/tornjak
+        audiences:
+          - tornjak
+        extractFrom:
+          cookies:
+            - oidc-id-token
+        remoteJWKS:
+          uri: https://auth.${DOMAIN}/oauth2/openid/tornjak/public_key.jwk
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allowed-access
+        action: Allow
+        principal:
+          jwt:
+            provider: kanidm
+            claims:
+              - name: access
+                valueType: StringArray
+                values:
+                  - tornjak

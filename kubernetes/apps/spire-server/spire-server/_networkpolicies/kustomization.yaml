@@ -7,3 +7,4 @@ resources:
   - ./spire-egress-kube-api.yaml
   - ./spire-oidc-egress-server.yaml
   - ./spire-oidc-ingress-health.yaml
+  - ./tornjak-backend-ingress.yaml

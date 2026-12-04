@@ -1,0 +1,28 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: tornjak
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Tornjak (SPIRE UI)
+  origin: https://spire.internal.${DOMAIN}
+  redirectUrl:
+    - https://spire.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: tornjak-admins
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: tornjak-admins
+          values:
+            - tornjak
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

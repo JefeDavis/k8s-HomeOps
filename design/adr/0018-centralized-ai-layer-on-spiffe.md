@@ -40,8 +40,9 @@ running _alongside_ the untouched Istio mesh.
 
 Concrete shape:
 
-- **Dedicated SPIRE as the app-identity plane (`spire-system`).** Deploy SPIRE (server + agent
-  DaemonSet + `spiffe-csi-driver` + OIDC discovery provider) in its own trust domain
+- **Dedicated SPIRE as the app-identity plane (`spire-server` + `spire-system`).** Deploy SPIRE
+  (server + controller-manager + OIDC discovery provider + agent DaemonSet + `spiffe-csi-driver`) in
+  its own trust domain
   `spiffe://wklds.d7s.me`, a dedicated owned domain hardcoded as a literal (not a Flux variable
   or SOPS value). Using a domain we own makes the trust domain **globally unique**, which matters the
   moment we federate outward, and keeps it distinct from Istio's `cluster.local`. mecatl runs a
@@ -58,10 +59,31 @@ Concrete shape:
   installed at bootstrap (`bootstrap/helmfile/crds.yaml`), mirroring the kaniop precedent, to avoid a
   reconcile-order circular dependency.
 
+  **Deployment shape.** It is a _single_ umbrella HelmRelease (the SPIFFE `helm-charts-hardened`
+  `spire` chart) living in `spire-system`; `recommendations.namespaceLayout` splits it across two
+  namespaces, server + controller-manager + OIDC into `spire-server` (restricted PSS), agent + CSI
+  driver into `spire-system` (privileged PSS, with Kyverno exceptions for the host-level DaemonSets).
+  It **must** be one release: the components are cyclically coupled, the agent mounts the server's
+  runtime-written `spire-bundle` ConfigMap, the OIDC provider needs the node-local agent socket from
+  the CSI driver, and the controller-manager's registrations are scoped to the release, so splitting
+  into per-namespace releases deadlocks (proven by trying it). The server runs single-replica on a
+  SQLite datastore (Ceph PVC + Kopiur backup; an external Postgres is a later HA option); the
+  controller-manager injects its webhook `caBundle` at runtime, so that path is excluded from Flux
+  drift correction. OIDC is enabled but reachable in-cluster only for now (issuer defaults to
+  `oidc-discovery.wklds.d7s.me`); public/gateway exposure of `d7s.me` is a follow-up. The folder
+  layout mirrors the split: `spire-system/spire` holds the release, CRDs, and the agent/CSI Kyverno
+  exceptions; `spire-server` holds its namespace and the server-plane network policies.
+
   This is **additive to, not a replacement for, Istio.** The two identity planes are deliberately
   separate: Istio ambient keeps owning _transport_ identity and east-west mTLS on `cluster.local`
   (unchanged), while SPIRE owns _application/agent_ identity that workloads consume programmatically.
-  We explicitly do **not** rewire Istio to use SPIRE as its CA.
+  We explicitly do **not** rewire Istio to use SPIRE as its CA. Operationally that means the
+  `spire-system`/`spire-server` namespaces stay **out of the ambient mesh** (the agent is hostNetwork
+  and ztunnel would only half-capture it), the two CAs stay independent (never mount the
+  `csi.spiffe.io` socket into ztunnel/istiod), and a workload may legitimately hold **both**
+  identities, `cluster.local` for mesh L4 and `wklds.d7s.me` for app-layer. A meshed workload that
+  also terminates its own SPIRE mTLS (e.g. agentgateway) must opt out of ambient or scope it with an
+  AuthorizationPolicy to avoid double-mTLS.
 
 - **agentgateway as the central AI gateway (`ai-system`).** Deploy agentgateway (Solo.io / Linux
   Foundation) as the single front door for model, MCP, and agent-to-agent (A2A) traffic. It is
@@ -104,10 +126,12 @@ Concrete shape:
 
 ### Rollout is phased and each phase is independently shippable
 
-1. **SPIRE foundation.** Stand up and prove identity: a throwaway pod fetches an X.509-SVID and a
-   JWT-SVID from the Workload API. The OIDC discovery provider is enabled with issuer
-   `https://oidc.d7s.me` (serving the discovery doc + JWKS so OIDC/JWT-aware systems, Vault, LiteLLM,
-   agentgateway, cloud IAM, can validate SPIRE JWT-SVIDs), but reachable **in-cluster only** for now;
+1. **SPIRE foundation.** _(Delivered and verified.)_ Prove identity: a throwaway pod mounting the
+   `csi.spiffe.io` socket fetched its X.509-SVID `spiffe://wklds.d7s.me/ns/default/sa/default` with
+   the trust bundle (agents attested via PSAT, controller-manager issuing registrations). The OIDC
+   discovery provider is enabled (issuer defaults to `oidc-discovery.wklds.d7s.me`, serving the
+   discovery doc + JWKS so OIDC/JWT-aware systems, Vault, LiteLLM, agentgateway, cloud IAM, can
+   validate SPIRE JWT-SVIDs), but reachable **in-cluster only** for now;
    public/gateway exposure of `d7s.me` (DNS + cert + gateway listener + HTTPRoute) is a deliberate
    follow-up. SPIFFE _trust-domain_ federation is a separate endpoint (`spire-server.federation`
    bundle endpoint), enabled with its first consumer (mecatl's `agents.d7s.me`, phase 3). The server

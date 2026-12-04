@@ -44,3 +44,9 @@ spec:
         type: pvc
         size: 1Gi
         storageClass: ceph-block
+      # Tornjak management-UI backend (sidecar on the server, API on :10000). The frontend, its route,
+      # and OIDC are a separate Kustomization (spire-server/tornjak) so the UI is not chained behind
+      # the main release. Tornjak is "not for production" per the chart; here it is an admin UI
+      # reachable only through the OIDC-gated internal gateway.
+      tornjak:
+        enabled: true

@@ -1,0 +1,85 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app tornjak
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: *app
+  driftDetection:
+    mode: enabled
+  values:
+    controllers:
+      main:
+        type: deployment
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            ingress.policy.home.arpa/internal-gateway: "true"
+        containers:
+          *app :
+            image:
+              repository: ghcr.io/spiffe/tornjak-frontend
+              tag: v2.1.0@sha256:a4bda53bde808b92fd5cf189f5282170313f974356cdb63f2f18cd48ff636cc7
+            env:
+              # Same-origin: the browser calls /api on this host and the gateway routes /api to the
+              # in-cluster Tornjak backend (sidecar on the SPIRE server), so no CORS and no separate
+              # backend exposure.
+              REACT_APP_API_SERVER_URI: https://spire.internal.${DOMAIN}
+              REACT_APP_SPIRE_HEALTH_CHECK_ENABLE: "true"
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 3000
+                  initialDelaySeconds: 10
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probe
+            securityContext:
+              allowPrivilegeEscalation: false
+              # tornjak-frontend serves the SPA via nginx and writes runtime files; the root FS is
+              # left writable (hardening follow-up: pin writable mounts and flip to read-only).
+              readOnlyRootFilesystem: false
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+
+    serviceAccount:
+      main:
+        automountServiceAccountToken: false
+
+    service:
+      main:
+        ports:
+          http:
+            port: 3000
+
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/httproute-gateway-v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: tornjak
+  namespace: spire-server
+spec:
+  parentRefs:
+    - kind: ListenerSet
+      name: internal
+      namespace: gateways
+  hostnames:
+    - spire.internal.${DOMAIN}
+  rules:
+    # Tornjak backend API (sidecar on the SPIRE server) - more specific prefix wins over "/"
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - kind: Service
+          name: spire-tornjak-backend
+          port: 10000
+    # Tornjak frontend SPA
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - kind: Service
+          name: tornjak
+          port: 3000

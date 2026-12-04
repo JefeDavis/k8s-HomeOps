@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app tornjak
+  namespace: spire-server
+spec:
+  targetNamespace: spire-server
+  interval: 1h
+  path: "./kubernetes/apps/spire-server/tornjak/app"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: *app
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: spire
+      namespace: spire-system
+    - name: kanidm-instance
+      namespace: kanidm-system

@@ -1,0 +1,24 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tornjak-backend-ingress
+  namespace: spire-server
+spec:
+  description: >-
+    Allow the internal gateway's Envoy proxies to reach the Tornjak backend API (10000) on the SPIRE
+    server pod for the /api route of the Tornjak UI. Scoped to port 10000 so the rest of the server
+    pod (SPIRE API, controller-manager) stays private, rather than labelling the whole pod for
+    gateway ingress.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: server
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: gateways
+            k8s:app.kubernetes.io/managed-by: envoy-gateway
+            k8s:gateway.networking.k8s.io/gateway-name: internal-gateway
+      toPorts:
+        - ports:
+            - { port: "10000", protocol: TCP }

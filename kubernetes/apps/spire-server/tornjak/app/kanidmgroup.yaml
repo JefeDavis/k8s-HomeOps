@@ -1,0 +1,14 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: tornjak-admins
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: Tornjak (SPIRE UI) admins
+  # Set to the group(s) that should reach the SPIRE management UI.
+  members:
+    - admins
