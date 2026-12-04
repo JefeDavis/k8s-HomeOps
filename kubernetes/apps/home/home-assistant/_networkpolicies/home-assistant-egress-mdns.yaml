@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: home-assistant-egress-mdns
+  namespace: home
+spec:
+  description: >-
+    Allows Home Assistant to send multicast DNS (mDNS, UDP 5353) to the IPv4 (224.0.0.251) and IPv6
+    (ff02::fb) mDNS groups so its zeroconf integrations can discover local-network devices
+    (Chromecast, HomeKit, Matter, printers, etc.).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: home-assistant
+  egress:
+    - toCIDR:
+        - 224.0.0.251/32
+        - ff02::fb/128
+      toPorts:
+        - ports:
+            - port: "5353"
+              protocol: UDP

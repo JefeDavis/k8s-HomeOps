@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   # home-assistant
   - ./home-assistant-egress-internet.yaml
+  - ./home-assistant-egress-mdns.yaml
   - ./home-assistant-egress-mqtt.yaml
   - ./home-assistant-ingress-mcp.yaml
   # home-assistant-mcp

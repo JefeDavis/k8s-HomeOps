@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kanidm-mail-sender-egress-auth
+  namespace: kanidm-system
+spec:
+  description: >-
+    Allows the kanidm-mail-sender (a kaniop-managed operand of the kanidm instance) to reach the
+    Kanidm OIDC/API endpoint at auth.${DOMAIN} on 443 to read the account/notification data it turns
+    into outgoing mail. Kanidm is only reachable through the external gateway, so the FQDN resolves
+    to that gateway's LB IP.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kanidm-mail-sender
+  egress:
+    - toFQDNs:
+        - matchName: auth.${DOMAIN}
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

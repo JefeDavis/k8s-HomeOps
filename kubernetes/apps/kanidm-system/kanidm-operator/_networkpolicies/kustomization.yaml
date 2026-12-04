@@ -7,3 +7,6 @@ resources:
   - ./kaniop-egress-kube-api.yaml
   - ./kaniop-egress-logos.yaml
   - ./kaniop-ingress-metrics.yaml
+
+  # kanidm-mail-sender
+  - ./kanidm-mail-sender-egress-auth.yaml
