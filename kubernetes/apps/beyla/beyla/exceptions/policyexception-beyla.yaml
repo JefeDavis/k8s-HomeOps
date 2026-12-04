@@ -22,9 +22,13 @@ spec:
     - kind: ValidatingPolicy
       name: disallow-host-namespaces
     - kind: ValidatingPolicy
+      name: disallow-host-ports
+    - kind: ValidatingPolicy
       name: disallow-host-path
     - kind: ValidatingPolicy
       name: restrict-volume-types
+    - kind: ValidatingPolicy
+      name: disallow-capabilities
     - kind: ValidatingPolicy
       name: disallow-capabilities-strict
     - kind: ValidatingPolicy

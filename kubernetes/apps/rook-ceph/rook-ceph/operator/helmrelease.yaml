@@ -35,8 +35,29 @@ spec:
               spec:
                 template:
                   spec:
+                    securityContext:
+                      seccompProfile:
+                        type: RuntimeDefault
                     containers:
                       - name: manager
                         resources:
                           limits:
                             cpu: null
+          - target:
+              kind: Deployment
+              name: rook-ceph-operator
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: rook-ceph-operator
+              spec:
+                template:
+                  spec:
+                    securityContext:
+                      seccompProfile:
+                        type: RuntimeDefault
+                    containers:
+                      - name: rook-ceph-operator
+                        securityContext:
+                          allowPrivilegeEscalation: false

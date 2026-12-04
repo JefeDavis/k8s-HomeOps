@@ -12,6 +12,27 @@ spec:
   driftDetection:
     mode: enabled
   timeout: 10m
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: rook-ceph-tools
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: rook-ceph-tools
+              spec:
+                template:
+                  spec:
+                    securityContext:
+                      seccompProfile:
+                        type: RuntimeDefault
+                    containers:
+                      - name: rook-ceph-tools
+                        securityContext:
+                          allowPrivilegeEscalation: false
   values:
     cephClusterSpec:
       annotations:

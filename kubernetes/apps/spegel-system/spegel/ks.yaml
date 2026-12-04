@@ -3,6 +3,26 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: spegel-exceptions
+  namespace: spegel-system
+spec:
+  targetNamespace: kyverno-exceptions
+  interval: 1h
+  path: "./kubernetes/apps/spegel-system/spegel/exceptions"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: spegel
+    namespace: flux-system
+  wait: true
+  dependsOn:
+    - name: kyverno
+      namespace: kyverno
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: spegel
   namespace: spegel-system
 spec:
@@ -15,3 +35,6 @@ spec:
     name: spegel
     namespace: flux-system
   wait: true
+  dependsOn:
+    - name: spegel-exceptions
+      namespace: spegel-system
