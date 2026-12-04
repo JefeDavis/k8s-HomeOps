@@ -63,6 +63,9 @@ run = "zizmor --offline {staged_files}"
 # file must report encrypted=true (see .sops.yaml for the paths SOPS owns).
 [pre-commit.commands.sops-encrypted]
 glob = ["*.sops.yaml", "*.sops.yml"]
+# .sops.yaml is the SOPS config itself, not a managed secret, so it is
+# plaintext by design; the *.sops.yaml glob would otherwise flag it.
+exclude = [".sops.yaml"]
 run = '''
 for file in {staged_files}; do
   if ! sops filestatus "$file" | jq -e '.encrypted' >/dev/null; then
