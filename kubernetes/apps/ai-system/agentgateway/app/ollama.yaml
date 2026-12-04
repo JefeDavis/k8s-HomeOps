@@ -23,7 +23,7 @@ metadata:
   namespace: ai-system
 spec:
   parentRefs:
-    - name: agentgateway
+    - name: ai-gateway
       namespace: ai-system
   rules:
     - backendRefs:

@@ -2,7 +2,7 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayParameters
 metadata:
-  name: agentgateway
+  name: ai-gateway
   namespace: ai-system
 spec:
   # Source the data-plane proxy's X.509-SVID and trust bundle from the SPIRE Workload API via the
@@ -41,7 +41,7 @@ spec:
                 - pod-template-hash
               labelSelector:
                 matchLabels:
-                  gateway.networking.k8s.io/gateway-name: agentgateway
+                  gateway.networking.k8s.io/gateway-name: ai-gateway
           containers:
             - name: agentgateway
               securityContext:
