@@ -1,4 +1,8 @@
 ---
+stores:
+  yaml:
+    indent: 2
+
 creation_rules:
   - path_regex: kubernetes/.*/secret-.*\.sops\.ya?ml
     encrypted_regex: "^(data|stringData)$"
