@@ -32,6 +32,4 @@ spec:
       name: restrict-volume-types
     - kind: ValidatingPolicy
       name: kyverno-require-ro-rootfs
-    - kind: ValidatingPolicy
-      name: kyverno-require-non-root-group
   reportResult: skip

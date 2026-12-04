@@ -27,6 +27,4 @@ spec:
       name: require-run-as-nonroot
     - kind: ValidatingPolicy
       name: require-run-as-non-root-user
-    - kind: ValidatingPolicy
-      name: kyverno-require-non-root-group
   reportResult: skip
