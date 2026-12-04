@@ -1,0 +1,30 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: node-feature-discovery-ingress
+  namespace: device-system
+spec:
+  description: >-
+    Allows the node kubelet (host) to reach NFD health/liveness probes and
+    Prometheus (observability) to scrape NFD metrics, both on :8080. device-system
+    is not in the ambient mesh, so these ingress flows need explicit allows.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: node-feature-discovery
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

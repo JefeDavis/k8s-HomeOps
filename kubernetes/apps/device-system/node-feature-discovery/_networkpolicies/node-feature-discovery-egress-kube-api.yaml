@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: node-feature-discovery-egress-kube-api
+  namespace: device-system
+spec:
+  description: >-
+    Allows NFD (master, worker, gc) to reach the API server: workers create
+    NodeFeature objects, the master reconciles them onto node labels, and the gc
+    prunes stale objects (NFD v0.20 uses the NodeFeature API, not worker->master
+    gRPC).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: node-feature-discovery
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
