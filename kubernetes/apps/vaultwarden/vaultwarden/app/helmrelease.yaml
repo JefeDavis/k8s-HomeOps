@@ -68,10 +68,10 @@ spec:
                   - ALL
             resources:
               requests:
-                memory: 32Mi
+                memory: 64Mi
                 cpu: 10m
               limits:
-                memory: 96Mi
+                memory: 256Mi
 
     defaultPodOptions:
       automountServiceAccountToken: false
