@@ -12,6 +12,7 @@ resources:
 
   # ceph cluster
   - ./ceph-cluster.yaml
+  - ./ceph-clients.yaml
   - ./ceph-ingress-metrics.yaml
   - ./rook-ceph-mgr-egress-prometheus.yaml
   - ./rook-cluster-ingress-node.yaml

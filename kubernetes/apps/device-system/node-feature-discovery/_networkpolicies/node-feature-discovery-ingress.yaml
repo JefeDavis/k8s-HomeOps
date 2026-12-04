@@ -6,8 +6,8 @@ metadata:
   namespace: device-system
 spec:
   description: >-
-    Allows the node kubelet (host) to reach NFD health/liveness probes and
-    Prometheus (observability) to scrape NFD metrics, both on :8080. device-system
+    Allows the node kubelet (host) to reach NFD health/liveness probes and the alloy-metrics
+    collector (plus Prometheus in observability) to scrape NFD metrics, both on :8080. device-system
     is not in the ambient mesh, so these ingress flows need explicit allows.
   endpointSelector:
     matchLabels:
@@ -21,6 +21,10 @@ spec:
             - port: "8080"
               protocol: TCP
     - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: alloy
+            k8s:app.kubernetes.io/name: alloy
+            k8s:app.kubernetes.io/instance: alloy-metrics
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
             k8s:app.kubernetes.io/name: prometheus
