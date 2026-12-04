@@ -49,9 +49,7 @@ spec:
               readiness: *probe
             securityContext:
               allowPrivilegeEscalation: false
-              # tornjak-frontend serves the SPA via nginx and writes runtime files; the root FS is
-              # left writable (hardening follow-up: pin writable mounts and flip to read-only).
-              readOnlyRootFilesystem: false
+              readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
             resources:
               requests:
@@ -93,3 +91,14 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /usr/src/app/build/tmp
+
+      # nginx serves the SPA and needs writable scratch for its cache and pid.
+      var-cache-nginx:
+        type: emptyDir
+        globalMounts:
+          - path: /var/cache/nginx
+
+      var-run:
+        type: emptyDir
+        globalMounts:
+          - path: /var/run

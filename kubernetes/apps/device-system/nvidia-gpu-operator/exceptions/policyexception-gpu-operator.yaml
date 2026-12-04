@@ -23,7 +23,8 @@ spec:
           (("app.kubernetes.io/managed-by" in object.metadata.labels) &&
             object.metadata.labels["app.kubernetes.io/managed-by"] == "gpu-operator") ||
           (("app" in object.metadata.labels) &&
-            object.metadata.labels["app"] == "gpu-operator")
+            (object.metadata.labels["app"] == "gpu-operator" ||
+              object.metadata.labels["app"].startsWith("nvidia")))
         )
   policyRefs:
     - kind: ValidatingPolicy
