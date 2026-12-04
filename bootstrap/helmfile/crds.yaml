@@ -26,3 +26,6 @@ releases:
 
   - name: kyverno
     namespace: kyverno
+
+  - name: spire-crds
+    namespace: spire-system

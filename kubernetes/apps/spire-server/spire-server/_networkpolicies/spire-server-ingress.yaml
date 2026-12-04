@@ -1,0 +1,34 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: spire-server-ingress
+  namespace: spire-server
+spec:
+  description: >-
+    Allow the SPIRE server API (8081) from node-local and remote-node agents (the agent DaemonSet in
+    spire-system runs hostNetwork, so its traffic carries the node/host identity) and from the OIDC
+    discovery provider in this namespace; allow the controller-manager admission webhook (9443) from
+    the API server; allow health probes (8080) from the node kubelet.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: server
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - { port: "8081", protocol: TCP }
+            - { port: "8080", protocol: TCP }
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: spire-server
+      toPorts:
+        - ports:
+            - { port: "8081", protocol: TCP }
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - { port: "9443", protocol: TCP }

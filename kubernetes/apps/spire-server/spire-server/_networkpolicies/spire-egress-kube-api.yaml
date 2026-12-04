@@ -1,0 +1,19 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: spire-egress-kube-api
+  namespace: spire-server
+spec:
+  description: >-
+    Allow the SPIRE server and its controller-manager sidecar to reach the API server: PSAT node
+    attestation (TokenReview) and reconciling ClusterSPIFFEID resources into registration entries.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: server
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
