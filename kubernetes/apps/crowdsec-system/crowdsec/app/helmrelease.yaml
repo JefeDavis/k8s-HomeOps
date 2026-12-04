@@ -271,6 +271,13 @@ spec:
         common:
           log_media: stdout
           log_format: json
+        # "fork/exec .../notification-http: operation not permitted" (EPERM): the LAPI runs as root with
+        # all capabilities dropped, so CrowdSec can't setuid to the default plugin user (nobody) to launch
+        # the notification plugin. Running it as root makes the child setuid(0) on an already-root process,
+        # which the kernel allows without CAP_SETUID, so the plugin launches with caps still fully dropped.
+        plugin_config:
+          user: root
+          group: root
         api:
           server:
             auto_registration:
@@ -309,6 +316,48 @@ spec:
         common:
           log_media: stdout
           log_format: json
+      # CrowdSec pushes each ban decision straight to Alertmanager's v2 API so the alert carries the
+      # per-request detail (source IP, URL, user-agent) that aggregate PromQL rules can't. The http
+      # notification plugin + profile run on the LAPI; crowdsec-system and observability are both
+      # ambient-meshed, so the LAPI -> Alertmanager call rides ztunnel (no NetworkPolicy needed).
+      profiles.yaml: |
+        name: default_ip_remediation
+        filters:
+          - Alert.Remediation == true && Alert.GetScope() == "Ip"
+        decisions:
+          - type: ban
+            duration: 4h
+        notifications:
+          - alertmanager
+        on_success: break
+      notifications:
+        alertmanager.yaml: |
+          type: http
+          name: alertmanager
+          # Alertmanager already groups before anything reaches discord, so no plugin-side
+          # batching; max_retry stays because a dropped ban notification is a lost signal
+          max_retry: 3
+          # Every value goes through toJson: the URL and user-agent are attacker-controlled
+          format: |
+            [{{range $i, $a := .}}{{if $i}},{{end}}{
+              "labels": {
+                "alertname": "CrowdsecDecision",
+                "severity": "warning",
+                "scenario": {{$a.GetScenario | toJson}},
+                "source_ip": {{$a.Source.IP | toJson}}
+              },
+              "annotations": {
+                "summary": {{$a.GetScenario | toJson}},
+                "description": "crowdsec issued a ban; client and request per alert below",
+                "origin": {{if and $a.Source.Cn $a.Source.AsName}}{{printf "%s / %s" $a.Source.Cn $a.Source.AsName | toJson}}{{else}}{{printf "%s%s" $a.Source.Cn $a.Source.AsName | toJson}}{{end}},
+                "request": {{if $a.Events}}{{$e := index $a.Events 0}}{{printf "%s %s%s %s (%s)" ($e.GetMeta "http_verb") ($e.GetMeta "target_fqdn") ($e.GetMeta "http_path") ($e.GetMeta "http_status") ($e.GetMeta "http_user_agent") | toJson}}{{else}}"none"{{end}}
+              },
+              "startsAt": {{$a.StartAt | toJson}}
+            }{{end}}]
+          url: http://prometheus-alertmanager.observability.svc.cluster.local:9093/api/v2/alerts
+          method: POST
+          headers:
+            Content-Type: application/json
       parsers:
         s01-parse:
           envoy-access-logs.yaml: |

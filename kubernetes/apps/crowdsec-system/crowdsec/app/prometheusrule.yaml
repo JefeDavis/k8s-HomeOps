@@ -3,7 +3,6 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: crowdsec-rules
-  namespace: crowdsec-system
 spec:
   groups:
     - name: crowdsec.lapi
