@@ -1,0 +1,24 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ai-gateway-egress-istiod
+  namespace: ai-system
+spec:
+  description: >-
+    Allows the ai-gateway proxy to reach istiod on 15012 for its Istio CA certificate and mesh
+    xDS. With the native Istio integration the proxy is opted out of ztunnel and originates HBONE
+    mTLS itself, so it fetches its own mesh identity rather than relying on ztunnel. istiod already
+    admits 15012 from the cluster entity (istiod-ingress-xds); only this egress side is missing.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: ai-gateway
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            k8s:app.kubernetes.io/name: istiod
+      toPorts:
+        - ports:
+            - port: "15012"
+              protocol: TCP

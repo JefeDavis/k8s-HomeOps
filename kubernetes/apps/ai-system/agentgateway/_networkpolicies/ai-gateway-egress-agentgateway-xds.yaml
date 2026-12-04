@@ -1,0 +1,24 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ai-gateway-egress-agentgateway-xds
+  namespace: ai-system
+spec:
+  description: >-
+    Allows the ai-gateway data-plane proxy to pull its config from the agentgateway controller's
+    xDS server on 9978. The proxy runs with the native Istio integration (istio.io/dataplane-mode:
+    none), so this hop is direct pod-to-pod rather than tunneled by ztunnel and is not covered by
+    the ambient baseline. Without it the proxy never syncs config and fails its startup probe.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: ai-gateway
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai-system
+            k8s:app.kubernetes.io/name: agentgateway
+      toPorts:
+        - ports:
+            - port: "9978"
+              protocol: TCP
