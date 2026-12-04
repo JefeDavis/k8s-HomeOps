@@ -207,7 +207,8 @@ spec:
       resources:
         requests:
           cpu: 100m
-          memory: 512Mi
+          # Observed ~100Mi at homelab load; 256Mi request leaves headroom without over-reserving.
+          memory: 256Mi
         limits:
           cpu: null
           # Bot-challenge fingerprint engine is memory-heavy; 1Gi start (frostlink runs 2Gi, raise if OOM).

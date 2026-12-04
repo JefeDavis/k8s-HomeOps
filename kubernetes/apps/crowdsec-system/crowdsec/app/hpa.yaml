@@ -10,6 +10,22 @@ spec:
     name: crowdsec-appsec
   minReplicas: 2
   maxReplicas: 4
+  # Steady-state CPU is ~1-2m; brief bursts (bot-challenge fingerprint scoring, hub reloads) spike past
+  # 75% of the 100m request and, with the default zero scale-up stabilization, flapped to maxReplicas.
+  # Only scale out on sustained load (appsec has no CPU limit, so 2 pods burst freely for transient load).
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 600
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 120
   metrics:
     - type: Resource
       resource:
