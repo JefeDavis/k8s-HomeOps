@@ -133,7 +133,7 @@ spec:
         - renovate.internal.${DOMAIN}
 
     auth:
-      sessionStore: cookie
+      sessionStore: memory
       sessionDuration: 24h
       oidc:
         enabled: true
