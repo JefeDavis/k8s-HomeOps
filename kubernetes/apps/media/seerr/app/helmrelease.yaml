@@ -61,9 +61,7 @@ spec:
                   periodSeconds: 10
             securityContext:
               allowPrivilegeEscalation: false
-              # seerr is a Node/Next.js app that writes under /app at runtime; it runs as its
-              # own node user (1000), so the rootfs stays writable (unlike the *arr apps).
-              readOnlyRootFilesystem: false
+              readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
             resources:
               requests:
@@ -120,3 +118,6 @@ spec:
         existingClaim: ${KOPIUR_CLAIM}
         globalMounts:
           - path: /app/config
+
+      tmp:
+        type: emptyDir

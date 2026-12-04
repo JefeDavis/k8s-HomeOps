@@ -30,4 +30,6 @@ spec:
       name: require-run-as-non-root-user
     - kind: ValidatingPolicy
       name: restrict-seccomp-strict
+    - kind: ValidatingPolicy
+      name: kyverno-require-ro-rootfs
   reportResult: skip

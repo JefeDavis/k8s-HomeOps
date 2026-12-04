@@ -50,4 +50,6 @@ spec:
       name: restrict-seccomp
     - kind: ValidatingPolicy
       name: restrict-seccomp-strict
+    - kind: ValidatingPolicy
+      name: kyverno-require-ro-rootfs
   reportResult: skip

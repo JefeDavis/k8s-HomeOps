@@ -26,6 +26,7 @@ spec:
               tag: v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
             env:
               TZ: ${TIMEZONE}
+              HOME: /tmp
               LOG_LEVEL: info
               LOG_HTML: "false"
               CAPTCHA_SOLVER: none
@@ -58,8 +59,8 @@ spec:
                   periodSeconds: 10
             securityContext:
               allowPrivilegeEscalation: false
-              # headless Chrome writes scratch at runtime, so the rootfs stays writable
-              readOnlyRootFilesystem: false
+              # headless Chrome scratch is redirected to the tmp emptyDir via HOME=/tmp
+              readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
             resources:
               requests:

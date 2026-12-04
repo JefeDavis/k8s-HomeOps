@@ -1,0 +1,44 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/kyverno/main/charts/kyverno/charts/crds/charts/policies.kyverno.io/crds/policies.kyverno.io_validatingpolicies.yaml
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: kyverno-require-ro-rootfs
+  annotations:
+    policies.kyverno.io/title: Require Read-Only Root Filesystem
+    policies.kyverno.io/category: Pod Security Standards (Custom)
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/nist-800-53-control: CM-07,SC-39,SI-07
+    policies.kyverno.io/description: >-
+      Containers must run with a read-only root filesystem so the running image cannot
+      be tampered with at runtime. Every container's securityContext.readOnlyRootFilesystem
+      must be set to true; mount an emptyDir for writable scratch (e.g. /tmp).
+spec:
+  failurePolicy: Fail
+  validationActions:
+    - Audit
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  auditAnnotations:
+    - key: nist-800-53-control
+      valueExpression: '"CM-07,SC-39,SI-07"'
+  validations:
+    - expression: >-
+        (!has(object.spec.containers) || object.spec.containers.all(c,
+          has(c.securityContext) && has(c.securityContext.readOnlyRootFilesystem)
+          && c.securityContext.readOnlyRootFilesystem == true)) &&
+        (!has(object.spec.initContainers) || object.spec.initContainers.all(c,
+          has(c.securityContext) && has(c.securityContext.readOnlyRootFilesystem)
+          && c.securityContext.readOnlyRootFilesystem == true)) &&
+        (!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.all(c,
+          has(c.securityContext) && has(c.securityContext.readOnlyRootFilesystem)
+          && c.securityContext.readOnlyRootFilesystem == true))
+      message: >-
+        Read-only root filesystem is required. Set
+        spec.{containers,initContainers,ephemeralContainers}[*].securityContext.readOnlyRootFilesystem
+        to true (add an emptyDir mount for writable scratch).
