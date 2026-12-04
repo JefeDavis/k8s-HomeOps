@@ -31,6 +31,9 @@ spec:
               # backend exposure.
               REACT_APP_API_SERVER_URI: https://spire.internal.${DOMAIN}
               REACT_APP_SPIRE_HEALTH_CHECK_ENABLE: "true"
+              # The entrypoint runs `serve -s build -p $PORT_FE`; HOME keeps the npx cache writable.
+              PORT_FE: "3000"
+              HOME: /tmp
             probes:
               liveness: &probe
                 enabled: true
@@ -83,3 +86,10 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
+      # react-inject-env writes build/tmp/env.js (the REACT_APP_* runtime config) under the image
+      # workdir /usr/src/app, which is root-owned; a writable emptyDir there lets the frontend run
+      # non-root (fsGroup makes it group-writable).
+      build-tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /usr/src/app/build/tmp
