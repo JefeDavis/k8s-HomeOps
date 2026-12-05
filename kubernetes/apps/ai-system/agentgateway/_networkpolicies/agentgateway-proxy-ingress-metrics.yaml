@@ -6,7 +6,7 @@ metadata:
   namespace: ai-system
 spec:
   description: >-
-    Allows alloy-metrics to scrape agentgateway proxies (Path A waypoint) on 15020 via the chart's
+    Allows alloy-metrics to scrape agentgateway proxies on 15020 via the chart's
     agentgateway-proxy PodMonitor. The proxy is outside ztunnel, so the scrape arrives direct
     rather than over the mesh.
   endpointSelector:

@@ -6,10 +6,7 @@ resources:
   # agentgateway controller
   - ./agentgateway-egress-kube-api.yaml
   - ./agentgateway-ingress-xds.yaml
-  # Path A: agentgateway-class proxies/waypoints
+  # agentgateway-class proxies/waypoints
   - ./agentgateway-proxy-egress-istiod.yaml
   - ./agentgateway-proxy-egress-xds.yaml
   - ./agentgateway-proxy-ingress-metrics.yaml
-  # Path B: istio-agentgateway-waypoint proxies
-  - ./waypoint-istio-egress-istiod.yaml
-  - ./waypoint-istio-ingress-metrics.yaml

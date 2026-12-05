@@ -1,5 +1,5 @@
 ---
-# Path A: agentgateway's OWN GatewayClass running as an ambient waypoint. The agentgateway controller
+# agentgateway's own GatewayClass running as an ambient waypoint. The agentgateway controller
 # provisions and programs the proxy, so the full agentgateway API (AgentgatewayBackend AI/MCP
 # backends, AgentgatewayPolicy) applies to mesh traffic. Services opt in with
 #   istio.io/use-waypoint: waypoint-agentgateway

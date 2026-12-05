@@ -6,7 +6,7 @@ metadata:
   namespace: ai-system
 spec:
   description: >-
-    Allows every proxy the agentgateway controller provisions (Path A waypoint) to pull config from
+    Allows every proxy the agentgateway controller provisions to pull config from
     the controller's xDS server on 9978. Istio-mode proxies are opted out of ztunnel, so this hop
     is direct pod-to-pod and not covered by the ambient baseline; without it the proxy never syncs
     and fails its startup probe.
