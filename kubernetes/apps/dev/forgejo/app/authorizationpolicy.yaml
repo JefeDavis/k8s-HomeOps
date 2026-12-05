@@ -1,0 +1,32 @@
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: forgejo
+spec:
+  # L4 allow-list enforced by ztunnel: once an ALLOW policy selects the pod, every peer not listed
+  # here is denied. SSH (2222) is deliberately absent -- nothing in-cluster uses it and no route
+  # exposes it. Kubelet probes are exempt in ambient mode.
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              # Browser/git traffic from the internet, and in-cluster clients that hairpin via git.${DOMAIN}.
+              - cluster.local/ns/gateways/sa/external-gateway
+              # Actions runner daemon (registration, task polling, log upload).
+              - cluster.local/ns/dev/sa/forgejo-runner
+              # Actions job pods (serviceAccountName set in the runner's podspec-default.yaml).
+              - cluster.local/ns/dev/sa/forgejo-runner-job
+              # Renovate operator (webhook sync) and the Renovate job pods it launches.
+              - cluster.local/ns/dev/sa/renovate-operator
+              - cluster.local/ns/dev/sa/renovate
+              # /metrics scrape (ServiceMonitor on the http port).
+              - cluster.local/ns/alloy/sa/alloy-metrics
+      to:
+        - operation:
+            ports:
+              - "3000"

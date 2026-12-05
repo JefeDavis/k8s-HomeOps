@@ -9,3 +9,4 @@ resources:
   - ./helmrelease.yaml
   - ./httproute-metrics-deny.yaml
   - ./secret-forgejo-signing.sops.yaml
+  - ./authorizationpolicy.yaml

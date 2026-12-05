@@ -38,6 +38,8 @@ data:
       timeout: 1h
       shutdown_timeout: 3m
   podspec-default.yaml: |-
+    serviceAccountName: forgejo-runner-job
+    automountServiceAccountToken: false
     securityContext:
       runAsNonRoot: true
       runAsUser: 1000
