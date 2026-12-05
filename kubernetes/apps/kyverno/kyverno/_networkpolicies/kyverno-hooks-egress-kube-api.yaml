@@ -6,7 +6,7 @@ metadata:
   namespace: kyverno
 spec:
   description: >-
-    Allows the kyverno pre-delete/post-upgrade hook Jobs to reach the API server; hook pods
+    Allows the kyverno pre-upgrade/post-upgrade/pre-delete hook Jobs to reach the API server; hook pods
     are selected by their auto-injected job-name label because they are not reliably labeled
     with the kyverno component.
   endpointSelector:
@@ -17,6 +17,7 @@ spec:
           - kyverno-scale-to-zero
           - kyverno-migrate-resources
           - kyverno-rm-webhooks
+          - kyverno-check-legacy-policies
   egress:
     - toEntities:
         - kube-apiserver
