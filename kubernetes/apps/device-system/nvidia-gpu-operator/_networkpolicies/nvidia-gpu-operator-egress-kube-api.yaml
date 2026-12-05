@@ -11,7 +11,8 @@ spec:
     nodes, and publish status.
   endpointSelector:
     matchLabels:
-      k8s:app.kubernetes.io/managed-by: gpu-operator
+      # Operands carry managed-by=<chart name>; the OCI mirror chart is named nvidia-gpu-operator.
+      k8s:app.kubernetes.io/managed-by: nvidia-gpu-operator
   egress:
     - toEntities:
         - kube-apiserver

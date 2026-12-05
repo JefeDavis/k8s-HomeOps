@@ -11,7 +11,8 @@ spec:
     ambient mesh, so the scrape path needs an explicit ingress allow.
   endpointSelector:
     matchLabels:
-      k8s:app.kubernetes.io/managed-by: gpu-operator
+      # Operands carry managed-by=<chart name>; the OCI mirror chart is named nvidia-gpu-operator.
+      k8s:app.kubernetes.io/managed-by: nvidia-gpu-operator
   ingress:
     - fromEndpoints:
         - matchLabels:
@@ -30,7 +31,7 @@ metadata:
 spec:
   description: >-
     Allows the alloy-metrics collector and Prometheus (observability) to scrape the GPU Operator
-    controller's own metrics on 8080. The managed operands carry the gpu-operator managed-by label,
+    controller's own metrics on 8080. The managed operands carry the nvidia-gpu-operator managed-by label,
     but the controller itself does not, so it needs its own ingress allow.
   endpointSelector:
     matchLabels:
