@@ -81,12 +81,26 @@ spec:
       mount: true
       claimName: ${KOPIUR_CLAIM}
 
-    # Instance commit signing. The configure-gpg init container imports the key from the
-    # forgejo-signing secret (key: privateKey, ASCII-armored, passphraseless) into GNUPGHOME on the
-    # data PVC; the server signs with it per the [repository.signing] policy above.
-    signing:
-      enabled: true
-      existingSecret: forgejo-signing
+    # Instance commit signing (SSH format). The forgejo-signing secret holds a passphraseless
+    # OpenSSH keypair (keys: ed25519, ed25519.pub) mounted read-only at /data/signing in the
+    # container and init containers. [repository.signing] SIGNING_KEY points at the .pub file and
+    # ssh-keygen loads the private key beside it. The chart's own signing block stays off so it
+    # renders no configure-gpg/configure-ssh-signing init container. Mode 0440: the files are
+    # root-owned with group fsGroup (1000), so git can read them and ssh-keygen accepts them
+    # (it only rejects group/other bits on keys the running user owns).
+    extraVolumes:
+      - name: signing
+        secret:
+          secretName: forgejo-signing
+          defaultMode: 0440
+    extraContainerVolumeMounts:
+      - name: signing
+        mountPath: /data/signing
+        readOnly: true
+    extraInitVolumeMounts:
+      - name: signing
+        mountPath: /data/signing
+        readOnly: true
 
     gitea:
       # No static admin: the first forgejo-admins OIDC login becomes admin via --admin-group.
@@ -163,6 +177,8 @@ spec:
         repository.pull-request:
           DEFAULT_MERGE_STYLE: squash
         repository.signing:
+          SIGNING_FORMAT: ssh
+          SIGNING_KEY: /data/signing/ed25519.pub
           SIGNING_NAME: Forgejo
           SIGNING_EMAIL: no-reply@git.${DOMAIN}
           INITIAL_COMMIT: pubkey
