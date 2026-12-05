@@ -13,7 +13,7 @@ spec:
     mode: enabled
   values:
     replicaCount: 1
-    dragonflyImage: ghcr.io/dragonflydb/dragonfly:v1.39.0@sha256:0fa01a2b929e704c7a9300d23e7f52002ebd39e90996fb8bb63826aed92fa06f
+    dragonflyImage: ghcr.io/dragonflydb/dragonfly:v2.1.0@sha256:94891bb22ce2fb0f7a5a3ff1bb3b2fbbc5830e2523293e47723d87fa3e5b1184
     crds:
       install: true
       keep: true
