@@ -177,7 +177,7 @@ spec:
         repository.pull-request:
           DEFAULT_MERGE_STYLE: squash
         repository.signing:
-          SIGNING_FORMAT: ssh
+          FORMAT: ssh
           SIGNING_KEY: /data/signing/ed25519.pub
           SIGNING_NAME: Forgejo
           SIGNING_EMAIL: no-reply@git.${DOMAIN}
