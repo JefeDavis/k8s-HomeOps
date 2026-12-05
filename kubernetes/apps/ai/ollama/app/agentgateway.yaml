@@ -20,6 +20,13 @@ spec:
         formats:
           - type: Completions
           - type: Embeddings
+  policies:
+    ai:
+      # Path -> format. Without it every request is parsed as Completions, so /v1/embeddings
+      # fails with "missing field `messages`".
+      routes:
+        /v1/chat/completions: Completions
+        /v1/embeddings: Embeddings
 ---
 # Inner listener on the waypoint for Ollama's port. HBONE traffic for destination port 11434 is
 # handed here by the agentgateway.dev/internal-ports annotation on the waypoint Gateway.
