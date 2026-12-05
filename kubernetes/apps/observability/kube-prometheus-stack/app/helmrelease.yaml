@@ -266,9 +266,9 @@ spec:
       namespaceOverride: kube-system
       nameOverride: "node-exporter"
       fullnameOverride: "node-exporter"
+      # The filesystem mount-point/fs-type excludes come from the chart's defaultArgs
+      # (node-exporter chart >= 6.0.0); repeating them here makes node-exporter refuse to start.
       extraArgs:
-        - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/containerd/.+|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
-        - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs|erofs)$
         - --log.format=json
       # The subchart ships no requests/limits; the exporter is a light, steady process.
       resources:
