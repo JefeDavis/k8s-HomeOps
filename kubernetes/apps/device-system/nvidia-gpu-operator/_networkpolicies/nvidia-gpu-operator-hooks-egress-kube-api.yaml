@@ -1,0 +1,27 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nvidia-gpu-operator-hooks-egress-kube-api
+  namespace: device-system
+spec:
+  description: >-
+    Allows the GPU Operator chart's Helm hook Jobs to reach the API server: the pre-upgrade
+    upgrade-crd Job applies the operator CRDs, and the pre-delete cleanup-gpucluster Job removes
+    GPUCluster objects before uninstall (which also runs whenever Flux replaces the release, e.g.
+    on a chart rename). Hook pods carry only the generic chart labels, so they are selected by
+    their stable Job name instead.
+  endpointSelector:
+    matchExpressions:
+      - key: k8s:batch.kubernetes.io/job-name
+        operator: In
+        values:
+          - gpu-operator-upgrade-crd
+          - gpu-operator-cleanup-gpucluster
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

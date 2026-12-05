@@ -110,7 +110,7 @@ spec:
   # generated at runtime from the ClusterPolicy and cannot be reached here):
   #  - strip the chart's CPU limit (ADR 0010: memory limits only, never CPU);
   #  - ADR 0012: disable SA-token auto-mount and mount a projected, short-lived
-  #    (3607s) token at the standard path.
+  #    (3607s) token at the standard path (controller and the cleanup hook Job).
   postRenderers:
     - kustomize:
         patches:
@@ -143,6 +143,46 @@ spec:
                     automountServiceAccountToken: false
                     containers:
                       - name: gpu-operator
+                        volumeMounts:
+                          - name: kube-api-access
+                            mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                            readOnly: true
+                    volumes:
+                      - name: kube-api-access
+                        projected:
+                          defaultMode: 420
+                          sources:
+                            - serviceAccountToken:
+                                expirationSeconds: 3607
+                                path: token
+                            - configMap:
+                                name: kube-root-ca.crt
+                                items:
+                                  - key: ca.crt
+                                    path: ca.crt
+                            - downwardAPI:
+                                items:
+                                  - path: namespace
+                                    fieldRef:
+                                      apiVersion: v1
+                                      fieldPath: metadata.namespace
+          # The pre-delete cleanup-gpucluster hook Job also runs as the gpu-operator SA, so it needs the
+          # same projected token or it fails with "no configuration has been provided" and blocks
+          # uninstall (which Flux also runs when it replaces the release).
+          - target:
+              kind: Job
+              name: gpu-operator-cleanup-gpucluster
+            patch: |
+              apiVersion: batch/v1
+              kind: Job
+              metadata:
+                name: gpu-operator-cleanup-gpucluster
+              spec:
+                template:
+                  spec:
+                    automountServiceAccountToken: false
+                    containers:
+                      - name: cleanup-gpucluster
                         volumeMounts:
                           - name: kube-api-access
                             mountPath: /var/run/secrets/kubernetes.io/serviceaccount
