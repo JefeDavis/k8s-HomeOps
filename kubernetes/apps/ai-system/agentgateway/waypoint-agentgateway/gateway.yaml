@@ -11,8 +11,9 @@ metadata:
   labels:
     istio.io/waypoint-for: service
   annotations:
-    # HBONE traffic arriving for destination port 11434 is handed to the inner `ollama` listener
-    # for L7 routing; the port is not exposed as a real listener on the Service.
+    # HBONE traffic arriving for these destination ports is handed to the matching inner listener
+    # for L7 routing. The listeners themselves come from ListenerSets in the app namespaces (e.g.
+    # ai/ollama), so each app owns its listener, route and backend with no ReferenceGrant.
     agentgateway.dev/internal-ports: "11434"
 spec:
   gatewayClassName: agentgateway
@@ -21,6 +22,10 @@ spec:
       group: agentgateway.dev
       kind: AgentgatewayParameters
       name: waypoint-agentgateway
+  # Apps contribute their per-port inner listeners via ListenerSets (same pattern as gateways/).
+  allowedListeners:
+    namespaces:
+      from: All
   listeners:
     - name: mesh
       port: 15008
@@ -28,9 +33,3 @@ spec:
       allowedRoutes:
         namespaces:
           from: All # services in other namespaces (ai) enroll via use-waypoint-namespace
-    - name: ollama
-      port: 11434
-      protocol: HTTP
-      allowedRoutes:
-        namespaces:
-          from: Same
