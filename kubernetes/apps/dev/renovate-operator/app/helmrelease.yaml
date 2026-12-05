@@ -35,6 +35,7 @@ spec:
         reloader.stakater.com/auto: "true"
       podLabels:
         ingress.policy.home.arpa/internal-gateway: "true"
+        egress.policy.home.arpa/auth: "true" # OIDC discovery/token exchange with Kanidm at startup
 
     securityContext:
       pod:

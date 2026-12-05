@@ -4,5 +4,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./renovate-operator-egress-kube-api.yaml
+  - ./renovate-operator-hooks-egress-kube-api.yaml
   - ./renovate-operator-ingress-metrics.yaml
   - ./renovate-job-egress-internet.yaml

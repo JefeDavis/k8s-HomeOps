@@ -1,0 +1,24 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: renovate-operator-hooks-egress-kube-api
+  namespace: dev
+spec:
+  description: >-
+    Allows the renovate-operator chart's crd-install Helm hook Job (crd.mode=hook) to reach the API
+    server to apply the operator CRDs on every install/upgrade. Hook pods carry only Job labels, not
+    app=renovate-operator, so they are selected by their stable Job name instead.
+  endpointSelector:
+    matchExpressions:
+      - key: k8s:batch.kubernetes.io/job-name
+        operator: In
+        values:
+          - renovate-operator-crd-install
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
