@@ -1,0 +1,79 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/renovate-operator.mogenius.com/renovatejob_v1alpha1.json
+apiVersion: renovate-operator.mogenius.com/v1alpha1
+kind: RenovateJob
+metadata:
+  name: forgejo-k8s-homeops
+spec:
+  discoveryFilters:
+    - jefe/k8s-homeops
+  extraEnv:
+    - name: LOG_LEVEL
+      value: debug
+    - name: RENOVATE_ALLOWED_COMMANDS
+      value: |-
+        ["pnpm run bundle"]
+    # Clone over the API endpoint (in-cluster service) rather than Forgejo's clone_url, which points
+    # at the external gateway.
+    - name: RENOVATE_GIT_URL
+      value: endpoint
+    - name: RENOVATE_HOST_RULES
+      value: >-
+        [
+          {
+            "matchHost": "forgejo-http.dev.svc.cluster.local",
+            "allowInternal": true
+          }
+        ]
+  image: ghcr.io/renovatebot/renovate:45.4.0@sha256:fee4fdbe137e25cfaa5f4a53f6be4869afae9fd6e32dc94c8855554d8f020f89
+  parallelism: 5
+  provider:
+    name: forgejo
+    # In-cluster service over the ambient mesh (mTLS by ztunnel): avoids the external gateway's WAF,
+    # whose CRS scoring would inspect PR bodies full of changelogs/diffs, and needs no egress policy.
+    endpoint: http://forgejo-http.dev.svc.cluster.local:3000/api/v1
+    publicEndpoint: https://git.${DOMAIN}/api/v1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+  securityContext:
+    pod:
+      runAsNonRoot: true
+      runAsUser: 12021 # the renovate image's own user
+      fsGroup: 12021 # makes the scratch volume writable
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      # Root filesystem left writable: containerbase installs tool versions (node, pnpm, helm, ...)
+      # under /opt/containerbase and /tmp at runtime.
+      readOnlyRootFilesystem: false
+      seccompProfile:
+        type: RuntimeDefault
+  serviceAccount:
+    name: renovate
+    automountServiceAccountToken: false
+  scratchVolume:
+    enabled: true
+    ephemeral:
+      volumeClaimTemplate:
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 10Gi
+          storageClassName: ceph-block
+  schedule: 0 * * * *
+  secretRef: renovate-secret
+  webhook:
+    enabled: true
+    authentication:
+      enabled: false
