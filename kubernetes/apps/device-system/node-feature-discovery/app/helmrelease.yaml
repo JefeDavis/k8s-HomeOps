@@ -8,15 +8,9 @@ spec:
   interval: 1h
   driftDetection:
     mode: enabled
-  chart:
-    spec:
-      chart: node-feature-discovery
-      version: 0.20.1
-      sourceRef:
-        kind: HelmRepository
-        name: node-feature-discovery
-        namespace: device-system
-      interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: node-feature-discovery
   values:
     # Deployments (master, gc) are platform services; the worker DaemonSet is
     # node-critical (gates feature-based scheduling on every node).

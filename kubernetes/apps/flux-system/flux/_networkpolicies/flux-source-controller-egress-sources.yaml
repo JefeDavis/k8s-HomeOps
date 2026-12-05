@@ -16,6 +16,7 @@ spec:
         - matchName: mirror.gcr.io
         - matchName: code.forgejo.org
         - matchName: cr.agentgateway.dev
+        - matchName: kiali.org
         - matchPattern: quay.io
         - matchPattern: "**.quay.io"
       toPorts:

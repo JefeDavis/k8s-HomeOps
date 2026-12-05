@@ -8,15 +8,9 @@ spec:
   interval: 1h
   driftDetection:
     mode: enabled
-  chart:
-    spec:
-      chart: gpu-operator
-      version: v26.7.3
-      sourceRef:
-        kind: HelmRepository
-        name: nvidia
-        namespace: device-system
-      interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: nvidia-gpu-operator
   install:
     crds: CreateReplace
   upgrade:
