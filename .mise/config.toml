@@ -23,6 +23,7 @@ monorepo_root = true
 "aqua:zizmorcore/zizmor" = "1.32.0"
 "aqua:cilium/hubble" = "latest"
 gh = "latest"
+gcloud = "latest"
 
 [env]
 SOPS_AGE_KEY_FILE = "$HOME/.config/sops/age/keys.txt"
