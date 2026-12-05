@@ -24,7 +24,7 @@ spec:
           *app :
             image:
               repository: ghcr.io/spiffe/tornjak-frontend
-              tag: v2.1.0@sha256:a4bda53bde808b92fd5cf189f5282170313f974356cdb63f2f18cd48ff636cc7
+              tag: v2.2.0@sha256:0c3b9b2922d3c2b8a938d12c1a71856a7b9c14d75c2bcf15920c59fd183c7b92
             env:
               # Same-origin: the browser calls /api on this host and the gateway routes /api to the
               # in-cluster Tornjak backend (sidecar on the SPIRE server), so no CORS and no separate
