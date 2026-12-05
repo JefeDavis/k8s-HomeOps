@@ -48,4 +48,4 @@ spec:
       inputName: DS_PROMETHEUS
   grafanaCom:
     id: 25871
-    revision: 4
+    revision: 5
