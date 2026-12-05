@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: waypoint-istio-egress-istiod
+  namespace: ai-system
+spec:
+  description: >-
+    Allows Istio's agentgateway waypoints (Path B) to reach istiod on 15012: istiod is both their
+    xDS control plane and their CA. The pods are templated with istio.io/dataplane-mode: none, so
+    this is direct pod-to-pod traffic outside the ambient baseline.
+  endpointSelector:
+    matchLabels:
+      k8s:gateway.networking.k8s.io/gateway-class-name: istio-agentgateway-waypoint
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            k8s:app.kubernetes.io/name: istiod
+      toPorts:
+        - ports:
+            - port: "15012"
+              protocol: TCP

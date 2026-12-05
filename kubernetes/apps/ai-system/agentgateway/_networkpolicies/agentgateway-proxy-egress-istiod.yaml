@@ -1,0 +1,24 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-proxy-egress-istiod
+  namespace: ai-system
+spec:
+  description: >-
+    Allows Istio-mode agentgateway proxies (Path A waypoint) to reach istiod on 15012 for their
+    cluster.local mesh certificate. Out of ztunnel, the proxy originates HBONE itself and so
+    fetches its own identity. istiod already admits 15012 from the cluster entity
+    (istiod-ingress-xds).
+  endpointSelector:
+    matchLabels:
+      k8s:gateway.networking.k8s.io/gateway-class-name: agentgateway
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            k8s:app.kubernetes.io/name: istiod
+      toPorts:
+        - ports:
+            - port: "15012"
+              protocol: TCP

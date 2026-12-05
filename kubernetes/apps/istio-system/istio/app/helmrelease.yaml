@@ -25,8 +25,25 @@ spec:
       proxy:
         seccompProfile:
           type: RuntimeDefault
+      # Resources for every istiod-provisioned waypoint (Envoy istio-waypoint and the agentgateway
+      # istio-agentgateway-waypoint class). The chart default carries a 2-CPU limit; strip it per
+      # ADR 0010 (memory limit only, never a CPU limit).
+      waypoint:
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: null
+            memory: 512Mi
 
     profile: ambient
+
+    # seccompProfile for istiod-templated gateways and waypoints (incl. agentgateway waypoints).
+    # Without it their pods fail the restricted Pod Security level of the namespace they land in.
+    gateways:
+      seccompProfile:
+        type: RuntimeDefault
 
     # istio-cni handles pod traffic redirection in both modes, so injected sidecars need no
     # NET_ADMIN init container under the restricted PSS.
@@ -105,6 +122,11 @@ spec:
       admissions.enforcer/disabled: "true"
 
     pilot:
+      env:
+        # Registers the istio-agentgateway (ingress) and istio-agentgateway-waypoint GatewayClasses,
+        # with istiod provisioning and programming agentgateway proxies over xDS. Experimental in
+        # Istio 1.31; off by default. Requires the ambient profile for the waypoint class.
+        PILOT_ENABLE_AGENTGATEWAY: "true"
       autoscaleMin: 2
       # Drain-safe budget: at most one istiod pod unavailable during voluntary disruptions. pdb (not
       # podDisruptionBudget) is the key the chart reads; clear minAvailable so both are never set.

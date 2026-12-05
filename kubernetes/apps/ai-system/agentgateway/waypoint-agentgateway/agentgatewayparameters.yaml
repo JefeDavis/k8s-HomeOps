@@ -1,0 +1,55 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: waypoint-agentgateway
+spec:
+  # Istio mode comes from the controller-wide istio.autoEnabled; stated here too so this waypoint
+  # does not silently lose its HBONE listener if that default is ever flipped.
+  istio:
+    enabled: true
+  logging:
+    level: info
+  # A waypoint is addressed by the mesh, never directly: no external IP.
+  service:
+    spec:
+      type: ClusterIP
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+  podDisruptionBudget:
+    spec:
+      maxUnavailable: 1
+  deployment:
+    spec:
+      template:
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              matchLabelKeys:
+                - pod-template-hash
+              labelSelector:
+                matchLabels:
+                  gateway.networking.k8s.io/gateway-name: waypoint-agentgateway
+          containers:
+            - name: agentgateway
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                capabilities:
+                  drop: ["ALL"]
+                seccompProfile:
+                  type: RuntimeDefault

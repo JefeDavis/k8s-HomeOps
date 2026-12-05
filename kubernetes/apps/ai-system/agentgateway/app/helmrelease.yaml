@@ -27,6 +27,13 @@ spec:
       image:
         repository: agentgateway
         tag: v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
+    # Istio mode for every agentgateway-class Gateway: the controller opts each proxy pod out of
+    # ztunnel capture (istio.io/dataplane-mode: none) and the proxy fetches a cluster.local mesh
+    # identity from istiod (15012) and speaks HBONE mTLS itself. This is what lets a proxy act as an
+    # ambient waypoint (istio.io/waypoint-for) and reach STRICT-mTLS backends. A Gateway can opt out
+    # with AgentgatewayParameters spec.istio.enabled: false.
+    istio:
+      autoEnabled: true
     # Only discover Gateways/config in the AI namespaces.
     discoveryNamespaceSelectors:
       - matchExpressions:

@@ -5,6 +5,4 @@ kind: Kustomization
 resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
-  - ./agentgatewayparameters.yaml
-  - ./gateway.yaml
-  - ./ollama.yaml
+  - ./peerauthentication.yaml

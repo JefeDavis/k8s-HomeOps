@@ -3,8 +3,13 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  # agentgateway controller
   - ./agentgateway-egress-kube-api.yaml
   - ./agentgateway-ingress-xds.yaml
-  - ./ai-gateway-egress-agentgateway-xds.yaml
-  - ./ai-gateway-egress-istiod.yaml
-  - ./ai-gateway-ingress-metrics.yaml
+  # Path A: agentgateway-class proxies/waypoints
+  - ./agentgateway-proxy-egress-istiod.yaml
+  - ./agentgateway-proxy-egress-xds.yaml
+  - ./agentgateway-proxy-ingress-metrics.yaml
+  # Path B: istio-agentgateway-waypoint proxies
+  - ./waypoint-istio-egress-istiod.yaml
+  - ./waypoint-istio-ingress-metrics.yaml

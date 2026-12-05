@@ -1,0 +1,15 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: waypoint-istio
+spec:
+  # The istiod template only sets prometheus.io/* annotations, which alloy does not honour.
+  selector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-class-name: istio-agentgateway-waypoint
+  jobLabel: gateway.networking.k8s.io/gateway-name
+  podMetricsEndpoints:
+    - interval: 15s
+      port: metrics
+      path: /metrics

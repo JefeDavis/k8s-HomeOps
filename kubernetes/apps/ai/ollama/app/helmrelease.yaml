@@ -74,6 +74,12 @@ spec:
 
     service:
       main:
+        # Mesh clients calling ollama.ai.svc are steered through an agentgateway waypoint in
+        # ai-system. Path A = waypoint-agentgateway (agentgateway controller, full AI API);
+        # Path B = waypoint-istio (istiod-managed, Gateway API only). Switch by editing the name.
+        labels:
+          istio.io/use-waypoint: waypoint-agentgateway
+          istio.io/use-waypoint-namespace: ai-system
         ports:
           http:
             port: 11434

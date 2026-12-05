@@ -2,16 +2,15 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: ai-gateway-ingress-metrics
+  name: waypoint-istio-ingress-metrics
   namespace: ai-system
 spec:
   description: >-
-    Allows the alloy-metrics collector to scrape the ai-gateway proxy's stats endpoint on 15020
-    (the agentgateway-proxy PodMonitor). The proxy is outside ztunnel, so the scrape arrives direct
-    rather than over the mesh.
+    Allows alloy-metrics to scrape Istio's agentgateway waypoints (Path B) on 15020 via the
+    waypoint-istio PodMonitor. The pods are outside ztunnel, so the scrape arrives direct.
   endpointSelector:
     matchLabels:
-      k8s:app.kubernetes.io/name: ai-gateway
+      k8s:gateway.networking.k8s.io/gateway-class-name: istio-agentgateway-waypoint
   ingress:
     - fromEndpoints:
         - matchLabels:

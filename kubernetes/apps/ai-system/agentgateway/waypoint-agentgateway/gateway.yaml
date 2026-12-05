@@ -1,0 +1,36 @@
+---
+# Path A: agentgateway's OWN GatewayClass running as an ambient waypoint. The agentgateway controller
+# provisions and programs the proxy, so the full agentgateway API (AgentgatewayBackend AI/MCP
+# backends, AgentgatewayPolicy) applies to mesh traffic. Services opt in with
+#   istio.io/use-waypoint: waypoint-agentgateway
+#   istio.io/use-waypoint-namespace: ai-system
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint-agentgateway
+  labels:
+    istio.io/waypoint-for: service
+  annotations:
+    # HBONE traffic arriving for destination port 11434 is handed to the inner `ollama` listener
+    # for L7 routing; the port is not exposed as a real listener on the Service.
+    agentgateway.dev/internal-ports: "11434"
+spec:
+  gatewayClassName: agentgateway
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: waypoint-agentgateway
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE
+      allowedRoutes:
+        namespaces:
+          from: All # services in other namespaces (ai) enroll via use-waypoint-namespace
+    - name: ollama
+      port: 11434
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Same

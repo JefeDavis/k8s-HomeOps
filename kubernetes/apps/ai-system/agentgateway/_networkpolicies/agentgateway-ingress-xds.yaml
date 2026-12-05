@@ -7,7 +7,7 @@ metadata:
 spec:
   description: >-
     Allows the agentgateway data-plane proxies the controller provisions (any Gateway of class
-    agentgateway) to reach its xDS server on 9978. Receiving side of ai-gateway-egress-agentgateway-xds.
+    agentgateway) to reach its xDS server on 9978. Receiving side of agentgateway-proxy-egress-xds.
   endpointSelector:
     matchLabels:
       k8s:app.kubernetes.io/name: agentgateway

@@ -1,0 +1,50 @@
+---
+# OpenAI-compatible chat completions go through the AI backend (token accounting, model policy).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: ollama
+spec:
+  ai:
+    provider:
+      openai: {}
+      host: ollama.ai.svc.cluster.local
+      port: 11434
+      path: /v1/chat/completions
+---
+# Everything else (native /api/*, /v1/models, ...) is passed straight through to Ollama.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: ollama-passthrough
+spec:
+  static:
+    host: ollama.ai.svc.cluster.local
+    port: 11434
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ollama
+spec:
+  parentRefs:
+    - name: waypoint-agentgateway
+      sectionName: ollama
+  # Clients keep calling Ollama by its own name; the waypoint matches on the Host they send.
+  hostnames:
+    - ollama.ai.svc.cluster.local
+    - ollama.ai.svc
+    - ollama.ai
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /v1/chat/completions
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: ollama
+    - backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: ollama-passthrough
