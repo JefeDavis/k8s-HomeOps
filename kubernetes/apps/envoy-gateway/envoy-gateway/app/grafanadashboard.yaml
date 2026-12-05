@@ -14,7 +14,7 @@ spec:
       inputName: DS_PROMETHEUS
   grafanaCom:
     id: 25869
-    revision: 5
+    revision: 7
 ---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
