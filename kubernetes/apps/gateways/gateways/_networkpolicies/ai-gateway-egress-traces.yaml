@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ai-gateway-egress-traces
+  namespace: gateways
+spec:
+  description: >-
+    Allows the ai gateway to export OTLP traces to the alloy-traces collector (gRPC :4317).
+  endpointSelector:
+    matchLabels:
+      k8s:gateway.networking.k8s.io/gateway-class-name: agentgateway
+      k8s:gateway.networking.k8s.io/gateway-name: ai-gateway
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/instance: alloy-traces
+            k8s:app.kubernetes.io/name: alloy
+            k8s:io.kubernetes.pod.namespace: alloy
+      toPorts:
+        - ports:
+            - port: "4317"
+              protocol: TCP

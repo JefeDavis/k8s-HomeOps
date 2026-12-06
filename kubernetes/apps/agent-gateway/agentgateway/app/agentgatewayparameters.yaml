@@ -9,6 +9,7 @@ metadata:
 spec:
   logging:
     level: info
+    format: json
   # agentgateway proxies serve in-cluster callers only: no LoadBalancer IP.
   service:
     spec:
@@ -25,6 +26,9 @@ spec:
   deployment:
     spec:
       template:
+        metadata:
+          annotations:
+            logs.observability.home.arpa/format: json # matches logging.format above
         spec:
           # The SA token stays mounted: the proxy presents it to the controller's xDS server.
           securityContext:

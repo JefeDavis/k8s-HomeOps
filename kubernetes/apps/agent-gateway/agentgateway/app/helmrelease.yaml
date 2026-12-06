@@ -15,6 +15,10 @@ spec:
   values:
     image:
       registry: cr.agentgateway.dev
+    # The controller already logs JSON ({"time","level","msg",...}); tag it so alloy-logs parses it.
+    podAnnotations:
+      prometheus.io/scrape: "true"
+      logs.observability.home.arpa/format: json
     controller:
       logLevel: info
       image:

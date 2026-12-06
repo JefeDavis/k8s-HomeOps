@@ -12,6 +12,7 @@ resources:
   # ai gateway
   - ./ai-gateway-egress-backends.yaml
   - ./ai-gateway-ingress-clients.yaml
+  - ./ai-gateway-egress-traces.yaml
 
   # shared
   - ./gateway-ingress-world.yaml
