@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: forgejo-runner-egress-actions
+  namespace: dev
+spec:
+  description: >-
+    Allows the forgejo-runner daemon to clone the actions a workflow uses. The runner resolves
+    `uses:` itself (job pods only run the steps): bare references come from github.com, Forgejo's
+    DEFAULT_ACTIONS_URL, and data/code.forgejo.org host Forgejo's own actions.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: forgejo-runner
+  egress:
+    - toFQDNs:
+        - matchName: github.com
+        - matchName: code.forgejo.org
+        - matchName: data.forgejo.org
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

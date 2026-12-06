@@ -7,5 +7,6 @@ resources:
   - ./forgejo-egress-internet.yaml
   - ./forgejo-ingress-metrics.yaml
   # forgejo-runner
+  - ./forgejo-runner-egress-actions.yaml
   - ./forgejo-runner-egress-kube-api.yaml
   - ./forgejo-runner-job-egress-internet.yaml
