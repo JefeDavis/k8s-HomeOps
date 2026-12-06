@@ -19,7 +19,7 @@ env:
   # renovate: datasource=github-releases depName=rhysd/actionlint
   ACTIONLINT_VERSION: "1.7.12"
   # renovate: datasource=github-releases depName=koalaman/shellcheck
-  SHELLCHECK_VERSION: "0.11.0"
+  SHELLCHECK_VERSION: "0.12.0"
 
 # Jobs run on the in-cluster forgejo-runner (dev namespace): `ubuntu-latest` maps to its k8s
 # podspec-default job pod. Bare `uses:` resolve against github.com (Forgejo's DEFAULT_ACTIONS_URL
