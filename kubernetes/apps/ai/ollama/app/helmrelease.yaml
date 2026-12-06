@@ -30,6 +30,10 @@ spec:
               TZ: ${TIMEZONE}
               OLLAMA_HOST: 0.0.0.0:11434
               OLLAMA_MODELS: /models
+              # Default context for every model (Ollama's own default is 4096). Agent harnesses
+              # such as mecatl send ~8.5k tokens of system prompt + tools on the first turn;
+              # 16k keeps llama3.2 fully on the 6 GB RTX A2000 (32k would spill to CPU).
+              OLLAMA_CONTEXT_LENGTH: "16384"
               HOME: /tmp
             probes:
               liveness: &probe
