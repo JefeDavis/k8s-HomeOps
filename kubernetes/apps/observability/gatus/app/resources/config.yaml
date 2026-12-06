@@ -4,6 +4,16 @@
 # gatus.home-operations.com/enabled: "false"); Gatus merges every *.yaml in that dir.
 metrics: true
 
+# Hand-written endpoints for routes the sidecar can't annotate. The resume route is created by
+# resume-operator, which doesn't propagate route annotations, and its first rule (/convert) is not
+# probeable, so it is listed here instead of via --gateway-name=resume.
+endpoints:
+  - name: resume
+    url: https://resume.jefedavis.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+
 storage:
   type: sqlite
   caching: true

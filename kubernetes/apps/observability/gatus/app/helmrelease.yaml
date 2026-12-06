@@ -35,7 +35,6 @@ spec:
               # Public status page: only internet-facing routes, so *.internal hostnames
               # are never listed (also skips ai-gateway and the HTTPS redirect route).
               - --gateway-name=external
-              - --gateway-name=resume # resume.jefedavis.dev has its own ListenerSet on the external gateway
             restartPolicy: Always
             securityContext:
               allowPrivilegeEscalation: false
