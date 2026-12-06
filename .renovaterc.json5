@@ -10,6 +10,7 @@
     "local>jefe/k8s-HomeOps//.renovate/autoMerge.json5",
     "local>jefe/k8s-HomeOps//.renovate/groups.json5",
     "local>jefe/k8s-HomeOps//.renovate/packageRules.json5",
+    "local>jefe/k8s-HomeOps//.renovate/labels.json5",
   ],
   // The Main ruleset does not require up-to-date branches, and `auto` would
   // still rebase every automerge PR each time main moves
