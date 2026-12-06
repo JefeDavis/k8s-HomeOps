@@ -59,7 +59,7 @@ spec:
       audience: mecatui
       resource: https://mecatl.internal.${DOMAIN}
       clientID: mecatui
-      scopes: [openid, profile]
+      scopes: [openid, profile, offline_access]
 
     # Fixed so offline (Flux) rendering does not mint a new UUID every reconcile.
     telemetry:
