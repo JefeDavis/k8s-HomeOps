@@ -9,6 +9,8 @@ spec:
   targetNamespace: ai
   interval: 1h
   path: "./kubernetes/apps/ai/mecatl/cache"
+  components:
+    - ../../../../components/dragonfly
   prune: true
   sourceRef:
     kind: ExternalArtifact
