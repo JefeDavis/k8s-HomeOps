@@ -24,6 +24,8 @@ monorepo_root = true
 "aqua:cilium/hubble" = "latest"
 gh = "latest"
 gcloud = "latest"
+flux2 = "latest"
+kyverno = "latest"
 
 [env]
 SOPS_AGE_KEY_FILE = "$HOME/.config/sops/age/keys.txt"
