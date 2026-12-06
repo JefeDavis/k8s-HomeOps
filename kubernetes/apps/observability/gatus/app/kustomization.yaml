@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./ocirepo.yaml
+  - ./helmrelease.yaml
+configMapGenerator:
+  - name: gatus-config
+    files:
+      - config.yaml=./resources/config.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    # Gatus expands ${GATUS_*} env vars itself; keep Flux postBuild from eating them.
+    kustomize.toolkit.fluxcd.io/substitute: disabled

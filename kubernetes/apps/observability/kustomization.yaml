@@ -10,9 +10,11 @@ resources:
   - ./victoria-logs/_networkpolicies/
   - ./tempo/_networkpolicies/
   - ./kiali/_networkpolicies/
+  - ./gatus/_networkpolicies/
   # Flux-Kustomizations
   - ./grafana-operator/ks.yaml
   - ./kube-prometheus-stack/ks.yaml
   - ./victoria-logs/ks.yaml
   - ./tempo/ks.yaml
   - ./kiali/ks.yaml
+  - ./gatus/ks.yaml

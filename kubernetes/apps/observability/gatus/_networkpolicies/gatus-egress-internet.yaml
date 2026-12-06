@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: gatus-egress-internet
+  namespace: observability
+spec:
+  description: >-
+    Gatus probes externally exposed routes (*.${DOMAIN}) at their public, Cloudflare-proxied
+    addresses (only routes on the external ListenerSet are monitored), so egress to the world on
+    443/80 is permitted.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: gatus
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP
