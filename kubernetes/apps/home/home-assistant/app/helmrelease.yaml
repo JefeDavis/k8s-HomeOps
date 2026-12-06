@@ -143,8 +143,14 @@ spec:
 
     route:
       main:
+        forceRename: home-assistant
         enabled: true
         kind: HTTPRoute
+        annotations:
+          # Probe the UI root: gatus-sidecar would otherwise pick the /api rule, which 404s
+          # without a token.
+          gatus.home-operations.com/endpoint: |-
+            path: ""
         parentRefs:
           - kind: ListenerSet
             name: external

@@ -7,6 +7,11 @@ metadata:
     app.kubernetes.io/instance: *app
     app.kubernetes.io/part-of: flux
     app.kubernetes.io/component: webhook
+  annotations:
+    # Only /hook/<token> is routed; the receiver answers 404 for an unknown hook, which proves the
+    # route and receiver are up (Envoy would return 503 if the backend were down).
+    gatus.home-operations.com/endpoint: |-
+      conditions: ["[STATUS] == 404"]
   name: *app
 spec:
   hostnames:

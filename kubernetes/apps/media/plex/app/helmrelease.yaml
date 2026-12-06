@@ -126,6 +126,11 @@ spec:
             protocol: UDP
     route:
       main:
+        annotations:
+          # Unauthenticated health endpoint (the root returns 401); gatus-sidecar would otherwise
+          # probe the /:/eventsource rule.
+          gatus.home-operations.com/endpoint: |-
+            path: /identity
         hostnames:
           - "{{ .Release.Name }}.${DOMAIN}"
         parentRefs:
