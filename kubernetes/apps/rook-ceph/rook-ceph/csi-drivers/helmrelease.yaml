@@ -28,7 +28,8 @@ spec:
           resources:
             plugin:
               limits:
-                memory: 128Mi
+                # 128Mi OOM-looped while remounting every RBD volume on a node after a reboot.
+                memory: 256Mi
               requests:
                 cpu: 10m
                 memory: 64Mi
