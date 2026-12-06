@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   # external gateway
   - ./external-gateway-egress-backends.yaml
+  - ./external-gateway-ingress-clients.yaml
 
   # internal gateway
   - ./internal-gateway-egress-backends.yaml

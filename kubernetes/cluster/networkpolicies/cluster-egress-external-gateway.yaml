@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cluster-egress-external-gateway
+spec:
+  description: >-
+    Allows workloads opted in with the egress.policy.home.arpa/external-gateway=true label to call
+    external hostnames that resolve in-cluster to the external Envoy gateway's LoadBalancer IP
+    (split-horizon DNS hairpins to the Envoy pods, HTTPS on 10443), e.g. Gatus probing
+    resume.jefedavis.dev.
+  endpointSelector:
+    matchLabels:
+      k8s:egress.policy.home.arpa/external-gateway: "true"
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: gateways
+            k8s:app.kubernetes.io/managed-by: envoy-gateway
+            k8s:gateway.envoyproxy.io/owning-gateway-name: external-gateway
+      toPorts:
+        - ports:
+            - { port: "10443", protocol: TCP }

@@ -23,6 +23,9 @@ spec:
         pod:
           labels:
             ingress.policy.home.arpa/external-gateway: "true"
+            # Hosts with split-horizon DNS (resume.jefedavis.dev) resolve in-cluster to the external
+            # gateway's LB IP; this opts Gatus into the hairpin path to the Envoy pods.
+            egress.policy.home.arpa/external-gateway: "true"
         initContainers:
           # Native sidecar: watches HTTPRoutes and writes /config/gatus-sidecar.yaml,
           # which Gatus hot-reloads.

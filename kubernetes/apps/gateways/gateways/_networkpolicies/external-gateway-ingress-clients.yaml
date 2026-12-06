@@ -1,0 +1,26 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: external-gateway-ingress-clients
+  namespace: gateways
+spec:
+  description: >-
+    Allows in-cluster clients opted in with the egress.policy.home.arpa/external-gateway=true label
+    to reach the external Envoy gateway's HTTPS listener (10443). gateway-ingress-world admits only
+    world/host/remote-node, so pods hairpinning through the LoadBalancer IP need this. Receiving side
+    of cluster-egress-external-gateway.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/managed-by: envoy-gateway
+      k8s:gateway.envoyproxy.io/owning-gateway-name: external-gateway
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:egress.policy.home.arpa/external-gateway: "true"
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - { port: "10443", protocol: TCP }
