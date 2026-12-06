@@ -8,8 +8,8 @@ spec:
   description: >-
     Open WebUI downloads its local RAG embedding model (sentence-transformers) from Hugging Face on
     first start, and fetches URLs pasted into chats for retrieval. Kanidm OIDC
-    (egress.policy.home.arpa/auth), internal-gateway ingress, and the mesh hop to Ollama through
-    the agentgateway waypoint are covered by the cluster baselines.
+    (egress.policy.home.arpa/auth), internal-gateway ingress, and the mesh hop to Ollama are
+    covered by the cluster baselines.
   endpointSelector:
     matchLabels:
       k8s:app.kubernetes.io/name: open-webui

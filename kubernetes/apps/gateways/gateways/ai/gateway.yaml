@@ -1,0 +1,41 @@
+---
+# In-cluster AI gateway, programmed by the agentgateway controller (agent-gateway namespace).
+# ClusterIP only: the Service type comes from the class-level AgentgatewayParameters
+# (agent-gateway/agentgateway-config).
+#
+#   llm  :8080  one OpenAI-compatible endpoint (/v1/chat/completions, /v1/models, ...). Providers
+#               attach as AgentgatewayModels and are chosen by the request's model name.
+#   mcp  :3000  MCP backends, attached as HTTPRoutes.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: ai-gateway
+spec:
+  gatewayClassName: agentgateway
+  listeners:
+    - name: llm
+      port: 8080
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+          - group: agentgateway.dev
+            kind: AgentgatewayModel
+        namespaces:
+          from: Selector
+          selector: &routeNamespaces
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [ai]
+    - name: mcp
+      port: 3000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector: *routeNamespaces

@@ -9,7 +9,7 @@ spec:
   chartRef:
     kind: OCIRepository
     name: agentgateway
-    namespace: ai-system
+    namespace: agent-gateway
   driftDetection:
     mode: enabled
   values:
@@ -27,12 +27,19 @@ spec:
       image:
         repository: agentgateway
         tag: v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
-    # Only discover Gateways/config in the AI namespaces.
+    # Only discover Gateways/config where agentgateway resources live: its own namespace (class
+    # params), gateways (the Gateways themselves) and ai (per-app models/backends/routes).
     discoveryNamespaceSelectors:
       - matchExpressions:
           - key: kubernetes.io/metadata.name
             operator: In
-            values: [ai-system, ai]
+            values: [agent-gateway, gateways, ai]
+    # Class-level proxy parameters (ClusterIP Service, hardening) for every agentgateway-class
+    # Gateway, the counterpart of envoy-gateway's GatewayClass parametersRef. Lives in ../config.
+    gatewayClassParametersRefs:
+      agentgateway:
+        name: agentgateway-config
+        namespace: agent-gateway
     securityContext:
       runAsNonRoot: true
       allowPrivilegeEscalation: false
@@ -67,5 +74,8 @@ spec:
       proxy:
         podMonitor:
           enabled: true
+        # Proxies run beside the Gateways in `gateways`, not in the release namespace.
+        namespaceSelector:
+          matchNames: [gateways]
       grafanaDashboard:
         enabled: true

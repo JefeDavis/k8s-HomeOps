@@ -18,3 +18,5 @@ spec:
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: gateways-ai
+      namespace: gateways

@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: ai-system
+  name: agent-gateway
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
   labels:

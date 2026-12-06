@@ -1,0 +1,57 @@
+---
+# Class-level parameters for every Gateway of class `agentgateway`, wired in by the controller's
+# gatewayClassParametersRefs (the counterpart of envoy-gateway's GatewayClass parametersRef). A
+# Gateway may layer its own AgentgatewayParameters on top via infrastructure.parametersRef.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: agentgateway-config
+spec:
+  logging:
+    level: info
+  # agentgateway proxies serve in-cluster callers only: no LoadBalancer IP.
+  service:
+    spec:
+      type: ClusterIP
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+  podDisruptionBudget:
+    spec:
+      maxUnavailable: 1
+  deployment:
+    spec:
+      template:
+        spec:
+          # The SA token stays mounted: the proxy presents it to the controller's xDS server.
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          # Spread each Gateway's replicas across nodes.
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              matchLabelKeys:
+                - gateway.networking.k8s.io/gateway-name
+                - pod-template-hash
+              labelSelector:
+                matchLabels:
+                  gateway.networking.k8s.io/gateway-class-name: agentgateway
+          containers:
+            - name: agentgateway
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                capabilities:
+                  drop: ["ALL"]
+                seccompProfile:
+                  type: RuntimeDefault

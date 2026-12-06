@@ -1,0 +1,25 @@
+---
+# Ollama as a provider behind ai-gateway's OpenAI-compatible `llm` listener (gateways namespace).
+# Clients address any Ollama model as `ollama/<name>` (e.g. `ollama/qwen3:8b`); nothing is pinned.
+# The prefix is stripped before the request reaches Ollama. Other providers attach to the same
+# listener with their own AgentgatewayModel and prefix. The hop to the Service rides the ambient
+# mesh (ztunnel), so plain http is still mTLS on the wire.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: ollama
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+      namespace: gateways
+      sectionName: llm
+  provider: Ollama
+  baseURL: http://ollama.ai.svc.cluster.local:11434/v1
+  match:
+    model: "ollama/*"
+  policies:
+    transformations:
+      - field: model
+        expression: llmRequest.model.stripPrefix("ollama/")
