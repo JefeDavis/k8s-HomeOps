@@ -1,8 +1,9 @@
 ---
 # Request traces from the ai-gateway proxy (LLM and MCP spans with gen_ai/mcp attributes) to the
 # alloy-traces OTLP collector, which forwards to Tempo. Every request starts a trace; a sampled
-# incoming trace context is continued. The cross-namespace Service reference is authorized by the
-# ReferenceGrant delivered with alloy-traces.
+# incoming trace context is continued. The collector is addressed by URL rather than backendRef: the
+# agentgateway controller only discovers its own namespaces (not alloy), and a URL needs neither
+# Service discovery nor a ReferenceGrant. The hop rides the ambient mesh (ztunnel mTLS).
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
@@ -14,11 +15,7 @@ spec:
       name: ai-gateway
   frontend:
     tracing:
-      backendRef:
-        kind: Service
-        name: alloy-traces
-        namespace: alloy
-        port: 4317
+      url: http://alloy-traces.alloy.svc.cluster.local:4317
       protocol: GRPC
       randomSampling: "true"
       resources:
