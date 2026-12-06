@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app gatus
+  namespace: observability
+spec:
+  targetNamespace: observability
+  interval: 1h
+  path: "./kubernetes/apps/observability/gatus/app"
+  components:
+    - ../../../../components/kopiur
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: *app
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+      KOPIUR_CLAIM: gatus-config
+      KOPIUR_CAPACITY: 2Gi
+  wait: true
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: kopiur
+      namespace: kopiur-system
+    - name: gateways-external
+      namespace: gateways
