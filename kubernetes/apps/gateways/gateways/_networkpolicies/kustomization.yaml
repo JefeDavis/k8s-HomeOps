@@ -8,6 +8,7 @@ resources:
 
   # internal gateway
   - ./internal-gateway-egress-backends.yaml
+  - ./internal-gateway-ingress-clients.yaml
 
   # ai gateway
   - ./ai-gateway-egress-backends.yaml

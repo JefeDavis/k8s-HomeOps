@@ -357,6 +357,12 @@ TLS is automatic (cert-manager wildcard on the ListenerSet). Routing and reachab
 construction: a route to an **un-labeled** backend is dropped by default-deny, so the label and the
 route must both be present.
 
+**Calling an internal hostname from inside the cluster** (e.g. a UI whose backend must be reached
+at its public `*.internal.${DOMAIN}` URL): the name resolves to the internal gateway's LoadBalancer
+IP, and `gateway-ingress-world` admits only off-cluster traffic, so label the calling pod
+`egress.policy.home.arpa/internal-gateway: "true"` (`cluster-egress-internal-gateway` +
+`gateways/internal-gateway-ingress-clients`, HTTPS on Envoy's 10443).
+
 ### The ai gateway (in-cluster LLM + MCP)
 
 `gateways/ai-gateway` is an agentgateway (ClusterIP-only, no browser access) with two listeners:

@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cluster-egress-internal-gateway
+spec:
+  description: >-
+    Allows workloads opted in with the egress.policy.home.arpa/internal-gateway=true label to call
+    *.internal.${DOMAIN} services through the internal Envoy gateway (its LoadBalancer IP hairpins
+    to the Envoy pods, HTTPS on 10443), e.g. a UI calling its backend's public endpoint.
+  endpointSelector:
+    matchLabels:
+      k8s:egress.policy.home.arpa/internal-gateway: "true"
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: gateways
+            k8s:app.kubernetes.io/managed-by: envoy-gateway
+            k8s:gateway.envoyproxy.io/owning-gateway-name: internal-gateway
+      toPorts:
+        - ports:
+            - { port: "10443", protocol: TCP }

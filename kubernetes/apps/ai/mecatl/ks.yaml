@@ -50,3 +50,26 @@ spec:
       namespace: gateways
     - name: kanidm-instance
       namespace: kanidm-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: mecatl-ui
+  namespace: ai
+spec:
+  targetNamespace: ai
+  interval: 1h
+  path: "./kubernetes/apps/ai/mecatl/ui"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: mecatl
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: mecatl-ui
+  wait: true
+  dependsOn:
+    - name: mecatl
+      namespace: ai

@@ -1,6 +1,7 @@
 ---
 # Public (PKCE) client for mecatui's browser sign-in. mecatui's remote login always listens on the
 # fixed loopback callback http://127.0.0.1:18473/oauth/callback, so it is registered exactly.
+# Mecatl Studio signs users in through the same public client.
 apiVersion: kaniop.rs/v1beta1
 kind: KanidmOAuth2Client
 metadata:
@@ -13,9 +14,10 @@ spec:
   public: true
   allowLocalhostRedirect: true
   strictRedirectUrl: true
-  origin: http://127.0.0.1:18473
+  origin: https://mecatl-studio.internal.${DOMAIN} # landing link in Kanidm's app list
   redirectUrl:
-    - http://127.0.0.1:18473/oauth/callback
+    - http://127.0.0.1:18473/oauth/callback # mecatui
+    - https://mecatl-studio.internal.${DOMAIN}/api/v1/auth/callback # Studio (../ui)
   scopeMap:
     - group: mecatl-users
       # offline_access: mecatui's default request, so a sign-in survives access-token expiry.

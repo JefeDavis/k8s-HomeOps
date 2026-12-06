@@ -1,0 +1,60 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app mecatl-ui
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: mecatl-ui
+  driftDetection:
+    mode: enabled
+  values:
+    fullnameOverride: *app
+    replicaCount: 2
+
+    # Studio talks to mecatl through the internal gateway, the same TLS + gRPC endpoint mecatui
+    # uses, so the resource it derives (https://mecatl.internal...) matches what mecatl publishes
+    # and it discovers the Kanidm client from it. Users sign in with Kanidm (client mecatui, the
+    # callback is registered in ../app) and Studio forwards their token on every call.
+    mecatl:
+      baseURL: https://mecatl.internal.${DOMAIN}
+    # The chart validates this host (and defaults the route hostname from it). The default only
+    # applies where DOMAIN is unset, i.e. offline renders (flate/CI); the cluster always sets it.
+    publicURL: https://mecatl-studio.internal.${DOMAIN:=example.invalid}
+    session:
+      secretName: mecatl-ui-session
+    # One proxy hop: the internal Envoy gateway, the only peer admitted to Studio's port.
+    trustedProxyHops: 1
+
+    podLabels:
+      ingress.policy.home.arpa/internal-gateway: "true" # browsers, via the internal gateway
+      egress.policy.home.arpa/internal-gateway: "true" # mecatl's gRPC + login metadata
+      egress.policy.home.arpa/auth: "true" # Kanidm discovery + token exchange
+
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: null # drop the chart's default CPU limit (ADR 0010)
+        memory: 512Mi
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        matchLabelKeys:
+          - pod-template-hash
+
+    # The chart's Kubernetes NetworkPolicy is replaced by the cluster's Cilium label opt-ins above.
+    networkPolicy:
+      enabled: false
+
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - kind: ListenerSet
+          name: internal
+          namespace: gateways
