@@ -1,6 +1,6 @@
 ---
-# Public (PKCE) client for mecatui's browser sign-in. mecatui listens on a loopback callback, so
-# localhost redirects are allowed and the redirect is not matched strictly (its port may vary).
+# Public (PKCE) client for mecatui's browser sign-in. mecatui's remote login always listens on the
+# fixed loopback callback http://127.0.0.1:18473/oauth/callback, so it is registered exactly.
 apiVersion: kaniop.rs/v1beta1
 kind: KanidmOAuth2Client
 metadata:
@@ -12,10 +12,10 @@ spec:
   displayname: Mecatl (mecatui)
   public: true
   allowLocalhostRedirect: true
-  strictRedirectUrl: false
-  origin: http://localhost:8765
+  strictRedirectUrl: true
+  origin: http://127.0.0.1:18473
   redirectUrl:
-    - http://localhost:8765/callback
+    - http://127.0.0.1:18473/oauth/callback
   scopeMap:
     - group: mecatl-users
       scopes: [openid, profile]
