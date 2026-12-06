@@ -127,6 +127,10 @@ spec:
                             apiVersion: v1
                             fieldPath: metadata.namespace
   httpRoute:
+    metadata:
+      annotations:
+        gatus.home-operations.com/endpoint: |-
+          name: grafana
     spec:
       hostnames:
         - grafana.${DOMAIN}

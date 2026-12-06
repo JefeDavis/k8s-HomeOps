@@ -66,6 +66,9 @@ spec:
           access: Impersonated
       httpRoute:
         enabled: true
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            name: flux
         hostnames:
           - flux.${DOMAIN}
         parentRefs:
