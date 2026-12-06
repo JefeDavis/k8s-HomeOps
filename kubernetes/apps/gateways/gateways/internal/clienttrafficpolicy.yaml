@@ -20,3 +20,9 @@ spec:
     earlyRequestHeaders:
       remove:
         - x-forwarded-for
+  # Offer HTTP/2 in ALPN like the external gateway. Without it the listener negotiates only
+  # http/1.1, and gRPC clients (e.g. mecatui -> mecatl.internal) cannot connect.
+  tls:
+    alpnProtocols:
+      - h2
+      - http/1.1
