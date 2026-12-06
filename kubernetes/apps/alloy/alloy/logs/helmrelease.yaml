@@ -282,19 +282,18 @@ spec:
             stage.match {
               selector = `{log_format="json"}`
 
+              // Lift only the level; leave the JSON line whole. victoria-logs parses it into fields
+              // itself and takes _msg from msg/message (see _msg_field on loki.write), so rewriting
+              // the line down to its message would only throw the other fields away.
               stage.json {
                 expressions = {
                   level = "",
-                  msg   = "",
                 }
               }
               stage.structured_metadata {
                 values = {
                   level = "",
                 }
-              }
-              stage.output {
-                source = "msg"
               }
             }
 
