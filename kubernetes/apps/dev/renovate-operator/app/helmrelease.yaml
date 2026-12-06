@@ -11,6 +11,10 @@ spec:
     name: renovate-operator
   driftDetection:
     mode: enabled
+  valuesFrom:
+    - kind: Secret
+      name: renovate-operator-values
+      valuesKey: values.yaml
   values:
     fullnameOverride: renovate-operator
     replicaCount: 1
@@ -163,17 +167,7 @@ spec:
       enabled: true
       requireSecretRefOptIn: true
       allowRootUser: false
-      allowedHosts:
-        - api.github.com
-        - github.com
-        - gitlab.com
-        - api.bitbucket.org
-        - bitbucket.org
-        - gitea.com
-        - codeberg.org
-        # Self-hosted Forgejo: API/clone via the in-cluster service, UI links via the public host.
-        - forgejo-http.dev.svc.cluster.local
-        - git.${DOMAIN}
+      # allowedHosts comes from the renovate-operator-values secret (valuesFrom).
       allowedImages:
         - renovate/renovate
         - docker.io/renovate/renovate
