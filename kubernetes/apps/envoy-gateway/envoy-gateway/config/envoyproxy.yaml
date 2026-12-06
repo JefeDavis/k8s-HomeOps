@@ -135,10 +135,12 @@ spec:
                   name: crowdsec-bouncer-key
                   key: key
                   optional: true
+          # Sized from 13d of cAdvisor data: RSS p95 332Mi, max 340Mi; all replicas OOMKilled
+          # together at 384Mi under load, so the limit stays well above that.
           resources:
             requests:
               cpu: 50m
-              memory: 256Mi
+              memory: 336Mi
             limits:
               memory: 512Mi
           securityContext:

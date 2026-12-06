@@ -66,12 +66,13 @@ spec:
               capabilities:
                 drop:
                   - ALL
+            # Sized from 13d of cAdvisor data: RSS p95 82Mi, max 89Mi (OOMKilled at 96Mi).
             resources:
               requests:
-                memory: 64Mi
+                memory: 96Mi
                 cpu: 10m
               limits:
-                memory: 256Mi
+                memory: 128Mi
 
     defaultPodOptions:
       automountServiceAccountToken: false

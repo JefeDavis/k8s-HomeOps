@@ -29,12 +29,16 @@ spec:
     commonLabels:
       ingress.policy.home.arpa/external-gateway: "true"
       egress.policy.home.arpa/auth: "true"
+    # Sized from 13d of cAdvisor data: RSS p95 242Mi, sub-scrape spikes OOMKilled it at 256Mi.
     resources:
       requests:
         cpu: 10m
-        memory: 128Mi
-      limits:
         memory: 256Mi
+      limits:
+        memory: 320Mi
+    extraEnvs:
+      - name: GOMEMLIMIT
+        value: "288MiB" # 90% of the limit
     priorityClassName: platform-low
     web:
       enabled: true

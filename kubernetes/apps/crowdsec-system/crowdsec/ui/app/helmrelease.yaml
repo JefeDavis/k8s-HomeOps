@@ -43,6 +43,9 @@ spec:
               CONFIG_INSTANCE_METRICS_2_URL: http://crowdsec-appsec-service.crowdsec-system.svc.cluster.local:6060/metrics
               CONFIG_INSTANCE_METRICS_2_NAME: AppSec
               CONFIG_UPDATES_ENABLED: "false"
+              # Pin the V8 old-space cap: unset, Node derives it from the cgroup limit (~259Mi at 512Mi)
+              # and usage grows with any limit raise. Keep the heap fixed; the limit covers off-heap.
+              NODE_OPTIONS: --max-old-space-size=256
               # Native OIDC SSO (Kanidm); group->role via the access claim
               CONFIG_AUTH_OIDC_ISSUER_URL: https://auth.${DOMAIN}/oauth2/openid/crowdsec
               CONFIG_AUTH_OIDC_CLIENT_ID: crowdsec
@@ -67,12 +70,13 @@ spec:
               readOnlyRootFilesystem: true
               capabilities:
                 drop: ["ALL"]
+            # Sized from 13d of cAdvisor data: RSS p95 475Mi, max 485Mi (OOMKilled at 512Mi).
             resources:
               requests:
                 cpu: 10m
-                memory: 256Mi
+                memory: 480Mi
               limits:
-                memory: 512Mi
+                memory: 576Mi
         podDisruptionBudget:
           maxUnavailable: 1
 

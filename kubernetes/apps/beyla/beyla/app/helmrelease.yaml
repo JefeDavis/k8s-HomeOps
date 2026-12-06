@@ -20,10 +20,12 @@ spec:
     contextPropagation:
       enabled: true
     priorityClassName: platform-low
+    # Sized from 13d of cAdvisor data: working set p95 656Mi, max 798Mi (OOMKilled at 768Mi).
+    # RSS peaks ~440Mi; the rest is kernel-charged (eBPF maps), so GOMEMLIMIT would not help.
     resources:
       requests:
         cpu: 10m
-        memory: 512Mi
+        memory: 672Mi
       limits:
         memory: 1Gi
     # Per-node K8s metadata informer instead of the shared cache Deployment (3-node cluster).
