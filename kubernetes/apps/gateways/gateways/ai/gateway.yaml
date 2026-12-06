@@ -7,6 +7,9 @@
 #               attach as AgentgatewayModels and are chosen by the request's model name.
 #   mcp  :3000  one virtual MCP endpoint at /mcp aggregating every discovered MCP server, and
 #               /mcp/<target-name> for a single server (mcp.yaml).
+#   mcp-internal :3001  the same endpoint behind MCP OAuth (Kanidm), for clients outside the cluster
+#               via the internal gateway (httproute-internal.yaml). A listener of its own rather than
+#               a hostname on :3000, so no unauthenticated route can ever match its traffic.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -38,6 +41,15 @@ spec:
                 values: [ai]
     - name: mcp
       port: 3000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+        namespaces:
+          from: Same
+    - name: mcp-internal
+      port: 3001
       protocol: HTTP
       allowedRoutes:
         kinds:

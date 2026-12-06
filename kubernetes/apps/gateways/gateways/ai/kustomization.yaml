@@ -14,3 +14,7 @@ resources:
   - ./securitypolicy.yaml
   - ./kanidmoauth2client.yaml
   - ./kanidmgroup.yaml
+  # Unified MCP endpoint on the internal gateway, behind Kanidm MCP OAuth
+  - ./httproute-internal.yaml
+  - ./kanidmoauth2client-ai.yaml
+  - ./kanidmgroup-ai.yaml

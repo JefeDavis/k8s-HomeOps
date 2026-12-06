@@ -1,0 +1,25 @@
+---
+# OAuth client for MCP clients (Claude Code, ...) reaching ai.internal.${DOMAIN}/mcp. Public + PKCE:
+# CLI clients can't keep a secret, and Kanidm has no Dynamic Client Registration, so clients are
+# configured with this client ID directly (agentgateway also hands it out in place of DCR, mcp.yaml).
+# The redirect is the client's own loopback listener (Claude Code: --callback-port 8765). Only
+# ai-users members are scope-mapped, so Kanidm refuses a token to anyone else.
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: ai-gateway
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: AI gateway (MCP)
+  origin: https://ai.internal.${DOMAIN}
+  redirectUrl:
+    - http://localhost:8765/callback
+  public: true
+  allowLocalhostRedirect: true
+  strictRedirectUrl: true
+  preferShortUsername: true
+  scopeMap:
+    - group: ai-users
+      scopes: [openid, profile, email]

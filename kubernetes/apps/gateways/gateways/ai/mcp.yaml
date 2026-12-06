@@ -44,3 +44,58 @@ spec:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
           name: mcp
+---
+# The same virtual MCP endpoint on the mcp-internal listener (:3001), which only the internal gateway
+# can reach (httproute-internal.yaml; ai-gateway AuthorizationPolicy). Every request on that
+# listener needs a token (policy below); in-cluster callers keep using :3000 without one.
+# /.well-known is routed too, for the OAuth metadata served below.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: mcp-internal
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+      sectionName: mcp-internal
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /mcp }
+        - path: { type: PathPrefix, value: /.well-known }
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: mcp
+---
+# MCP OAuth (2025-06 spec) on the internal route: a request without a valid Kanidm Bearer token gets
+# a 401 pointing at the protected-resource metadata, which names Kanidm as the authorization server.
+# clientId short-circuits Dynamic Client Registration (Kanidm has none) with the public client in
+# kanidmoauth2client-ai.yaml. No `provider`: Kanidm is a plain OIDC issuer, not one of the presets.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: mcp-internal-auth
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: mcp-internal
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: https://auth.${DOMAIN}/oauth2/openid/ai-gateway
+          audiences:
+            - ai-gateway
+          jwks:
+            remote:
+              url: https://auth.${DOMAIN}/oauth2/openid/ai-gateway/public_key.jwk
+      mcp:
+        clientId: ai-gateway
+        resourceMetadata:
+          resource: https://ai.internal.${DOMAIN}/mcp
+          authorization_servers:
+            - https://auth.${DOMAIN}/oauth2/openid/ai-gateway
+          scopes_supported: [openid, profile, email]
+          bearer_methods_supported: [header]

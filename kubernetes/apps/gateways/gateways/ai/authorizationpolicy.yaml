@@ -15,14 +15,15 @@ spec:
     - to:
         - operation:
             ports: ["8080", "3000"]
-    # Admin API + UI: only the internal gateway, which fronts it with Kanidm OIDC.
+    # Admin API + UI, and the OAuth-guarded MCP listener: only the internal gateway, which fronts
+    # them (Kanidm OIDC on the UI; MCP OAuth enforced by agentgateway on 3001).
     - from:
         - source:
             principals:
               - cluster.local/ns/gateways/sa/internal-gateway
       to:
         - operation:
-            ports: ["15000"]
+            ports: ["15000", "3001"]
     # Proxy metrics scrape (chart PodMonitor).
     - from:
         - source:

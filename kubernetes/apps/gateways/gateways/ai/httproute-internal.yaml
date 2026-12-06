@@ -1,0 +1,39 @@
+---
+# The unified MCP endpoint on the internal gateway: https://ai.internal.${DOMAIN}/mcp (and
+# /mcp/<target-name>). Envoy only forwards, to ai-gateway's mcp-internal listener (:3001), where
+# agentgateway runs the MCP OAuth flow against Kanidm (mcp.yaml). Envoy OIDC (SecurityPolicy) is
+# deliberately not used: it is a browser cookie flow, not MCP's Bearer one.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ai-gateway-mcp
+spec:
+  parentRefs:
+    - kind: ListenerSet
+      name: internal
+  hostnames:
+    - ai.internal.${DOMAIN}
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - kind: Service
+          name: ai-gateway
+          port: 3001
+      # Streamable HTTP keeps SSE responses open; no overall request timeout.
+      timeouts:
+        request: 0s
+---
+# Opt this route out of the internal gateway's eep error-page filter (internal/envoyextensionpolicy.yaml):
+# a route-level policy replaces the Gateway-level one. MCP answers 404 for an expired session and
+# JSON bodies on 5xx, which clients must see as-is rather than as an HTML error page.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: ai-gateway-mcp
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ai-gateway-mcp
+  wasm: []
