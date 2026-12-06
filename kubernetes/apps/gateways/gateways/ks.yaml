@@ -62,5 +62,5 @@ spec:
     namespace: flux-system
   wait: true
   dependsOn:
-    - name: agentgateway-config
+    - name: agentgateway
       namespace: agent-gateway

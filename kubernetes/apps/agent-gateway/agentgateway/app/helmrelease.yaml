@@ -36,7 +36,7 @@ spec:
             operator: In
             values: [agent-gateway, gateways, ai, flux-system, home]
     # Class-level proxy parameters (ClusterIP Service, hardening) for every agentgateway-class
-    # Gateway, the counterpart of envoy-gateway's GatewayClass parametersRef. Lives in ../config.
+    # Gateway, the counterpart of envoy-gateway's GatewayClass parametersRef. Lives in ./agentgatewayparameters.yaml.
     gatewayClassParametersRefs:
       agentgateway:
         name: agentgateway-config
