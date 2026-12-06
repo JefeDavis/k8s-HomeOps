@@ -10,6 +10,10 @@ spec:
   extraEnv:
     - name: LOG_LEVEL
       value: debug
+    # Commits are signed with RENOVATE_GIT_PRIVATE_KEY (secret); the author must match the key's UID
+    # and a verified email on the bot account for Forgejo to mark them Verified.
+    - name: RENOVATE_GIT_AUTHOR
+      value: Klabautermann Bot <klabautermann-bot@git.davishaus.dev>
     - name: RENOVATE_ALLOWED_COMMANDS
       value: |-
         ["pnpm run bundle"]
