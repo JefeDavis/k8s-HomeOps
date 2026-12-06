@@ -1,0 +1,31 @@
+---
+# Standards (security contexts, PDB, spread, priority) come from components/dragonfly.
+apiVersion: dragonflydb.io/v1alpha1
+kind: Dragonfly
+metadata:
+  name: mecatl-cache
+spec:
+  replicas: 2
+  args:
+    - --proactor_threads=1
+    - --maxmemory=512mb
+    # Mecatl's Lua scripts touch keys they do not declare (e.g. the session owner index), which
+    # Redis allows and Dragonfly refuses by default ("script tried accessing undeclared key").
+    - --default_lua_flags=allow-undeclared-keys
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+  # Mecatl keeps sessions and a one-time store marker here; losing them on a full restart leaves
+  # new mecatl pods unable to start, so each pod snapshots to its own PVC and reloads it on start.
+  snapshot:
+    cron: "*/5 * * * *"
+    persistentVolumeClaimSpec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: ceph-block
+      resources:
+        requests:
+          storage: 1Gi

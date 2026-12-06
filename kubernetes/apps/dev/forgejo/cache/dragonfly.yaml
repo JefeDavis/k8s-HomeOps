@@ -1,0 +1,18 @@
+---
+# Standards (security contexts, PDB, spread, priority) come from components/dragonfly. No
+# snapshot: a disposable cache that forgejo repopulates.
+apiVersion: dragonflydb.io/v1alpha1
+kind: Dragonfly
+metadata:
+  name: forgejo-cache
+spec:
+  replicas: 2
+  args:
+    - --proactor_threads=1
+    - --maxmemory=512mb
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 768Mi

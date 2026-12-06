@@ -1,24 +1,19 @@
 ---
+# Cluster standards for every Dragonfly, patched onto the app's own manifest (same shape as
+# components/cnpg). The app writes the Dragonfly (name = ${APP}) with what is unique to it:
+# replicas, args, resources, and a snapshot block if its data must survive a full restart.
+# This patch owns the fields below and wins on any of them (lists are replaced, not merged), so
+# apps must not set labels, priorityClassName, pdb, topologySpreadConstraints or security contexts.
 apiVersion: dragonflydb.io/v1alpha1
 kind: Dragonfly
 metadata:
-  name: ${APP}
+  name: _
   labels:
     app.kubernetes.io/name: ${APP}
     app.kubernetes.io/part-of: ${APP}
     app.kubernetes.io/component: dragonfly
     app.kubernetes.io/managed-by: dragonfly-operator
 spec:
-  replicas: ${DRAGONFLY_REPLICAS:=2}
-  args:
-    - --proactor_threads=${DRAGONFLY_THREADS:=1}
-    - --maxmemory=${DRAGONFLY_MAXMEMORY:=512mb}
-  resources:
-    requests:
-      cpu: ${DRAGONFLY_CPU_REQUEST:=50m}
-      memory: ${DRAGONFLY_MEMORY_REQUEST:=256Mi}
-    limits:
-      memory: ${DRAGONFLY_MEMORY_LIMIT:=768Mi}
   priorityClassName: application-default
   pdb:
     maxUnavailable: 1

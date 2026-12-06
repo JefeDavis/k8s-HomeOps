@@ -406,6 +406,16 @@ required — diagnose in the envoy-gateway logs.
   Kustomization in `ks.yaml` (`<app>-database`) with cnpg `healthCheckExprs`; the app `ks.yaml`
   `dependsOn` it. The cluster-level backup `ObjectStore`/`ScheduledBackup` is the reusable
   `components/cnpg` Component. See `kubernetes/apps/download/sonarr/database/`.
+- **Redis-compatible cache (Dragonfly):** add a `cache/` dir with the app's own `Dragonfly`
+  (`metadata.name: <app>-cache`) carrying only what is unique to it: `replicas`, `args` (e.g.
+  `--maxmemory`), `resources`, and a `snapshot` block (`cron` + a ceph-block
+  `persistentVolumeClaimSpec`) **only if the data must survive a full restart** (sessions, state);
+  a disposable cache omits it. Reconcile it with a **second** Kustomization (`<app>-cache`) that sets
+  `components: [../../../../components/dragonfly]`, `postBuild.substitute.APP: <app>-cache` (must
+  equal the Dragonfly name) and `dependsOn: dragonfly-operator`; the app `ks.yaml` `dependsOn` it.
+  The component patches in the standards (labels, priority class, PDB, topology spread, security
+  contexts) and wins on those fields, so never set them in the app manifest. See
+  `kubernetes/apps/ai/mecatl/cache/` (snapshotted) and `kubernetes/apps/dev/forgejo/cache/`.
 
 ## 7. Secrets (reference-arch §8, DD023)
 

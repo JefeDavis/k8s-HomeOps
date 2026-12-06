@@ -44,6 +44,8 @@ spec:
   targetNamespace: dev
   interval: 1h
   path: "./kubernetes/apps/dev/forgejo/cache"
+  components:
+    - ../../../../components/dragonfly
   prune: true
   sourceRef:
     kind: ExternalArtifact
