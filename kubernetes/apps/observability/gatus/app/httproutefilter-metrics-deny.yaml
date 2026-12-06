@@ -1,0 +1,11 @@
+---
+# Direct response for the Exact /metrics rule on the gatus HTTPRoute: Gatus serves Prometheus
+# metrics on its public web port, so without this they would be reachable at
+# https://status.${DOMAIN}/metrics. In-cluster scraping (alloy -> pod:8080) bypasses the gateway.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: gatus-metrics-deny
+spec:
+  directResponse:
+    statusCode: 419

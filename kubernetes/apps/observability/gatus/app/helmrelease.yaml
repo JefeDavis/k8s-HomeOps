@@ -136,6 +136,10 @@ spec:
           - kind: ListenerSet
             name: external
             namespace: gateways
+        annotations:
+          # Probe the UI root: gatus-sidecar would otherwise pick the /metrics deny rule.
+          gatus.home-operations.com/endpoint: |-
+            path: ""
         hostnames:
           - status.${DOMAIN}
         rules:
@@ -146,6 +150,17 @@ spec:
               - path:
                   type: PathPrefix
                   value: /
+          # Keep /metrics off the public route (Exact outranks the "/" PathPrefix).
+          - matches:
+              - path:
+                  type: Exact
+                  value: /metrics
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: gateway.envoyproxy.io
+                  kind: HTTPRouteFilter
+                  name: gatus-metrics-deny
 
     persistence:
       config:

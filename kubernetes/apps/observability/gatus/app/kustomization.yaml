@@ -5,6 +5,8 @@ kind: Kustomization
 resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
+  - ./httproutefilter-metrics-deny.yaml
+  - ./prometheusrule.yaml
 configMapGenerator:
   - name: gatus-config
     files:
