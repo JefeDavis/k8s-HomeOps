@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kubesearch-mcp-egress-internet
+  namespace: ai
+spec:
+  description: >-
+    kubesearch-mcp downloads the daily kubesearch.dev SQLite databases from GitHub releases
+    (api.github.com + release asset CDN) and shallow-clones public home-ops repos over HTTPS for
+    its repo_* review tools, which may live on any public Git host.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kubesearch-mcp
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
