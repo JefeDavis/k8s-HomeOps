@@ -1,0 +1,21 @@
+---
+# ai-gateway's JSON access logs carry every request as structured fields but no message, which
+# leaves VictoriaLogs without a _msg. Add a short `message` ("POST /v1/chat/completions 200"), which
+# VictoriaLogs takes as _msg. Deliberately not `msg`: alloy-logs' json stage rewrites a line that has
+# `msg` down to that value, dropping the gen_ai/http fields; with `message` the line passes through
+# whole and every field stays queryable.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: ai-gateway-access-log
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+  frontend:
+    accessLog:
+      attributes:
+        add:
+          - name: message
+            expression: 'request.method + " " + request.path + " " + string(response.code)'

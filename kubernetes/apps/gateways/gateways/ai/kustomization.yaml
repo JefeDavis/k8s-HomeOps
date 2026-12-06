@@ -8,6 +8,7 @@ resources:
   - ./agentgatewayparameters.yaml
   - ./authorizationpolicy.yaml
   - ./tracing.yaml
+  - ./accesslog.yaml
   # Admin UI on the internal gateway, behind Kanidm OIDC
   - ./admin.yaml
   - ./securitypolicy.yaml
