@@ -6,3 +6,12 @@ resources:
   - ./authorizationpolicy.yaml
 components:
   - ../../../../components/dragonfly
+patches:
+  # Mecatl's Lua scripts touch keys they do not declare (e.g. the session owner index), which
+  # Redis allows and Dragonfly refuses by default ("script tried accessing undeclared key").
+  - target:
+      kind: Dragonfly
+    patch: |
+      - op: add
+        path: /spec/args/-
+        value: --default_lua_flags=allow-undeclared-keys
