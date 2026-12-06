@@ -179,54 +179,11 @@ spec:
       enabled: true
       name: csi-ceph-blockpool
       isDefault: true
-    cephFileSystems:
-      - name: ceph-filesystem
-        spec:
-          metadataPool:
-            replicated:
-              size: 3
-          dataPools:
-            - name: data0
-              failureDomain: host
-              replicated:
-                size: 3
-          metadataServer:
-            activeCount: 1
-            activeStandby: true
-            annotations:
-              logs.observability.home.arpa/format: ceph
-            placement:
-              topologySpreadConstraints:
-                - maxSkew: 1
-                  topologyKey: kubernetes.io/hostname
-                  whenUnsatisfiable: DoNotSchedule
-                  labelSelector:
-                    matchLabels:
-                      app.kubernetes.io/name: ceph-mds
-                      app.kubernetes.io/part-of: ceph-filesystem
-            priorityClassName: system-cluster-critical
-            resources:
-              requests:
-                cpu: 25m
-                memory: 256Mi
-              limits:
-                memory: 512Mi
-        storageClass:
-          enabled: true
-          name: ceph-filesystem
-          parameters:
-            csi.storage.k8s.io/controller-expand-secret-name: rook-csi-cephfs-provisioner
-            csi.storage.k8s.io/controller-expand-secret-namespace: "{{ .Release.Namespace }}"
-            csi.storage.k8s.io/controller-publish-secret-name: rook-csi-cephfs-provisioner
-            csi.storage.k8s.io/controller-publish-secret-namespace: "{{ .Release.Namespace }}"
-            csi.storage.k8s.io/node-stage-secret-name: rook-csi-cephfs-node
-            csi.storage.k8s.io/node-stage-secret-namespace: "{{ .Release.Namespace }}"
-            csi.storage.k8s.io/provisioner-secret-name: rook-csi-cephfs-provisioner
-            csi.storage.k8s.io/provisioner-secret-namespace: "{{ .Release.Namespace }}"
+    # No CephFS consumers (0 PVCs/PVs, 0 subvolumes): its pools only cost 48 PGs per OSD and an MDS pair.
+    # Empty list overrides the chart's default filesystem.
+    cephFileSystems: []
     cephFileSystemVolumeSnapshotClass:
-      enabled: true
-      name: csi-ceph-filesystem
-      isDefault: false
+      enabled: false
     cephObjectStores:
       - name: ceph-objectstore
         spec:
@@ -239,6 +196,10 @@ spec:
             failureDomain: host
             replicated:
               size: 3
+            # bulk pre-sizes the pool at 128 PGs (left over from the chart default at creation);
+            # with ~13Gi stored that alone pushed every OSD past mon_max_pg_per_osd (250).
+            parameters:
+              bulk: "false"
             quotas:
               maxSize: 100Gi
           preservePoolsOnDelete: true
