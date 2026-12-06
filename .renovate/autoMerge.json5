@@ -6,7 +6,7 @@
       description: "Auto-merge trusted OCI digests",
       matchDatasources: ["docker"],
       matchUpdateTypes: ["digest"],
-      matchPackageNames: ["/home-operations/"],
+      matchPackageNames: ["ghcr.io/home-operations/**", "cgr.dev/**"],
       automerge: true,
       automergeType: "pr",
       ignoreTests: false,
