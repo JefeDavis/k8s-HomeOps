@@ -12,12 +12,6 @@ spec:
   driftDetection:
     mode: enabled
   values:
-    image:
-      repository: ghcr.io/pando85/kaniop
-      tag: 0.26.0@sha256:1abc04e66bda0a4b69b48c0d43cf9ed6e171a49ecfd9c1eefa67eef0339e0e3b
-    dataMoverImage:
-      repository: ghcr.io/pando85/kaniop-data-mover
-      tag: 0.26.0@sha256:b249c5137a78f22a428577e6ab44a585d2947fcf11d9f1a2d88d840a38ef2629
     logging:
       level: info
       format: json
