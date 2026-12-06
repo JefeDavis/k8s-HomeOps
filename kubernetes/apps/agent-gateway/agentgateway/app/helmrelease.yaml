@@ -19,6 +19,10 @@ spec:
     podAnnotations:
       prometheus.io/scrape: "true"
       logs.observability.home.arpa/format: json
+    # The controller, not the proxy, fetches remote JWKS (e.g. Kanidm for the ai-gateway MCP OAuth
+    # policy) and pushes the keyset to the proxies inline: allow it out to auth.${DOMAIN}.
+    podLabels:
+      egress.policy.home.arpa/auth: "true"
     controller:
       logLevel: info
       image:

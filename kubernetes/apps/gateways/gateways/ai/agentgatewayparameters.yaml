@@ -17,4 +17,3 @@ spec:
         metadata:
           labels:
             ingress.policy.home.arpa/internal-gateway: "true" # admin UI + MCP via the internal gateway
-            egress.policy.home.arpa/auth: "true" # Kanidm JWKS for MCP OAuth (mcp.yaml)
