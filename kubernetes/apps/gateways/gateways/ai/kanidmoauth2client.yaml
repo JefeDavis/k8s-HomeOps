@@ -1,0 +1,28 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: agentgateway
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: agentgateway (AI gateway UI)
+  origin: https://agentgateway.internal.${DOMAIN}
+  redirectUrl:
+    - https://agentgateway.internal.${DOMAIN}/oauth2/callback
+  scopeMap:
+    - group: agentgateway-admins
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: agentgateway-admins
+          values:
+            - agentgateway
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

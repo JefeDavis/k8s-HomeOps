@@ -1,0 +1,33 @@
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: ai-gateway
+spec:
+  # L4 allow-list enforced by ztunnel: once an ALLOW policy selects the pod, every peer and port not
+  # listed here is denied. Kubelet probes are exempt in ambient mode.
+  selector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: ai-gateway
+  action: ALLOW
+  rules:
+    # llm (8080) and mcp (3000) listeners: any in-mesh caller (Cilium governs who may connect).
+    - to:
+        - operation:
+            ports: ["8080", "3000"]
+    # Admin API + UI: only the internal gateway, which fronts it with Kanidm OIDC.
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/gateways/sa/internal-gateway
+      to:
+        - operation:
+            ports: ["15000"]
+    # Proxy metrics scrape (chart PodMonitor).
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/alloy/sa/alloy-metrics
+      to:
+        - operation:
+            ports: ["15020"]

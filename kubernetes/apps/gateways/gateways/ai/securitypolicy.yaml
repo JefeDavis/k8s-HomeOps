@@ -1,0 +1,48 @@
+---
+# Kanidm OIDC in front of the agentgateway admin UI: only members of agentgateway-admins (who get
+# the `access: agentgateway` claim) are let through. Same pattern as spire-server/tornjak.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: ai-gateway-admin
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ai-gateway-admin
+  oidc:
+    provider:
+      issuer: https://auth.${DOMAIN}/oauth2/openid/agentgateway
+    clientID: agentgateway
+    clientSecret:
+      name: agentgateway-kanidm-oauth2-credentials
+    redirectURL: https://agentgateway.internal.${DOMAIN}/oauth2/callback
+    logoutPath: /oauth2/logout
+    scopes: [openid, profile, email]
+    cookieNames:
+      accessToken: oidc-access-token
+      idToken: oidc-id-token
+  jwt:
+    providers:
+      - name: kanidm
+        issuer: https://auth.${DOMAIN}/oauth2/openid/agentgateway
+        audiences:
+          - agentgateway
+        extractFrom:
+          cookies:
+            - oidc-id-token
+        remoteJWKS:
+          uri: https://auth.${DOMAIN}/oauth2/openid/agentgateway/public_key.jwk
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allowed-access
+        action: Allow
+        principal:
+          jwt:
+            provider: kanidm
+            claims:
+              - name: access
+                valueType: StringArray
+                values:
+                  - agentgateway

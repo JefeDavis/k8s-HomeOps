@@ -1,0 +1,19 @@
+---
+# ai-gateway-specific proxy settings, layered over the class-level agent-gateway/agentgateway-config.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: ai-gateway
+spec:
+  # Serve the admin API + read-only UI (/ui) on the pod IP instead of localhost, so the internal
+  # gateway can reach it (admin.yaml). Access is gated by OIDC (securitypolicy.yaml) and, in the
+  # mesh, by the ai-gateway AuthorizationPolicy, which admits only the internal gateway on 15000.
+  rawConfig:
+    config:
+      adminAddr: 0.0.0.0:15000
+  deployment:
+    spec:
+      template:
+        metadata:
+          labels:
+            ingress.policy.home.arpa/internal-gateway: "true" # admin UI via the internal gateway

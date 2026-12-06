@@ -64,3 +64,7 @@ spec:
   dependsOn:
     - name: agentgateway
       namespace: agent-gateway
+    - name: gateways-internal
+      namespace: gateways
+    - name: kanidm-instance
+      namespace: kanidm-system

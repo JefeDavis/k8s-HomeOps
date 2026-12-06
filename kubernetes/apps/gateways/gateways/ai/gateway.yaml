@@ -13,6 +13,12 @@ metadata:
   name: ai-gateway
 spec:
   gatewayClassName: agentgateway
+  # Gateway-level settings (admin UI address, internal-gateway label) over the class params.
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: ai-gateway
   listeners:
     - name: llm
       port: 8080

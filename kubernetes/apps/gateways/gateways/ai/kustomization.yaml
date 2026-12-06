@@ -5,3 +5,10 @@ kind: Kustomization
 resources:
   - ./gateway.yaml
   - ./mcp.yaml
+  - ./agentgatewayparameters.yaml
+  - ./authorizationpolicy.yaml
+  # Admin UI on the internal gateway, behind Kanidm OIDC
+  - ./admin.yaml
+  - ./securitypolicy.yaml
+  - ./kanidmoauth2client.yaml
+  - ./kanidmgroup.yaml
