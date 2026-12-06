@@ -21,6 +21,7 @@ spec:
                 - lidarr
                 - radarr
                 - sonarr
+                - chaptarr
       toPorts:
         - ports:
             - port: "6500"
