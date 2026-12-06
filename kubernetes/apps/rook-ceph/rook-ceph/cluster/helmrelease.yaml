@@ -34,6 +34,12 @@ spec:
                         securityContext:
                           allowPrivilegeEscalation: false
   values:
+    # TODO: drop once the rook-ceph-cluster chart defaults to >= v20.2.5. v20.2.4 leaks on the
+    # active mgr (PyObject leak in remote() calls, ceph/ceph#69857, tracker #77724): ~90Mi/day
+    # under the 10s prometheus-module scrape, OOMKilled at the 1Gi limit every ~6 days.
+    cephImage:
+      repository: quay.io/ceph/ceph
+      tag: v20.2.5@sha256:4337ac8ac81d40df136e5eac92ca53bb52360a5e039f3d1f7935e729eb5ef42c
     cephClusterSpec:
       annotations:
         all:

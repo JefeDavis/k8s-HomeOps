@@ -116,6 +116,26 @@ spec:
   postRenderers:
     - kustomize:
         patches:
+          # The UI binary runs on glibc malloc (upstream gave only the controller mimalloc), which
+          # retains freed memory per arena: RSS steps up on each request burst and never returns,
+          # pinning at the limit until OOMKilled. Two arenas bound that retention. Patched here
+          # because the chart's ui.extraEnv renders invalid YAML (`{{- toYaml . }}` eats the newline).
+          - target:
+              kind: Deployment
+              name: kopiur-ui
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: kopiur-ui
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: ui
+                        env:
+                          - name: MALLOC_ARENA_MAX
+                            value: "2"
           - target:
               kind: Deployment
               name: kopiur-webhook
