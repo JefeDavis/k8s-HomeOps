@@ -7,6 +7,6 @@ resources:
   - ./kanidmgroup.yaml
   - ./kanidmoauth2client.yaml
   - ./helmrelease.yaml
-  - ./httproute-metrics-deny.yaml
+  - ./httproutefilter-metrics-deny.yaml
   - ./secret-forgejo-signing.sops.yaml
   - ./authorizationpolicy.yaml

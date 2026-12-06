@@ -1,0 +1,10 @@
+---
+# Direct response for the Exact /metrics rule that the HelmRelease postRenderer adds to the chart's
+# HTTPRoute, so Forgejo's metrics endpoint is not reachable at https://git.${DOMAIN}/metrics.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: forgejo-metrics-deny
+spec:
+  directResponse:
+    statusCode: 419

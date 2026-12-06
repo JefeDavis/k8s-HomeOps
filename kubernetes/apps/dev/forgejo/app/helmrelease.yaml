@@ -15,6 +15,31 @@ spec:
     disableSchemaValidation: true
   upgrade:
     disableSchemaValidation: true
+  # Forgejo serves /metrics on the public HTTP port (3000) and the chart's HTTPRoute matches "/",
+  # so https://git.${DOMAIN}/metrics would be public. The chart only templates one rule, so add an
+  # Exact /metrics rule that short-circuits with the forgejo-metrics-deny direct response (Exact
+  # outranks the PathPrefix "/" rule regardless of order). In-cluster scraping (alloy -> pod:3000)
+  # bypasses the gateway and is unaffected.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: HTTPRoute
+              name: forgejo
+            patch: |
+              - op: add
+                path: /spec/rules/-
+                value:
+                  matches:
+                    - path:
+                        type: Exact
+                        value: /metrics
+                  filters:
+                    - type: ExtensionRef
+                      extensionRef:
+                        group: gateway.envoyproxy.io
+                        kind: HTTPRouteFilter
+                        name: forgejo-metrics-deny
   values:
     image:
       rootless: true
@@ -67,6 +92,11 @@ spec:
 
     httpRoute:
       enabled: true
+      annotations:
+        # Probe the site root: gatus-sidecar skips "/" and would otherwise pick the /metrics deny
+        # rule added by the postRenderer as the probe path.
+        gatus.home-operations.com/endpoint: |-
+          path: ""
       parentRefs:
         - kind: ListenerSet
           name: external
