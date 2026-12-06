@@ -5,7 +5,8 @@
 #
 #   llm  :8080  one OpenAI-compatible endpoint (/v1/chat/completions, /v1/models, ...). Providers
 #               attach as AgentgatewayModels and are chosen by the request's model name.
-#   mcp  :3000  one virtual MCP endpoint at /mcp aggregating every discovered MCP server (mcp.yaml).
+#   mcp  :3000  one virtual MCP endpoint at /mcp aggregating every discovered MCP server, and
+#               /mcp/<target-name> for a single server (mcp.yaml).
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:

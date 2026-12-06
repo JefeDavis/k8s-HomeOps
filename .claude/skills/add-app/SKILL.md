@@ -371,7 +371,8 @@ pattern as the other gateways, enforced by clusterwide policies:
 - **An MCP server joins `/mcp` by Service metadata, not a route:** label the Service
   `ai.home.arpa/mcp: "true"`, annotate it `agentgateway.dev/mcp-target-name: <name>` (its tools
   appear as `<name>_*`), and set `appProtocol: agentgateway.dev/mcp` on the MCP port (served at
-  `/mcp` unless `agentgateway.dev/mcp-path` says otherwise). Its namespace must be in the
+  `/mcp` unless `agentgateway.dev/mcp-path` says otherwise). It is then served both in the aggregate `/mcp` and
+  alone at `/mcp/<name>`. Its namespace must be in the
   agentgateway controller's `discoveryNamespaceSelectors`. A mesh MCP server should also carry an
   Istio `AuthorizationPolicy` admitting only `cluster.local/ns/gateways/sa/ai-gateway`.
 

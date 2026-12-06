@@ -1,5 +1,6 @@
 ---
-# Virtual MCP: one endpoint (ai-gateway:3000/mcp) that multiplexes every MCP server in the cluster.
+# Virtual MCP: one endpoint (ai-gateway:3000/mcp) that multiplexes every MCP server in the cluster,
+# plus a per-server view at /mcp/<target-name> (e.g. /mcp/flux) for clients that want only one.
 # Servers are discovered, not listed: any Service labelled ai.home.arpa/mcp=true whose port sets
 # appProtocol agentgateway.dev/mcp becomes a target, named by its agentgateway.dev/mcp-target-name
 # annotation. Discovery is bounded by the controller's discoveryNamespaceSelectors, so a server in a
@@ -15,6 +16,8 @@ spec:
     failureMode: FailOpen
     targets:
       - name: discovered
+        # /mcp aggregates every server; /mcp/<target-name> narrows the session to that server.
+        condition: '!request.path.startsWith("/mcp/") || request.path == "/mcp/" + mcp.target.name'
         selector:
           namespaces:
             matchExpressions:
