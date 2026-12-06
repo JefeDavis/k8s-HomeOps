@@ -35,26 +35,3 @@ spec:
   dependsOn:
     - name: agentgateway-crds
       namespace: ai-system
----
-# The agentgateway-class ambient waypoint, programmed by the agentgateway controller.
-# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: agentgateway-waypoint
-  namespace: ai-system
-spec:
-  targetNamespace: ai-system
-  interval: 1h
-  path: "./kubernetes/apps/ai-system/agentgateway/waypoint-agentgateway"
-  prune: true
-  sourceRef:
-    kind: ExternalArtifact
-    name: agentgateway
-    namespace: flux-system
-  wait: true
-  dependsOn:
-    - name: agentgateway
-      namespace: ai-system
-    - name: istio
-      namespace: istio-system

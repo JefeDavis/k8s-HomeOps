@@ -25,24 +25,8 @@ spec:
       proxy:
         seccompProfile:
           type: RuntimeDefault
-      # Resources for every istiod-provisioned waypoint (istio-waypoint class). The chart default
-      # carries a 2-CPU limit; strip it per ADR 0010 (memory limit only, never a CPU limit).
-      waypoint:
-        resources:
-          requests:
-            cpu: 50m
-            memory: 128Mi
-          limits:
-            cpu: null
-            memory: 512Mi
 
     profile: ambient
-
-    # seccompProfile for istiod-templated gateways and waypoints.
-    # Without it their pods fail the restricted Pod Security level of the namespace they land in.
-    gateways:
-      seccompProfile:
-        type: RuntimeDefault
 
     # istio-cni handles pod traffic redirection in both modes, so injected sidecars need no
     # NET_ADMIN init container under the restricted PSS.
