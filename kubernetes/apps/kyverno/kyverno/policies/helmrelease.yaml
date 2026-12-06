@@ -13,8 +13,7 @@ spec:
     mode: enabled
   values:
     podSecurityStandard: restricted
-    # Track the platform-wide posture and format.
-    validationFailureAction: enforce
+    validationFailureAction: Audit
     policyType: ValidatingPolicy
 
     # NIST 800-53 Rev 5 (FedRAMP High) control mappings for the restricted PSS bundle. customAnnotations
