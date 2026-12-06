@@ -112,6 +112,10 @@ spec:
   route:
     apiVersion: gateway.networking.k8s.io/v1
     kind: HTTPRoute
+    annotations:
+      # Probe the page root: gatus-sidecar would otherwise pick the /convert rule.
+      gatus.home-operations.com/endpoint: |-
+        path: ""
     hostname: "resume.jefedavis.dev"
     parentRefs:
       - kind: ListenerSet
