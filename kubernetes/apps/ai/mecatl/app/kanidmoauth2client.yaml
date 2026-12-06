@@ -14,10 +14,10 @@ spec:
   public: true
   allowLocalhostRedirect: true
   strictRedirectUrl: true
-  origin: https://mecatl-studio.internal.${DOMAIN} # landing link in Kanidm's app list
+  origin: https://mecatl.internal.${DOMAIN} # landing link in Kanidm's app list
   redirectUrl:
     - http://127.0.0.1:18473/oauth/callback # mecatui
-    - https://mecatl-studio.internal.${DOMAIN}/api/v1/auth/callback # Studio (../ui)
+    - https://mecatl.internal.${DOMAIN}/api/v1/auth/callback # Studio (../ui)
   scopeMap:
     - group: mecatl-users
       # offline_access: mecatui's default request, so a sign-in survives access-token expiry.

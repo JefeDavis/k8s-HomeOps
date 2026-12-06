@@ -15,6 +15,8 @@ spec:
     fullnameOverride: *app
     replicaCount: 2
 
+    # Studio is served at the root of mecatl's own host (the chart forbids a path in publicURL and
+    # the app has no base path); gRPC and login metadata are split off by path in ../app/routes.yaml.
     # Studio talks to mecatl through the internal gateway, the same TLS + gRPC endpoint mecatui
     # uses, so the resource it derives (https://mecatl.internal...) matches what mecatl publishes
     # and it discovers the Kanidm client from it. Users sign in with Kanidm (client mecatui, the
@@ -23,7 +25,7 @@ spec:
       baseURL: https://mecatl.internal.${DOMAIN}
     # The chart validates this host (and defaults the route hostname from it). The default only
     # applies where DOMAIN is unset, i.e. offline renders (flate/CI); the cluster always sets it.
-    publicURL: https://mecatl-studio.internal.${DOMAIN:=example.invalid}
+    publicURL: https://mecatl.internal.${DOMAIN:=example.invalid}
     session:
       secretName: mecatl-ui-session
     # One proxy hop: the internal Envoy gateway, the only peer admitted to Studio's port.
