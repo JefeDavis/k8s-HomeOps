@@ -105,5 +105,5 @@ spec:
   dependsOn:
     - name: flux-operator
       namespace: flux-system
-    - name: gateways-internal
+    - name: gateways-ai
       namespace: gateways

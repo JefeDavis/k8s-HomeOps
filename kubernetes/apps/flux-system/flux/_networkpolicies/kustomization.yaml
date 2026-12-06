@@ -35,3 +35,4 @@ resources:
 
   # mcp
   - ./flux-mcp-egress-kube-api.yaml
+  - ./flux-mcp-ingress-ai-gateway.yaml

@@ -9,6 +9,9 @@ resources:
   # internal gateway
   - ./internal-gateway-egress-backends.yaml
 
+  # ai gateway
+  - ./ai-gateway-egress-flux-mcp.yaml
+
   # shared
   - ./gateway-ingress-world.yaml
   - ./gateway-ingress-metrics.yaml

@@ -1,0 +1,36 @@
+---
+# flux-mcp behind ai-gateway's `mcp` listener (gateways namespace) at /mcp/flux. flux-system is not
+# in the ambient mesh, so the proxy reaches the Service directly; the hop is admitted by
+# flux-mcp-ingress-ai-gateway here and ai-gateway-egress-flux-mcp in gateways.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: flux-mcp
+spec:
+  mcp:
+    targets:
+      - name: flux
+        static:
+          backendRef:
+            name: flux-mcp
+          port: 9090
+          protocol: StreamableHTTP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: flux-mcp-ai-gateway
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+      namespace: gateways
+      sectionName: mcp
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /mcp/flux }
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: flux-mcp

@@ -16,8 +16,6 @@ spec:
     fullnameOverride: flux-mcp
     readonly: true
     priorityClassName: platform-low
-    commonLabels:
-      ingress.policy.home.arpa/internal-gateway: "true"
     networkPolicy:
       create: false
     resources:
@@ -26,14 +24,6 @@ spec:
         memory: 64Mi
       limits:
         memory: 256Mi
-    httpRoute:
-      enabled: true
-      parentRefs:
-        - kind: ListenerSet
-          name: internal
-          namespace: gateways
-      hostnames:
-        - flux-mcp.internal.${DOMAIN}
   postRenderers:
     - kustomize:
         patches:

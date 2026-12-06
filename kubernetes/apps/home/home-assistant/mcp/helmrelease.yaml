@@ -26,8 +26,6 @@ spec:
         pod:
           annotations:
             logs.observability.home.arpa/format: plain
-          labels:
-            ingress.policy.home.arpa/internal-gateway: "true"
         containers:
           main:
             image:
@@ -92,27 +90,6 @@ spec:
         ports:
           http:
             port: *port
-
-    route:
-      main:
-        enabled: true
-        kind: HTTPRoute
-        parentRefs:
-          - kind: ListenerSet
-            name: internal
-            namespace: gateways
-        hostnames:
-          - hass-mcp.internal.${DOMAIN}
-        rules:
-          - name: main
-            backendRefs:
-              - kind: Service
-                identifier: main
-                port: http
-            matches:
-              - path:
-                  type: PathPrefix
-                  value: /
 
     persistence:
       config:

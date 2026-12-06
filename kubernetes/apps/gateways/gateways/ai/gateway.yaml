@@ -5,7 +5,7 @@
 #
 #   llm  :8080  one OpenAI-compatible endpoint (/v1/chat/completions, /v1/models, ...). Providers
 #               attach as AgentgatewayModels and are chosen by the request's model name.
-#   mcp  :3000  MCP backends, attached as HTTPRoutes.
+#   mcp  :3000  MCP servers, each attached by its app as an HTTPRoute under /mcp/<server>.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -24,7 +24,7 @@ spec:
             kind: AgentgatewayModel
         namespaces:
           from: Selector
-          selector: &routeNamespaces
+          selector:
             matchExpressions:
               - key: kubernetes.io/metadata.name
                 operator: In
@@ -38,4 +38,8 @@ spec:
             kind: HTTPRoute
         namespaces:
           from: Selector
-          selector: *routeNamespaces
+          selector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [flux-system, home]

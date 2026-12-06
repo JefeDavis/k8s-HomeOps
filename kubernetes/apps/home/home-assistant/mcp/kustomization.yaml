@@ -6,3 +6,4 @@ resources:
   - ./ocirepo.yaml
   - ./secret-home-assistant-mcp.sops.yaml
   - ./helmrelease.yaml
+  - ./agentgateway.yaml

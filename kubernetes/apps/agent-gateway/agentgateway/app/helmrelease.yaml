@@ -28,12 +28,13 @@ spec:
         repository: agentgateway
         tag: v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
     # Only discover Gateways/config where agentgateway resources live: its own namespace (class
-    # params), gateways (the Gateways themselves) and ai (per-app models/backends/routes).
+    # params), gateways (the Gateways themselves) and the app namespaces that attach models,
+    # backends and routes to them (ai: LLMs; flux-system, home: MCP servers).
     discoveryNamespaceSelectors:
       - matchExpressions:
           - key: kubernetes.io/metadata.name
             operator: In
-            values: [agent-gateway, gateways, ai]
+            values: [agent-gateway, gateways, ai, flux-system, home]
     # Class-level proxy parameters (ClusterIP Service, hardening) for every agentgateway-class
     # Gateway, the counterpart of envoy-gateway's GatewayClass parametersRef. Lives in ../config.
     gatewayClassParametersRefs:

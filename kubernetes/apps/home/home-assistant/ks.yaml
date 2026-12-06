@@ -93,3 +93,5 @@ spec:
   dependsOn:
     - name: home-assistant
       namespace: home
+    - name: gateways-ai
+      namespace: gateways
