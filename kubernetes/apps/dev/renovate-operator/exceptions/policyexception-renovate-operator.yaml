@@ -1,0 +1,27 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: renovate-operator
+  annotations:
+    policies.kyverno.io/justification: >-
+      Renovate's discovery and executor Jobs run the renovate image, whose containerbase installs
+      the tool versions each repository needs (node, pnpm, helm, ...) under /opt/containerbase at
+      runtime, so the container keeps a writable root filesystem. A read-only rootfs with an
+      emptyDir over /opt/containerbase is supported upstream but untested here, so it stays
+      writable for now. Scoped to the Jobs and Pods the renovate-operator creates for any
+      RenovateJob in dev (those carrying its renovatejob label). They still run as the image's
+      non-root user (12021), drop ALL capabilities, disable privilege escalation and use the
+      RuntimeDefault seccomp profile; read-only rootfs is the only restricted deviation.
+spec:
+  matchConditions:
+    - expression: request.namespace in ["dev"]
+      name: in-namespaces
+    - expression: >-
+        has(object.metadata.labels)
+        && ("renovate-operator.mogenius.com/renovatejob" in object.metadata.labels)
+      name: match-labels
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: kyverno-require-ro-rootfs
+  reportResult: skip
