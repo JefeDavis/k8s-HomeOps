@@ -1,0 +1,19 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "github>home-operations/renovate-presets#12.0.0",
+    "github>home-operations/renovate-presets//apps/grafanaDashboards.json5#12.0.0",
+    "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0",
+    ":timezone(America/New_York)",
+    // Repository rules live in .renovate/; extended in this order, so later packageRules win
+    "local>jefe/k8s-HomeOps//.renovate/autoMerge.json5",
+    "local>jefe/k8s-HomeOps//.renovate/customManagers.json5",
+    "local>jefe/k8s-HomeOps//.renovate/groups.json5",
+    "local>jefe/k8s-HomeOps//.renovate/packageRules.json5",
+    "local>jefe/k8s-HomeOps//.renovate/labels.json5",
+  ],
+  // The Main ruleset does not require up-to-date branches, and `auto` would
+  // still rebase every automerge PR each time main moves
+  rebaseWhen: "conflicted",
+  ignorePaths: ["archive/**"],
+}
