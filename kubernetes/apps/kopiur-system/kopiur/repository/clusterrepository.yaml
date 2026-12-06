@@ -22,6 +22,10 @@ spec:
       name: kopiur-repository
       namespace: kopiur-system
       key: KOPIA_PASSWORD
+  concurrency:
+    # MinIO on the NAS is the shared bottleneck: cap in-flight backup/restore
+    # movers so a backlog drains in waves instead of all retrying at once.
+    maxConcurrentJobs: 4
   execution:
     mode: Central
   maintenance:

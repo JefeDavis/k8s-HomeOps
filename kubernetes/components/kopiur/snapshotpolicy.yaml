@@ -33,8 +33,12 @@ spec:
   verification:
     verifyFilesPercent: 10
     quick:
+      # Every verify lists the whole bucket before it reads a file. Packing all
+      # policies into one hour sent 20+ listings at MinIO at once and tripped its
+      # request deadline (ServerBusy), which then failed every backup and connect.
+      # H H spreads policies across the day by name hash; parallel caps each run.
+      parallel: 2
       schedule:
-        cron: 0 6 * * *
-        jitter: 1h
+        cron: H H * * *
         timezone: ${TIMEZONE}
   volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=csi-ceph-blockpool}
