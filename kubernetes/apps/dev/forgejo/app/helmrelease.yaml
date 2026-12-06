@@ -130,6 +130,10 @@ spec:
       config:
         APP_NAME: Forgejo
         RUN_MODE: prod
+        # Bare `uses: owner/repo@ref` resolves against GitHub rather than the data.forgejo.org mirror,
+        # which carries only a subset of actions; keeps workflows in the form actionlint and Renovate parse.
+        actions:
+          DEFAULT_ACTIONS_URL: https://github.com
         authorized_integration:
           ALLOW_LOCALNETWORKS: true
         cache:

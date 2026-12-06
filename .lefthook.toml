@@ -51,13 +51,9 @@ stage_fixed = true
 glob = ["*.sh"]
 run = "shellcheck {staged_files}"
 
-[pre-commit.commands.zizmor]
-glob = [
-  ".github/workflows/*.yaml",
-  ".github/actions/**/action.yaml",
-  "actions/**/action.yaml",
-]
-run = "zizmor --offline {staged_files}"
+[pre-commit.commands.actionlint]
+glob = [".forgejo/workflows/*.yaml"]
+run = "actionlint {staged_files}"
 
 # Guard against committing a SOPS-managed secret in plaintext. Every *.sops.*
 # file must report encrypted=true (see .sops.yaml for the paths SOPS owns).

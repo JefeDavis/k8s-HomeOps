@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Label Sync
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .forgejo/labels.yaml
+      - .forgejo/scripts/label-sync.sh
+  schedule:
+    - cron: 0 0 * * *
+
+permissions:
+  contents: read
+
+env:
+  # renovate: datasource=github-releases depName=mikefarah/yq
+  YQ_VERSION: "4.54.3"
+
+jobs:
+  main:
+    name: Label Sync - Sync Labels
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .forgejo
+
+      - name: Setup Mise
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          cache: false
+          install: false
+          github_token: ${{ secrets.GH_PUBLIC_TOKEN }}
+
+      # EndBug/label-sync only speaks the GitHub API, so sync through Forgejo's labels API instead.
+      - name: Sync Labels
+        env:
+          DELETE_OTHER_LABELS: "true"
+          FORGEJO_TOKEN: ${{ github.token }}
+          MISE_GITHUB_TOKEN: ${{ secrets.GH_PUBLIC_TOKEN }}
+        run: mise exec "aqua:mikefarah/yq@${YQ_VERSION}" -- ./.forgejo/scripts/label-sync.sh .forgejo/labels.yaml
