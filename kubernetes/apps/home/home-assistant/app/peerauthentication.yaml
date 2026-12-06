@@ -1,0 +1,22 @@
+---
+# IoT VLAN devices call HA directly over plaintext on net1 (10.0.90.42). They are not mesh
+# workloads, so the mesh-wide STRICT default makes ztunnel reset those connections:
+#   8123: Google Assistant local fulfillment (Nest speakers -> /api/webhook/<id>)
+#   1400: Sonos UPnP event callbacks (speakers push state changes back to HA)
+# Plaintext is allowed on these ports only; the pod-network side stays guarded by the
+# Cilium default-deny policies.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: home-assistant
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: home-assistant
+  mtls:
+    mode: STRICT
+  portLevelMtls:
+    "8123":
+      mode: PERMISSIVE
+    "1400":
+      mode: PERMISSIVE
