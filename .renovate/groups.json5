@@ -40,6 +40,17 @@
       separateMinorPatch: true,
     },
     {
+      // kyverno-policies is released with kyverno at the same chart version
+      description: "Kyverno Group",
+      groupName: "kyverno",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/\\/kyverno(-policies)?$/"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      minimumGroupSize: 2,
+    },
+    {
       description: "Mise Tools Group",
       matchManagers: ["mise"],
       groupName: "mise tools",
