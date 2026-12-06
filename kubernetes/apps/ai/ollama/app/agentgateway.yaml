@@ -43,3 +43,23 @@ spec:
     transformations:
       - field: model
         expression: llmRequest.model.stripPrefix("ollama/")
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: ollama-qwen3-5-4b
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+      namespace: gateways
+      sectionName: llm
+  provider: Ollama
+  baseURL: http://ollama.ai.svc.cluster.local:11434/v1
+  match:
+    model: "ollama/qwen3.5:4b"
+  policies:
+    transformations:
+      - field: model
+        expression: llmRequest.model.stripPrefix("ollama/")
