@@ -72,6 +72,9 @@ spec:
       limits:
         cpu: null # drop the chart's default CPU limit (ADR 0010)
         memory: 512Mi
+    # mecak8s logs slog text (time=… level=… msg=…).
+    podAnnotations:
+      logs.observability.home.arpa/format: logfmt
     topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
