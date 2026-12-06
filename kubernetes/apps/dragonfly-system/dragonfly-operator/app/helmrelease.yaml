@@ -35,9 +35,9 @@ spec:
       seccompProfile:
         type: RuntimeDefault
     manager:
+      # ghcr.io rather than the chart's docker.dragonflydb.io; the tag follows the chart's appVersion
       image:
         repository: ghcr.io/dragonflydb/operator
-        tag: v1.8.0@sha256:953b5aab07963e2ccc4c61ab6e6bc0d27bfdda6301d81dc2b807396dfef6e6a3
       priorityClassName: platform-high
       extraArgs:
         - --zap-encoder=json
