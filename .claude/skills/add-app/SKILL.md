@@ -357,6 +357,24 @@ TLS is automatic (cert-manager wildcard on the ListenerSet). Routing and reachab
 construction: a route to an **un-labeled** backend is dropped by default-deny, so the label and the
 route must both be present.
 
+### The ai gateway (in-cluster LLM + MCP)
+
+`gateways/ai-gateway` is an agentgateway (ClusterIP-only, no browser access) with two listeners:
+`llm` (:8080, one OpenAI-compatible endpoint; providers attach as `AgentgatewayModel`s chosen by
+model name, e.g. `ollama/*`) and `mcp` (:3000, one virtual MCP endpoint at `/mcp`). Same label
+pattern as the other gateways, enforced by clusterwide policies:
+
+- **Backends** (LLM providers, MCP servers) opt in on the pod with
+  `ingress.policy.home.arpa/ai-gateway: "true"` (`cluster-ingress-ai-gateway`).
+- **Callers** opt in on the pod with `egress.policy.home.arpa/ai-gateway: "true"`
+  (`cluster-egress-ai-gateway`) to reach `ai-gateway.gateways:8080` / `:3000`.
+- **An MCP server joins `/mcp` by Service metadata, not a route:** label the Service
+  `ai.home.arpa/mcp: "true"`, annotate it `agentgateway.dev/mcp-target-name: <name>` (its tools
+  appear as `<name>_*`), and set `appProtocol: agentgateway.dev/mcp` on the MCP port (served at
+  `/mcp` unless `agentgateway.dev/mcp-path` says otherwise). Its namespace must be in the
+  agentgateway controller's `discoveryNamespaceSelectors`. A mesh MCP server should also carry an
+  Istio `AuthorizationPolicy` admitting only `cluster.local/ns/gateways/sa/ai-gateway`.
+
 **External exposure carries WAF consequences** (consult memory): the external gateway's Coraza WAF
 blocks `PUT/DELETE/PATCH` by default and CRS anomaly scoring can false-positive on legitimate app
 args. If an externally-exposed app needs those methods or trips the WAF, a host-scoped exclusion is

@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cluster-egress-ai-gateway
+spec:
+  description: >-
+    Allows workloads opted in with the egress.policy.home.arpa/ai-gateway=true label to call the
+    in-cluster ai-gateway (gateways namespace): its OpenAI-compatible llm listener on 8080 and its
+    virtual MCP listener on 3000.
+  endpointSelector:
+    matchLabels:
+      k8s:egress.policy.home.arpa/ai-gateway: "true"
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: gateways
+            k8s:gateway.networking.k8s.io/gateway-class-name: agentgateway
+            k8s:gateway.networking.k8s.io/gateway-name: ai-gateway
+      toPorts:
+        - ports:
+            - { port: "8080", protocol: TCP }
+            - { port: "3000", protocol: TCP }

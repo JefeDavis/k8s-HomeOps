@@ -10,7 +10,8 @@ resources:
   - ./internal-gateway-egress-backends.yaml
 
   # ai gateway
-  - ./ai-gateway-egress-flux-mcp.yaml
+  - ./ai-gateway-egress-backends.yaml
+  - ./ai-gateway-ingress-clients.yaml
 
   # shared
   - ./gateway-ingress-world.yaml

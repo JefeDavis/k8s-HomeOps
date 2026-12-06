@@ -16,6 +16,8 @@ spec:
     fullnameOverride: flux-mcp
     readonly: true
     priorityClassName: platform-low
+    commonLabels:
+      ingress.policy.home.arpa/ai-gateway: "true"
     networkPolicy:
       create: false
     resources:
@@ -27,6 +29,22 @@ spec:
   postRenderers:
     - kustomize:
         patches:
+          # Opt the Service into ai-gateway's virtual MCP endpoint (selector discovery); the chart
+          # has no Service-level labels/annotations or appProtocol values.
+          - target:
+              kind: Service
+              name: flux-mcp
+            patch: |
+              - op: add
+                path: /metadata/labels/ai.home.arpa~1mcp
+                value: "true"
+              - op: add
+                path: /metadata/annotations
+                value:
+                  agentgateway.dev/mcp-target-name: flux
+              - op: add
+                path: /spec/ports/0/appProtocol
+                value: agentgateway.dev/mcp
           - target:
               kind: Deployment
               name: flux-mcp

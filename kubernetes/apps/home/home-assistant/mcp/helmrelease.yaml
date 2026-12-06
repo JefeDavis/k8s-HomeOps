@@ -26,6 +26,8 @@ spec:
         pod:
           annotations:
             logs.observability.home.arpa/format: plain
+          labels:
+            ingress.policy.home.arpa/ai-gateway: "true"
         containers:
           main:
             image:
@@ -44,6 +46,9 @@ spec:
               MCP_PORT: &port 80
               ENABLE_WEBSOCKET: "true"
               LOG_LEVEL: INFO
+              # Serve at the fixed /mcp path ai-gateway discovers, overriding the secret path from
+              # envFrom; access is gated by the ai-gateway-only AuthorizationPolicy instead.
+              MCP_SECRET_PATH: /mcp
             envFrom:
               - secretRef:
                   name: home-assistant-mcp-secret
@@ -87,9 +92,15 @@ spec:
 
     service:
       main:
+        # Discovered by ai-gateway's virtual MCP endpoint (gateways/ai-gateway, /mcp).
+        labels:
+          ai.home.arpa/mcp: "true"
+        annotations:
+          agentgateway.dev/mcp-target-name: home-assistant
         ports:
           http:
             port: *port
+            appProtocol: agentgateway.dev/mcp
 
     persistence:
       config:

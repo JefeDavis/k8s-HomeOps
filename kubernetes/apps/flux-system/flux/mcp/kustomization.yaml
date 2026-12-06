@@ -6,4 +6,3 @@ resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
   - ./pdb.yaml
-  - ./agentgateway.yaml

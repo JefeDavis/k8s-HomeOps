@@ -1,0 +1,43 @@
+---
+# Virtual MCP: one endpoint (ai-gateway:3000/mcp) that multiplexes every MCP server in the cluster.
+# Servers are discovered, not listed: any Service labelled ai.home.arpa/mcp=true whose port sets
+# appProtocol agentgateway.dev/mcp becomes a target, named by its agentgateway.dev/mcp-target-name
+# annotation. Discovery is bounded by the controller's discoveryNamespaceSelectors, so a server in a
+# new namespace also needs that namespace added there. Tools are always prefixed with the target
+# name (flux_*, home-assistant_*), and an unhealthy server is skipped rather than failing the session.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: discovered
+        selector:
+          namespaces:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: Exists
+          services:
+            matchLabels:
+              ai.home.arpa/mcp: "true"
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: mcp
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+      sectionName: mcp
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /mcp }
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: mcp

@@ -1,0 +1,21 @@
+---
+# ha-mcp is reached only through ai-gateway's virtual MCP endpoint. Its fixed /mcp path is no longer
+# a secret, so the mesh identity is the gate: only the ai-gateway proxy may call it.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: home-assistant-mcp
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: home-assistant-mcp
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/gateways/sa/ai-gateway
+      to:
+        - operation:
+            ports:
+              - "80"

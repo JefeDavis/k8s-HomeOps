@@ -20,6 +20,7 @@ spec:
         pod:
           labels:
             ingress.policy.home.arpa/internal-gateway: "true"
+            ingress.policy.home.arpa/ai-gateway: "true"
         containers:
           *app :
             image:
