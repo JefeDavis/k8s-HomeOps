@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mecatl-egress-kube-api
+  namespace: ai
+spec:
+  description: >-
+    Allow mecatl to reach the API server: it holds a coordination.k8s.io Lease per session (single
+    writer across replicas) and one for the scheduler, in the ai namespace only.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: mecatl
+      k8s:app.kubernetes.io/component: agent
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }

@@ -1,0 +1,155 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app mecatl
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: mecatl
+  driftDetection:
+    mode: enabled
+  values:
+    nameOverride: *app
+    fullnameOverride: *app
+    replicaCount: 2
+
+    # Models come from ai-gateway's OpenAI-compatible endpoint (Responses API). Mecatl's built-in
+    # openai provider is pointed at it; the gateway needs no key, but the provider wants one set.
+    defaultProvider: openai
+    model: ollama/llama3.2
+    # auto runs tools unattended; every tool call and result is checked by the guardrails model.
+    permissionMode: auto
+    guardrails:
+      model: ollama/llama3.2
+    extraEnv:
+      - name: OPENAI_API_KEY
+        value: none
+      - name: DO_NOT_TRACK
+        value: "1"
+    extraArgs:
+      - --openai-base-url=http://ai-gateway.gateways.svc.cluster.local:8080/v1
+      - --product-metrics=false
+      - --toolhive-llm=false
+      # Plaintext OTLP to alloy-traces; ztunnel provides mTLS on the wire.
+      - --otlp-endpoint=alloy-traces.alloy.svc.cluster.local:4317
+      - --otlp-insecure
+
+    # Session store + event log on the mecatl-cache Dragonfly (../cache). No TLS or password: the
+    # ambient mesh supplies mTLS and an AuthorizationPolicy admits only this ServiceAccount. The chart
+    # renders --redis-tls for an external endpoint; the postRenderer swaps it for plaintext.
+    redis:
+      endpoint: mecatl-cache.ai.svc.cluster.local:6379
+      credentialsSecret: ""
+      caKey: ""
+
+    # Callers authenticate with Kanidm tokens. TLS terminates at the internal Envoy gateway and the
+    # hop to the pod rides the mesh (h2c); the mecatl AuthorizationPolicy admits only that gateway.
+    security:
+      tlsTerminatedUpstream: true
+    tls:
+      enabled: false
+    service:
+      type: ClusterIP
+    oidc:
+      enabled: true
+      issuer: https://auth.${DOMAIN}/oauth2/openid/mecatui
+      audience: mecatui
+      resource: https://mecatl.internal.${DOMAIN}
+      clientID: mecatui
+      scopes: [openid, profile]
+
+    # Fixed so offline (Flux) rendering does not mint a new UUID every reconcile.
+    telemetry:
+      installationID: bea42a6e-5454-4f4c-be17-2281093835e9
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: null # drop the chart's default CPU limit (ADR 0010)
+        memory: 512Mi
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        matchLabelKeys:
+          - pod-template-hash
+
+  postRenderers:
+    - kustomize:
+        patches:
+          # Plaintext Redis (see redis above). `test` fails the render if the chart moves the arg.
+          - target:
+              kind: Deployment
+              name: mecatl
+            patch: |
+              - op: test
+                path: /spec/template/spec/containers/0/args/12
+                value: --redis-tls
+              - op: replace
+                path: /spec/template/spec/containers/0/args/12
+                value: --redis-allow-plaintext
+          # Policy opt-ins (pod labels are not a chart value) and secret-change restarts.
+          - target:
+              kind: Deployment
+              name: mecatl
+            patch: |
+              - op: add
+                path: /metadata/annotations
+                value:
+                  reloader.stakater.com/auto: "true"
+              - op: add
+                path: /spec/template/metadata/labels/egress.policy.home.arpa~1ai-gateway
+                value: "true"
+              - op: add
+                path: /spec/template/metadata/labels/egress.policy.home.arpa~1auth
+                value: "true"
+              - op: add
+                path: /spec/template/metadata/labels/ingress.policy.home.arpa~1internal-gateway
+                value: "true"
+          # ADR 0012: no auto-mounted token. Mecatl does need the API (session and scheduler
+          # Leases), so mount a short-lived projected token at the standard path instead.
+          - target:
+              kind: Deployment
+              name: mecatl
+            patch: |
+              - op: replace
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
+              - op: add
+                path: /spec/template/spec/volumes/-
+                value:
+                  name: serviceaccount-token
+                  projected:
+                    defaultMode: 0444
+                    sources:
+                      - serviceAccountToken:
+                          expirationSeconds: 3607
+                          path: token
+                      - configMap:
+                          name: kube-root-ca.crt
+                          items:
+                            - key: ca.crt
+                              path: ca.crt
+                      - downwardAPI:
+                          items:
+                            - path: namespace
+                              fieldRef:
+                                fieldPath: metadata.namespace
+              - op: add
+                path: /spec/template/spec/containers/0/volumeMounts/-
+                value:
+                  name: serviceaccount-token
+                  mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                  readOnly: true
+          - target:
+              kind: ServiceAccount
+              name: mecatl
+            patch: |
+              - op: replace
+                path: /automountServiceAccountToken
+                value: false

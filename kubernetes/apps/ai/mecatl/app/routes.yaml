@@ -1,0 +1,40 @@
+---
+# mecatui speaks gRPC to mecatl.internal.${DOMAIN}:443; Envoy terminates TLS and forwards h2c over
+# the mesh (security.tlsTerminatedUpstream). Callers still present a Kanidm bearer token.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: mecatl
+spec:
+  parentRefs:
+    - kind: ListenerSet
+      name: internal
+      namespace: gateways
+  hostnames:
+    - mecatl.internal.${DOMAIN}
+  rules:
+    - backendRefs:
+        - name: mecatl
+          port: 8080
+---
+# Only the anonymous RFC 9728 login metadata that `mecatui login` reads is exposed over HTTP;
+# health, readiness, drain and the SSE API stay private.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: mecatl-login-metadata
+spec:
+  parentRefs:
+    - kind: ListenerSet
+      name: internal
+      namespace: gateways
+  hostnames:
+    - mecatl.internal.${DOMAIN}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /.well-known/oauth-protected-resource
+      backendRefs:
+        - name: mecatl
+          port: 8081

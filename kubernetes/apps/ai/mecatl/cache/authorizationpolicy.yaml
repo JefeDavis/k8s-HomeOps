@@ -1,0 +1,36 @@
+---
+# Mecatl's Dragonfly runs without TLS or a password (mecatl cannot do Redis auth without TLS);
+# the ambient mesh gives it mTLS and this policy is the access control. Only mecatl itself reaches
+# the data port; Dragonfly's own pods (SA default) replicate over 6379/9999, and the operator in
+# dragonfly-system manages roles over the admin port.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: mecatl-cache
+spec:
+  selector:
+    matchLabels:
+      app: mecatl-cache
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/ai/sa/mecatl
+      to:
+        - operation:
+            ports: ["6379"]
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/ai/sa/default
+      to:
+        - operation:
+            ports: ["6379", "9999"]
+    - from:
+        - source:
+            namespaces:
+              - dragonfly-system
+      to:
+        - operation:
+            ports: ["6379", "9999"]

@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mecatl-egress-traces
+  namespace: ai
+spec:
+  description: >-
+    Allows mecatl to export OTLP traces to the alloy-traces collector (gRPC :4317).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: mecatl
+      k8s:app.kubernetes.io/component: agent
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/instance: alloy-traces
+            k8s:app.kubernetes.io/name: alloy
+            k8s:io.kubernetes.pod.namespace: alloy
+      toPorts:
+        - ports:
+            - port: "4317"
+              protocol: TCP

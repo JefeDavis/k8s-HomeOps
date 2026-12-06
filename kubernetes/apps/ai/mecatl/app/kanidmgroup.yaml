@@ -1,0 +1,14 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: mecatl-users
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: Mecatl agent harness users
+  # Set to the group(s) that may sign in to mecatl with mecatui.
+  members:
+    - admins

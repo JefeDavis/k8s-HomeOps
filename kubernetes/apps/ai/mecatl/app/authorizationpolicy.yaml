@@ -1,0 +1,21 @@
+---
+# Only the internal Envoy gateway may reach mecatl's gRPC and HTTP ports; kubelet probes and the
+# preStop drain hook do not pass through ztunnel.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: mecatl
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mecatl
+      app.kubernetes.io/component: agent
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/gateways/sa/internal-gateway
+      to:
+        - operation:
+            ports: ["8080", "8081"]
