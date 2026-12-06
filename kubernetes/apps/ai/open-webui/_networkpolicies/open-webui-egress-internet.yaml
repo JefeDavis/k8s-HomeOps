@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: open-webui-egress-internet
+  namespace: ai
+spec:
+  description: >-
+    Open WebUI downloads its local RAG embedding model (sentence-transformers) from Hugging Face on
+    first start, and fetches URLs pasted into chats for retrieval. Kanidm OIDC
+    (egress.policy.home.arpa/auth), internal-gateway ingress, and the mesh hop to Ollama through
+    the agentgateway waypoint are covered by the cluster baselines.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: open-webui
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

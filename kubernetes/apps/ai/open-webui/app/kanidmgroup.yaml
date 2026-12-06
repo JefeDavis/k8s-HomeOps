@@ -1,0 +1,24 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: open-webui-admins
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: Open WebUI administrators
+  members:
+    - admins
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmGroup
+metadata:
+  name: open-webui-users
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  entryManagedBy: admins
+  description: Open WebUI users

@@ -1,0 +1,34 @@
+---
+# Confidential client; Open WebUI does the OIDC flow itself (Authorization Code + PKCE S256).
+# kaniop writes the credentials to open-webui-kanidm-oauth2-credentials (CLIENT_ID, CLIENT_SECRET).
+# Only members of the two groups get scopes, so everyone else is refused at Kanidm. The
+# openwebui_role claim drives Open WebUI's role management (ENABLE_OAUTH_ROLE_MANAGEMENT).
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: open-webui
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Open WebUI
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/open-webui.svg
+  origin: https://open-webui.internal.${DOMAIN}
+  redirectUrl:
+    - https://open-webui.internal.${DOMAIN}/oauth/oidc/callback
+  scopeMap:
+    - group: open-webui-admins
+      scopes: [openid, profile, email, groups]
+    - group: open-webui-users
+      scopes: [openid, profile, email, groups]
+  claimMap:
+    - name: openwebui_role
+      joinStrategy: array
+      valuesMap:
+        - group: open-webui-admins
+          values: [admin]
+        - group: open-webui-users
+          values: [user]
+  preferShortUsername: true
+  strictRedirectUrl: true
