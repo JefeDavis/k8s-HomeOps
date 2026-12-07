@@ -22,7 +22,7 @@ spec:
     image:
       registry: ghcr.io
       repository: mogenius/renovate-operator
-      tag: 7.0.0@sha256:27e71ee7f6891d00893859df8898e1e97dec7b804f55a4c1800a153b453cee9d
+      tag: 7.1.0@sha256:982f673c6ffe9dc82dee8b6f816c5af2163fff1f7429ed4220d0c4ec350bbfb1
       pullPolicy: IfNotPresent
 
     crd:
