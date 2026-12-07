@@ -36,6 +36,7 @@ spec:
           labels:
             ingress.policy.home.arpa/external-gateway: "true"
             ingress.policy.home.arpa/internal-gateway: "true"
+            egress.policy.home.arpa/ai-gateway: "true" # Assist LLM (llama.cpp integration) via ai-gateway's llm listener
         containers:
           *app :
             image:
