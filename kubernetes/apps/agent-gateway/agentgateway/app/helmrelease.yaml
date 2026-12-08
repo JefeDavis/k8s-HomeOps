@@ -42,7 +42,7 @@ spec:
       - matchExpressions:
           - key: kubernetes.io/metadata.name
             operator: In
-            values: [agent-gateway, gateways, ai, flux-system, home]
+            values: [agent-gateway, gateways, ai, download, flux-system, home]
     # Class-level proxy parameters (ClusterIP Service, hardening) for every agentgateway-class
     # Gateway, the counterpart of envoy-gateway's GatewayClass parametersRef. Lives in ./agentgatewayparameters.yaml.
     gatewayClassParametersRefs:

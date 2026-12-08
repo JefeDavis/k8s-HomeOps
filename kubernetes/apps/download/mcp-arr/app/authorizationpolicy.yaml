@@ -1,0 +1,21 @@
+---
+# mcp-arr's HTTP transport has no authentication of its own and holds the Sonarr/Radarr/Lidarr/
+# Prowlarr API keys, so the mesh identity is the gate: only the ai-gateway proxy may call it.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: mcp-arr
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-arr
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/gateways/sa/ai-gateway
+      to:
+        - operation:
+            ports:
+              - "3000"

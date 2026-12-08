@@ -10,6 +10,7 @@ resources:
   - ./chaptarr/_networkpolicies/
   - ./flaresolverr/_networkpolicies/
   - ./lidarr/_networkpolicies/
+  - ./mcp-arr/_networkpolicies/
   - ./prowlarr/_networkpolicies/
   - ./radarr/_networkpolicies/
   - ./recyclarr/_networkpolicies/
@@ -26,6 +27,7 @@ resources:
   - ./chaptarr/ks.yaml
   - ./flaresolverr/ks.yaml
   - ./lidarr/ks.yaml
+  - ./mcp-arr/ks.yaml
   - ./prowlarr/ks.yaml
   - ./radarr/ks.yaml
   - ./recyclarr/ks.yaml

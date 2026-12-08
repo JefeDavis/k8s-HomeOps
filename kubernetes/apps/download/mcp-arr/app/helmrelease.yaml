@@ -1,0 +1,127 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app mcp-arr
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: mcp-arr
+  driftDetection:
+    mode: enabled
+  values:
+    controllers:
+      main:
+        type: deployment
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          annotations:
+            logs.observability.home.arpa/format: plain
+          labels:
+            ingress.policy.home.arpa/ai-gateway: "true"
+        containers:
+          *app :
+            image:
+              repository: ghcr.io/aplaceforallmystuff/mcp-arr
+              tag: 1.9.0@sha256:f9ebc0ecf14cb89ff0a2702062d4ff8b0bf06a258e9fc9f0278acf418d9768e6
+            env:
+              TZ: ${TIMEZONE}
+              MCP_TRANSPORT: http
+              HOST: 0.0.0.0
+              PORT: &port 3000
+              MCP_PATH: /mcp
+              # Write tools (add, search, grab, import, delete) are exposed; grabs and imports still
+              # require confirmed=true. Set "true" to hide every state-changing tool.
+              ARR_READ_ONLY: "false"
+              # In-cluster *arr APIs ride the ambient mesh (ztunnel); each service is enabled by
+              # its URL + API key pair, the keys being the ones each *arr app generates for itself.
+              SONARR_URL: http://sonarr.download.svc.cluster.local:8989
+              SONARR_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: sonarr
+                    key: apiKey
+              RADARR_URL: http://radarr.download.svc.cluster.local:7878
+              RADARR_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: radarr
+                    key: apiKey
+              LIDARR_URL: http://lidarr.download.svc.cluster.local:8686
+              LIDARR_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: lidarr
+                    key: apiKey
+              PROWLARR_URL: http://prowlarr.download.svc.cluster.local:9696
+              PROWLARR_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: prowlarr
+                    key: apiKey
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 96Mi
+              limits:
+                memory: 256Mi
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: "RuntimeDefault" }
+
+    serviceAccount:
+      main:
+        automountServiceAccountToken: false
+
+    service:
+      main:
+        # Discovered by ai-gateway's virtual MCP endpoint (gateways/ai-gateway, /mcp); tools
+        # appear as starr_* and alone at /mcp/starr.
+        labels:
+          ai.home.arpa/mcp: "true"
+        annotations:
+          agentgateway.dev/mcp-target-name: starr
+        ports:
+          http:
+            port: *port
+            appProtocol: agentgateway.dev/mcp
+
+    persistence:
+      tmp:
+        type: emptyDir

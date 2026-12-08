@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app mcp-arr
+  namespace: download
+spec:
+  targetNamespace: download
+  interval: 1h
+  path: "./kubernetes/apps/download/mcp-arr/app"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: mcp-arr
+    namespace: flux-system
+  postBuild:
+    substitute:
+      APP: *app
+  wait: true
+  dependsOn:
+    - name: gateways-ai
+      namespace: gateways
+    - name: sonarr
+      namespace: download
+    - name: radarr
+      namespace: download
+    - name: lidarr
+      namespace: download
+    - name: prowlarr
+      namespace: download

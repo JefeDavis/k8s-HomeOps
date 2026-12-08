@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mcp-arr-egress-github
+  namespace: download
+spec:
+  description: >-
+    mcp-arr's TRaSH Guides tools list the guide JSON files via api.github.com and fetch them from
+    raw.githubusercontent.com over HTTPS. In-cluster calls to Sonarr/Radarr/Lidarr/Prowlarr ride
+    the ambient mesh (ztunnel); ingress comes only from ai-gateway, granted by the
+    ingress.policy.home.arpa/ai-gateway label (global policy) and the AuthorizationPolicy.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: mcp-arr
+  egress:
+    - toFQDNs:
+        - matchName: raw.githubusercontent.com
+        - matchName: api.github.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
