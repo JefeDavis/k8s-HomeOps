@@ -40,6 +40,35 @@ spec:
                         group: gateway.envoyproxy.io
                         kind: HTTPRouteFilter
                         name: forgejo-metrics-deny
+              # CSP as defense in depth for user Markdown, since CRS no longer inspects ARGS:content on
+              # Forgejo write paths (crowdsec homeops/crs-exclusions). Forgejo has no script nonces and
+              # every page carries a per-user inline window.config script plus an inline onerror, so
+              # script-src needs 'unsafe-inline' (inline handlers / javascript: URLs are NOT blocked).
+              # What it does enforce: no third-party script/object/base, no exfil via fetch/XHR/WS
+              # (connect-src 'self'), forms only to self + the Kanidm IdP, no framing by other sites.
+              # img/media allow any https: so external images in issues still render.
+              - op: add
+                path: /spec/rules/0/filters
+                value:
+                  - type: ResponseHeaderModifier
+                    responseHeaderModifier:
+                      set:
+                        - name: Content-Security-Policy
+                          value: >-
+                            default-src 'self';
+                            script-src 'self' 'unsafe-inline';
+                            style-src 'self' 'unsafe-inline';
+                            img-src 'self' data: blob: https:;
+                            media-src 'self' blob: https:;
+                            font-src 'self' data:;
+                            connect-src 'self';
+                            worker-src 'self' blob:;
+                            frame-src 'self';
+                            manifest-src 'self';
+                            object-src 'none';
+                            base-uri 'self';
+                            form-action 'self' https://auth.${DOMAIN};
+                            frame-ancestors 'self'
   values:
     image:
       rootless: true
