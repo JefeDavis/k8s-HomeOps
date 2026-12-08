@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   # prowlarr
   - ./prowlarr-egress-internet.yaml
+  - ./prowlarr-egress-qbittorrent.yaml
