@@ -172,11 +172,22 @@ spec:
               # Apps with a browser UI plus native/mobile clients: challenge the UI, but exempt the
               # API/OPDS/websocket/token paths the native clients hit directly without a browser.
               - filter: >-
-                  req.Host in ["request.${DOMAIN}", "audiobookshelf.${DOMAIN}", "home.${DOMAIN}"] &&
+                  req.Host in ["request.${DOMAIN}", "home.${DOMAIN}"] &&
                   (req.URL.Path startsWith "/api/" || req.URL.Path startsWith "/opds/" ||
                   req.URL.Path startsWith "/socket.io/" || req.URL.Path == "/auth/token")
                 apply:
                   - ExemptFromChallenge("app-api")
+              # Audiobookshelf mobile/desktop clients probe /ping and /status, log in via /login and the
+              # /auth/ OIDC + token-refresh flow, then stream over /api/, /hls/, /public/ and /socket.io/
+              # (RSS lives under /feed/). The web UI stays challenged.
+              - filter: >-
+                  req.Host == "audiobookshelf.${DOMAIN}" &&
+                  (req.URL.Path in ["/ping", "/status", "/healthcheck", "/login", "/logout", "/init"] ||
+                  req.URL.Path startsWith "/api/" || req.URL.Path startsWith "/auth/" ||
+                  req.URL.Path startsWith "/hls/" || req.URL.Path startsWith "/public/" ||
+                  req.URL.Path startsWith "/feed/" || req.URL.Path startsWith "/socket.io/")
+                apply:
+                  - ExemptFromChallenge("audiobookshelf-client")
               # The Kanidm OIDC/OAuth provider: browser auth flows plus server-to-server token/jwks
               # calls; challenging it would break SSO for every downstream app.
               - filter: req.Host == "auth.${DOMAIN}"
