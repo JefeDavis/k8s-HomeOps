@@ -6,6 +6,12 @@ radarr:
     delete_old_custom_formats: true
     quality_definition:
       type: sqp-uhd
+    # TRaSH Plex presets: IMDb ID in the folder (matches Sonarr) and the current file format.
+    media_naming:
+      folder: plex-imdb
+      movie:
+        rename: true
+        standard: plex-imdb
     quality_profiles:
       - name: HD-1080p
         trash_id: 0896c29d74de619df168d23b98104b22 # [SQP] SQP-1 (1080p)
@@ -34,10 +40,15 @@ sonarr:
     delete_old_custom_formats: true
     quality_definition:
       type: series
-    # Only the anime episode format is managed: the hand-set one used {Preferred Words}, which
-    # Sonarr v4+ dropped. Standard/daily/folder formats are left as configured in Sonarr.
+    # TRaSH Plex presets: IMDb ID in the series folder (matches Radarr) and the current episode
+    # formats. The previous hand-set anime format used {Preferred Words}, which Sonarr v4+ dropped.
     media_naming:
+      series: plex-imdb
+      season: default
       episodes:
+        rename: true
+        standard: default
+        daily: default
         anime: default
     quality_profiles:
       - name: HD-1080p
