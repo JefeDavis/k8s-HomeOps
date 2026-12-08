@@ -34,7 +34,10 @@ spec:
         cron: 0 * * * *
         jitter: 10m
       full:
-        cron: 0 3 * * *
+        # Weekly, not daily: full maintenance lists every blob, and on the NAS's
+        # single-drive MinIO that takes hours and starves backups of request
+        # slots. Quick maintenance (hourly) still compacts indexes.
+        cron: 0 3 * * 0
         jitter: 1h
   moverDefaults:
     podLabels:
