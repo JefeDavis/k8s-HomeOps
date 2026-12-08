@@ -34,6 +34,11 @@ sonarr:
     delete_old_custom_formats: true
     quality_definition:
       type: series
+    # Only the anime episode format is managed: the hand-set one used {Preferred Words}, which
+    # Sonarr v4+ dropped. Standard/daily/folder formats are left as configured in Sonarr.
+    media_naming:
+      episodes:
+        anime: default
     quality_profiles:
       - name: HD-1080p
         trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
