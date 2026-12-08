@@ -123,6 +123,9 @@ spec:
           value: >-
             crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
             crowdsecurity/appsec-crs crowdsecurity/appsec-bot-challenge
+        # Replaced by homeops/appsec-native (appsec.scenarios below) with a burst-tolerant bucket.
+        - name: DISABLE_SCENARIOS
+          value: crowdsecurity/appsec-native
       acquisitions:
         - source: appsec
           # The allowlisted home WAN IP logs a per-request "skipping WAF" info line; warning quiets the
@@ -152,12 +155,58 @@ spec:
             - crowdsecurity/appsec-bot-challenge-scoring-balanced
           labels:
             type: appsec
+      scenarios:
+        # Stock crowdsecurity/appsec-native (capacity 3, leak 30s) banned on ~4 CRS blocks in a burst,
+        # so a person retrying a few false-positive saves got a 4h ban on every host. CRS blocks
+        # still 403 every time; the ban now needs >9 in a burst or a sustained rate over 1/min,
+        # which payload sprayers hit in seconds. vpatch hits keep their own scenario (appsec-vpatch).
+        homeops-appsec-native.yaml: |
+          type: leaky
+          format: 3.0
+          name: homeops/appsec-native
+          description: "Repeated requests blocked by CrowdSec AppSec native (CRS) rules"
+          filter: "evt.Meta.log_type == 'appsec-block' && evt.Meta.rule_name startsWith 'native_rule'"
+          leakspeed: "1m"
+          capacity: 9
+          groupby: evt.Meta.source_ip
+          blackhole: 1m
+          labels:
+            service: http
+            confidence: 1
+            spoofable: 0
+            classification:
+              - attack.T1190
+            label: "Repeatedly blocked by CrowdSec AppSec"
+            behavior: "http:exploit"
+            remediation: true
+      rules:
+        homeops-crs-exclusions.yaml: |
+          name: homeops/crs-exclusions
+          description: Field-level CRS exclusions for known-safe user content
+          seclang_rules:
+            # Forgejo Markdown bodies (issue/PR/comment/wiki/release edits, task-box toggles, file
+            # editor) arrive as the `content` form field and routinely carry code, paths and shell
+            # snippets that trip CRS at our threshold of 5. Stop CRS (tag OWASP_CRS) inspecting only
+            # that field, only on POSTs to Forgejo's authenticated write paths; vpatch/generic rules
+            # still inspect it, and every other field, method, path and host keeps full CRS.
+            # One SecRule per entry. The ctl sits on the last link (CRS plugin convention) so it fires
+            # only when method, host and path all match.
+            - >-
+              SecRule REQUEST_METHOD "@streq POST"
+              "id:10001,phase:1,pass,nolog,noauditlog,chain"
+            - >-
+              SecRule SERVER_NAME "@streq git.${DOMAIN}" "t:none,t:lowercase,chain"
+            - >-
+              SecRule REQUEST_FILENAME
+              "@rx ^/[^/]+/[^/]+/(?:issues|pulls|compare|comments|wiki|releases|milestones|projects|_edit|_new|_preview)(?:/|$)"
+              "ctl:ruleRemoveTargetByTag=OWASP_CRS;ARGS:content"
       configs:
         homeops-appsec.yaml: |
           name: homeops/appsec
           default_remediation: ban
           inband_rules:
             - crowdsecurity/base-config
+            - homeops/crs-exclusions
             - crowdsecurity/vpatch-*
             - crowdsecurity/generic-*
             - crowdsecurity/crs
@@ -211,17 +260,18 @@ spec:
               - filter: req.Header.Get("Signature") contains "keyId="
                 apply:
                   - ExemptFromChallenge("signed-request")
-              # Plex also trips CRS arg scoring (the s1001 false positive); drop CRS for the Plex host.
+              # Plex also trips CRS arg scoring (the s1001 false positive); drop CRS for the Plex host. Match by the
+              # OWASP_CRS tag: ByName("crowdsecurity/crs") matches a crowdsec-<name> tag the CRS files don't carry.
               - filter: req.Host == "plex.${DOMAIN}"
                 apply:
-                  - RemoveInBandRuleByName("crowdsecurity/crs")
+                  - RemoveInBandRuleByTag("OWASP_CRS")
               # Grafana trips CRS arg/body scoring: Explore packs its query state as a URL-encoded JSON blob
               # in the `panes` arg, and /api/ds/query bodies carry PromQL/LogsQL expressions. With
               # default_remediation ban these would ban legit users cluster-wide; the host is SSO-locked to
               # grafana-users/admins, so drop CRS for it (vpatch + generic rules stay active).
               - filter: req.Host == "grafana.${DOMAIN}"
                 apply:
-                  - RemoveInBandRuleByName("crowdsecurity/crs")
+                  - RemoveInBandRuleByTag("OWASP_CRS")
       resources:
         requests:
           cpu: 100m
