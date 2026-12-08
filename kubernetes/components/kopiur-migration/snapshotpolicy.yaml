@@ -31,9 +31,13 @@ spec:
       # Every verify lists the whole bucket before it reads a file. Packing all
       # policies into one hour sent 20+ listings at MinIO at once and tripped its
       # request deadline (ServerBusy), which then failed every backup and connect.
-      # H H spreads policies across the day by name hash; parallel caps each run.
-      parallel: 2
+      # Verification is outside the repository's maxConcurrentJobs pool, and a
+      # failed verify retries for hours, so daily runs for every policy stacked
+      # up against full maintenance and starved backups (Dec 2026). H H * * H
+      # spreads policies across the week by name hash; parallel: 1 keeps each
+      # run to one listing stream.
+      parallel: 1
       schedule:
-        cron: H H * * *
+        cron: H H * * H
         timezone: America/New_York
   volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=csi-ceph-blockpool}
