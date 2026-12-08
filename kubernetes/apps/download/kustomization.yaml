@@ -14,7 +14,6 @@ resources:
   - ./prowlarr/_networkpolicies/
   - ./radarr/_networkpolicies/
   - ./recyclarr/_networkpolicies/
-  - ./shelfmark/_networkpolicies/
   - ./sonarr/_networkpolicies/
   - ./thelounge/_networkpolicies/
   - ./qbittorrent/_networkpolicies/
@@ -31,7 +30,6 @@ resources:
   - ./prowlarr/ks.yaml
   - ./radarr/ks.yaml
   - ./recyclarr/ks.yaml
-  - ./shelfmark/ks.yaml
   - ./sonarr/ks.yaml
   - ./thelounge/ks.yaml
   - ./qbittorrent/ks.yaml
