@@ -6,3 +6,4 @@ resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
   - ./pdb.yaml
+  - ./authorizationpolicy.yaml

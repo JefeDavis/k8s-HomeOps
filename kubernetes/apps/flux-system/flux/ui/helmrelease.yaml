@@ -109,3 +109,7 @@ spec:
               - op: add
                 path: /spec/template/spec/automountServiceAccountToken
                 value: false
+              # Pod-level ambient enrollment; the Flux controllers stay out of the mesh.
+              - op: add
+                path: /spec/template/metadata/labels/istio.io~1dataplane-mode
+                value: ambient

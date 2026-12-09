@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./helmrelease.yaml
   - ./pdb.yaml
+  - ./authorizationpolicy.yaml
   - ./clusterrolebinding.yaml
   - ./kanidmgroup.yaml
   - ./kanidmoauth2client.yaml

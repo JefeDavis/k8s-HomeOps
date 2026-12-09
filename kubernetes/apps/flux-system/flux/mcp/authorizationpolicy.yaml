@@ -1,0 +1,20 @@
+---
+# Reached only through ai-gateway's virtual MCP endpoint, which is the only allowed caller.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: flux-mcp
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flux-mcp
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/gateways/sa/ai-gateway
+      to:
+        - operation:
+            ports:
+              - "9090"

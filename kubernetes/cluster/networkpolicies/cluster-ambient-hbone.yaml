@@ -23,3 +23,22 @@ spec:
               protocol: TCP
     - fromCIDR:
         - 169.254.7.127/32
+specs:
+  - description: >-
+      The same HBONE allowance for pods enrolled individually (pod label
+      istio.io/dataplane-mode=ambient) in a namespace that is not ambient.
+    endpointSelector:
+      matchLabels:
+        k8s:istio.io/dataplane-mode: ambient
+    egress:
+      - toPorts:
+          - ports:
+              - port: "15008"
+                protocol: TCP
+    ingress:
+      - toPorts:
+          - ports:
+              - port: "15008"
+                protocol: TCP
+      - fromCIDR:
+          - 169.254.7.127/32

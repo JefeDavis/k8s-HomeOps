@@ -1,0 +1,19 @@
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: flux-ui
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: flux-ui
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/gateways/sa/external-gateway
+      to:
+        - operation:
+            ports:
+              - "9080"

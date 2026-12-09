@@ -49,6 +49,10 @@ spec:
               kind: Deployment
               name: flux-mcp
             patch: |
+              # Pod-level ambient enrollment; the Flux controllers stay out of the mesh.
+              - op: add
+                path: /spec/template/metadata/labels/istio.io~1dataplane-mode
+                value: ambient
               - op: add
                 path: /spec/template/spec/automountServiceAccountToken
                 value: false
