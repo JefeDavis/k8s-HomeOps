@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: grafana-egress-gravatar
+  namespace: observability
+spec:
+  description: >-
+    Allows grafana to fetch user avatar images from Gravatar (secure.gravatar.com:443), which it
+    proxies for the user menu and team/user lists.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: grafana
+  egress:
+    - toFQDNs:
+        - matchName: secure.gravatar.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

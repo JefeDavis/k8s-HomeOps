@@ -7,6 +7,7 @@ resources:
   - ./home-assistant-egress-internet.yaml
   - ./home-assistant-egress-mdns.yaml
   - ./home-assistant-egress-mqtt.yaml
+  - ./home-assistant-egress-roborock.yaml
   - ./home-assistant-ingress-mcp.yaml
   # home-assistant-mcp
   - ./home-assistant-mcp-egress-home-assistant.yaml

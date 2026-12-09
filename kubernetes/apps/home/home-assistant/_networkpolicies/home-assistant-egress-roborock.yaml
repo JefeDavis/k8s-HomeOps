@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: home-assistant-egress-roborock
+  namespace: home
+spec:
+  description: >-
+    Allows Home Assistant's Roborock integration to reach the Roborock cloud MQTT brokers
+    (mqtt-<region>.roborock.com) over MQTT/TLS on 8883 for vacuum state and commands. The REST
+    API side (443) is already covered by home-assistant-egress-internet.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: home-assistant
+  egress:
+    - toFQDNs:
+        - matchPattern: "*.roborock.com"
+      toPorts:
+        - ports:
+            - port: "8883"
+              protocol: TCP

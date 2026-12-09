@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: rook-ceph-operator-egress-rgw
+  namespace: rook-ceph
+spec:
+  description: >-
+    Allows the Rook operator to reach the ceph-rgw S3 endpoint (container port 8080) for the
+    CephObjectStore bucket health check. The receiving side is admitted by rgw-ingress.
+  endpointSelector:
+    matchLabels:
+      k8s:app: rook-ceph-operator
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: ceph-rgw
+            k8s:app.kubernetes.io/part-of: ceph-objectstore
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

@@ -13,6 +13,7 @@ spec:
         - matchName: github.com
         - matchName: pkg-containers.githubusercontent.com
         - matchName: ghcr.io
+        - matchName: gcr.io
         - matchName: mirror.gcr.io
         - matchName: code.forgejo.org
         - matchName: cr.agentgateway.dev

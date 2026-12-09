@@ -1,0 +1,7 @@
+---
+# Disable Dragonfly's phone-home release check (version.dragonflydb.io), which default-deny egress
+# drops anyway. A JSON patch appends to the app's own args instead of replacing the list, so every
+# Dragonfly must set spec.args (both current ones do).
+- op: add
+  path: /spec/args/-
+  value: --version_check=false

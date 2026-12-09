@@ -7,3 +7,7 @@ patches:
     target:
       group: dragonflydb.io
       kind: Dragonfly
+  - path: ./version-check.yaml
+    target:
+      group: dragonflydb.io
+      kind: Dragonfly

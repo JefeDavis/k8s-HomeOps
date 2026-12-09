@@ -6,6 +6,7 @@ resources:
   # rook-ceph operator
   - ./rook-ceph-egress-kube-api.yaml
   - ./rook-ceph-operator-egress-daemons.yaml
+  - ./rook-ceph-operator-egress-rgw.yaml
 
   # csi
   - ./csi-operator-egress-kube-api.yaml

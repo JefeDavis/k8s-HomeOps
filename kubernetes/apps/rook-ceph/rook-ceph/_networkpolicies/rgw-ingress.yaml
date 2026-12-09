@@ -7,9 +7,10 @@ metadata:
 spec:
   description: >-
     Allows any pod labeled egress.policy.home.arpa/rgw=true, in any namespace, to reach the rgw S3
-    endpoint (container port 8080 behind the Service's port 80). The namespace matchExpression is
-    required: without it this namespaced policy's fromEndpoints defaults to rook-ceph, so
-    cross-namespace clients (e.g. tempo in observability) would not match.
+    endpoint (container port 8080 behind the Service's port 80), plus the Rook operator for its
+    bucket health check. The namespace matchExpression is required: without it this namespaced
+    policy's fromEndpoints defaults to rook-ceph, so cross-namespace clients (e.g. tempo in
+    observability) would not match.
   ingress:
     - fromEndpoints:
         - matchLabels:
@@ -17,6 +18,14 @@ spec:
           matchExpressions:
             - key: k8s:io.kubernetes.pod.namespace
               operator: Exists
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # The Rook operator's CephObjectStore bucket health check (see rook-ceph-operator-egress-rgw).
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: rook-ceph-operator
       toPorts:
         - ports:
             - port: "8080"
