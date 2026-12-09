@@ -270,13 +270,13 @@ The posture is **per-direction default-deny**. A pod can reach nothing and be re
 unless a policy allows it. Policies are **additive allow-lists**, authored as `CiliumNetworkPolicy`
 in the app's `_networkpolicies/` dir.
 
-**Already granted cluster-wide — do NOT re-author these per app** (`kubernetes/apps/_global/networkpolicies/`):
+**Already granted cluster-wide — do NOT re-author these per app** (`kubernetes/cluster/networkpolicies/`):
 
-- **DNS** (`allow-dns`) — every pod may resolve kube-dns.
-- **Ambient mesh** (`allow-ambient`) — HBONE `15008` + node-local probe, for namespaces labeled
+- **DNS** (`cluster-egress-dns`) — every pod may resolve kube-dns.
+- **Ambient mesh** (`cluster-ambient-hbone`) — HBONE `15008` + node-local probe, for namespaces labeled
   `istio.io/dataplane-mode: ambient`. **In-cluster service-to-service talk rides the mesh (ztunnel)
   and needs no per-app CNI policy.**
-- **Gateway ingress** (`allow-ingress-{internal,external}-gateway`) — granted by the opt-in **label**
+- **Gateway ingress** (`cluster-ingress-{internal,external}-gateway`) — granted by the opt-in **label**
   (§5), not a per-app policy.
 
 So you only write a per-app policy when the app talks to something the baselines don't cover:
@@ -287,7 +287,7 @@ So you only write a per-app policy when the app talks to something the baselines
   needs an explicit `toEndpoints` egress because the talk is direct, not tunneled.
 
 Naming: `<app>-<direction>-<target>`. Selector uses the `k8s:` prefix form. Example (egress to the
-internet on 80/443):
+internet on 443 only; do not open 80 unless a flow genuinely needs plain HTTP):
 
 ```yaml
 ---
@@ -307,7 +307,6 @@ spec:
       toPorts:
         - ports:
             - { port: "443", protocol: TCP }
-            - { port: "80", protocol: TCP }
 ```
 
 Then create `_networkpolicies/kustomization.yaml` listing each policy file, and **wire it into the
@@ -496,7 +495,7 @@ for a quick kustomize-only check. Commit via the normal git workflow once valida
 - [ ] Hardening baseline (§3) complete: requests+mem-limit / no CPU limit, SA automount off ×2,
       full restricted securityContext, readOnlyRootFilesystem + tmp.
 - [ ] `_networkpolicies/` written for every out-of-mesh / external flow and **listed in the parent
-      Pre-Flux block**; no policy duplicates a `_global` baseline.
+      Pre-Flux block**; no policy duplicates a cluster baseline.
 - [ ] Ingress (if any): gateway label + `service` + `HTTPRoute` to the right ListenerSet; external
       exposure WAF-reviewed.
 - [ ] Storage/backup wired (kopiur component + substitutions + dependsOn) if it has a config PVC;
