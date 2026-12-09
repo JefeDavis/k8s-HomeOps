@@ -1,0 +1,102 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app cliproxyapi
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: *app
+  driftDetection:
+    mode: enabled
+  values:
+    controllers:
+      main:
+        type: deployment
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            ingress.policy.home.arpa/ai-gateway: "true"
+        containers:
+          *app :
+            image:
+              repository: docker.io/eceasy/cli-proxy-api
+              tag: v8.1.18@sha256:070b9b60b93edfb691a80b00335fda5822afd08e99cff5c26bdc36640d745f41
+            command:
+              - /CLIProxyAPI/CLIProxyAPI
+            args:
+              - --config
+              - /etc/cliproxyapi/config.yaml
+              - --local-model
+            env:
+              HOME: /data
+              TZ: ${TIMEZONE}
+            ports:
+              - name: http
+                containerPort: &port 8317
+                protocol: TCP
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: *port
+                  periodSeconds: 30
+              readiness:
+                <<: *probe
+                spec:
+                  tcpSocket:
+                    port: *port
+                  periodSeconds: 10
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: "RuntimeDefault" }
+
+    serviceAccount:
+      main:
+        automountServiceAccountToken: false
+
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: *port
+
+    persistence:
+      auth:
+        existingClaim: ${KOPIUR_CLAIM}
+        globalMounts:
+          - path: /data/.cli-proxy-api
+      config:
+        type: configMap
+        name: cliproxyapi-config
+        globalMounts:
+          - path: /etc/cliproxyapi
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

@@ -1,0 +1,42 @@
+---
+# ChatGPT plan models served by cliproxyapi (Codex login). Clients call `chatgpt/<model>`; the
+# prefix is stripped before the request reaches cliproxyapi.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: chatgpt-gpt-6-2-astra
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+      namespace: gateways
+      sectionName: llm
+  provider: OpenAI
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: "chatgpt/gpt-6.2-astra"
+  policies:
+    transformations:
+      - field: model
+        expression: llmRequest.model.stripPrefix("chatgpt/")
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: chatgpt-gpt-6-luna
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ai-gateway
+      namespace: gateways
+      sectionName: llm
+  provider: OpenAI
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: "chatgpt/gpt-6-luna"
+  policies:
+    transformations:
+      - field: model
+        expression: llmRequest.model.stripPrefix("chatgpt/")

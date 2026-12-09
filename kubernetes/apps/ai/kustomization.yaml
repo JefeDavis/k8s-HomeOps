@@ -5,11 +5,13 @@ kind: Kustomization
 resources:
   # Pre Flux-Kustomizations
   - ./namespace.yaml
+  - ./cliproxyapi/_networkpolicies
   - ./kubesearch-mcp/_networkpolicies
   - ./mecatl/_networkpolicies
   - ./ollama/_networkpolicies
   - ./open-webui/_networkpolicies
   # Flux-Kustomizations
+  - ./cliproxyapi/ks.yaml
   - ./kubesearch-mcp/ks.yaml
   - ./mecatl/ks.yaml
   - ./ollama/ks.yaml

@@ -1,0 +1,19 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cliproxyapi-egress-internet
+  namespace: ai
+spec:
+  description: >-
+    cliproxyapi refreshes its ChatGPT (Codex) OAuth token at auth.openai.com and forwards model
+    requests to the ChatGPT backend over HTTPS.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: cliproxyapi
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

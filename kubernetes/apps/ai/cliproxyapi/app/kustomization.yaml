@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./ocirepo.yaml
+  - ./helmrelease.yaml
+  - ./agentgateway.yaml
+  - ./authorizationpolicy.yaml
+configMapGenerator:
+  - name: cliproxyapi-config
+    files:
+      - config.yaml=./resources/config.yaml
+generatorOptions:
+  disableNameSuffixHash: true

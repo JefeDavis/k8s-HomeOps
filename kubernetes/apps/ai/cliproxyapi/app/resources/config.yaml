@@ -1,0 +1,28 @@
+# No `access` block: client auth is off, and the Istio AuthorizationPolicy admits only ai-gateway.
+config-version: 8
+server:
+  host: 0.0.0.0
+  port: 8317
+  discovery:
+    enabled: false
+management:
+  allow-remote: false
+  secret-key: ""
+  disable-control-panel: true
+oauth:
+  auth-dir: /data/.cli-proxy-api
+routing:
+  retry:
+    request-retry: 2
+models:
+  catalog: ""
+  codex-catalog: ""
+  devin-catalog: ""
+requests:
+  payload:
+    filter:
+      - models:
+          - name: "*"
+            protocol: "codex"
+        params:
+          - temperature

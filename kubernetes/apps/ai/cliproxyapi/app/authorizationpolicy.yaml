@@ -1,0 +1,21 @@
+---
+# cliproxyapi runs with client auth off, so the mesh identity is the gate: only the ai-gateway
+# proxy may call it.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: cliproxyapi
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cliproxyapi
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/gateways/sa/ai-gateway
+      to:
+        - operation:
+            ports:
+              - "8317"
