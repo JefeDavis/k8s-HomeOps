@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mecatl-egress-internet
+  namespace: ai
+spec:
+  description: >-
+    mecatl's WebFetch tool fetches arbitrary HTTPS URLs, and WebSearch calls the Exa MCP endpoint
+    (mcp.exa.ai). Model calls to ai-gateway are covered by the cluster baseline
+    (egress.policy.home.arpa/ai-gateway).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: mecatl
+      k8s:app.kubernetes.io/component: agent
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

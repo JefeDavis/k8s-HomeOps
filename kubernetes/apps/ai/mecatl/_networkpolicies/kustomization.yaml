@@ -3,5 +3,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./mecatl-egress-internet.yaml
   - ./mecatl-egress-kube-api.yaml
   - ./mecatl-egress-traces.yaml
