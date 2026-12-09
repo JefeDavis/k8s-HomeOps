@@ -416,32 +416,32 @@ backend = "aqua:kubernetes/kubernetes/kubectl"
 specifiers = ["1.37.4"]
 
 [tools."aqua:kubernetes/kubernetes/kubectl"."platforms.linux-arm64"]
-checksum = "sha256:fcc16f63186659d9722014b7e02d5fdd2d4e669cb8c0ab66365d7d3b8ba03509"
-url = "https://dl.k8s.io/v1.37.2/bin/linux/arm64/kubectl"
+checksum = "sha256:266da77a984d697e61062c7e37ddfee81b95804913ea7e564a9188a04784d871"
+url = "https://dl.k8s.io/v1.37.4/bin/linux/arm64/kubectl"
 
 [tools."aqua:kubernetes/kubernetes/kubectl"."platforms.linux-arm64-musl"]
-checksum = "sha256:fcc16f63186659d9722014b7e02d5fdd2d4e669cb8c0ab66365d7d3b8ba03509"
-url = "https://dl.k8s.io/v1.37.2/bin/linux/arm64/kubectl"
+checksum = "sha256:266da77a984d697e61062c7e37ddfee81b95804913ea7e564a9188a04784d871"
+url = "https://dl.k8s.io/v1.37.4/bin/linux/arm64/kubectl"
 
 [tools."aqua:kubernetes/kubernetes/kubectl"."platforms.linux-x64"]
-checksum = "sha256:c04487523e7aa7d1493f7808174c899db93d7a9cf57531420cd76b9bd415f8f4"
-url = "https://dl.k8s.io/v1.37.2/bin/linux/amd64/kubectl"
+checksum = "sha256:dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8"
+url = "https://dl.k8s.io/v1.37.4/bin/linux/amd64/kubectl"
 
 [tools."aqua:kubernetes/kubernetes/kubectl"."platforms.linux-x64-musl"]
-checksum = "sha256:c04487523e7aa7d1493f7808174c899db93d7a9cf57531420cd76b9bd415f8f4"
-url = "https://dl.k8s.io/v1.37.2/bin/linux/amd64/kubectl"
+checksum = "sha256:dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8"
+url = "https://dl.k8s.io/v1.37.4/bin/linux/amd64/kubectl"
 
 [tools."aqua:kubernetes/kubernetes/kubectl"."platforms.macos-arm64"]
-checksum = "sha256:55701af0d51815ee335f240e48acf0959c3c23017ed3fa816e880c4a92bae581"
-url = "https://dl.k8s.io/v1.37.2/bin/darwin/arm64/kubectl"
+checksum = "sha256:8d1fa50cc2f7d4bce004a0fd91c3e4d25cb4f8af4ba72c0ca2f6087c594b4e70"
+url = "https://dl.k8s.io/v1.37.4/bin/darwin/arm64/kubectl"
 
 [tools."aqua:kubernetes/kubernetes/kubectl"."platforms.macos-x64"]
-checksum = "sha256:88379aff5c8111de6be0a394adffba2819e44cde269f3ab23cef76de1a48eaa8"
-url = "https://dl.k8s.io/v1.37.2/bin/darwin/amd64/kubectl"
+checksum = "sha256:c05ca5243893c412800aae8f5fbec76408775bc4df5bff20c0d174cc8a51f410"
+url = "https://dl.k8s.io/v1.37.4/bin/darwin/amd64/kubectl"
 
 [tools."aqua:kubernetes/kubernetes/kubectl"."platforms.windows-x64"]
-checksum = "sha256:1691938f7de0e931969f9968c3601cf32d6b0d573573afb4ce471f3d28f51984"
-url = "https://dl.k8s.io/v1.37.2/bin/windows/amd64/kubectl.exe"
+checksum = "sha256:f167b827e2592ab050128d6d73c6d369fad6e6092b89c27ef1c48b923688acee"
+url = "https://dl.k8s.io/v1.37.4/bin/windows/amd64/kubectl.exe"
 
 [[tools."aqua:mikefarah/yq"]]
 version = "4.54.3"
@@ -898,6 +898,53 @@ checksum_source = "mise-versions"
 url = "https://github.com/mitsuhiko/minijinja/releases/download/3.1.0/minijinja-cli-x86_64-pc-windows-msvc.zip"
 url_api = "https://api.github.com/repos/mitsuhiko/minijinja/releases/assets/721736790"
 
+[[tools."github:perfectra1n/fjo"]]
+version = "0.3.3"
+backend = "github:perfectra1n/fjo"
+specifiers = ["latest"]
+
+[tools."github:perfectra1n/fjo"."platforms.linux-arm64"]
+checksum = "sha256:17c94af009c5f093e6f26f210e0d2c3beea1208392a06c5258e5b795393d21d5"
+checksum_source = "mise-versions"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256596"
+
+[tools."github:perfectra1n/fjo"."platforms.linux-arm64-musl"]
+checksum = "sha256:d97dfdd25c51ee0f3c8991f840949fc424c3a855e0382ab497bad79096dfcac1"
+checksum_source = "mise-versions"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256597"
+
+[tools."github:perfectra1n/fjo"."platforms.linux-x64"]
+checksum = "sha256:f6c008ba48b15c1d937366118471ee4ba0c5b9375eb7bce56390458b255e45f4"
+checksum_source = "mise-versions"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256601"
+
+[tools."github:perfectra1n/fjo"."platforms.linux-x64-musl"]
+checksum = "sha256:2c9bb307e6e0304c7c93a07156dd7601addfd1c08dad9cf44f82a2867e62a678"
+checksum_source = "mise-versions"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256587"
+
+[tools."github:perfectra1n/fjo"."platforms.macos-arm64"]
+checksum = "sha256:0b5da7dbba5693bd58697e52a59475e36985546f613276341e088c3ac54c082b"
+checksum_source = "mise-versions"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256600"
+
+[tools."github:perfectra1n/fjo"."platforms.macos-x64"]
+checksum = "sha256:8fcad328d649fc6b6220ffe1366706d551cd11ab5083da0f166b9b19afd29340"
+checksum_source = "mise-versions"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256588"
+
+[tools."github:perfectra1n/fjo"."platforms.windows-x64"]
+checksum = "sha256:294a51a0ed30a353eb5706d841005043c22ba668cb45db65b4338162587a5d20"
+checksum_source = "mise-versions"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256593"
+
 [[tools.kyverno]]
 version = "1.20.0"
 backend = "aqua:kyverno/kyverno"
@@ -944,3 +991,50 @@ checksum = "sha256:8f90ecd540b87252eb6d43702bdf2543f7fd026043b4b28de4540338cf247
 url = "https://github.com/kyverno/kyverno/releases/download/v1.20.0/kyverno-cli_v1.20.0_windows_x86_64.zip"
 url_api = "https://api.github.com/repos/kyverno/kyverno/releases/assets/736106668"
 provenance = "cosign"
+
+[[tools.mc]]
+version = "RELEASE.2025-08-13T08-35-41Z"
+backend = "aqua:minio/mc"
+specifiers = ["latest"]
+
+[tools.mc."platforms.linux-arm64"]
+checksum = "sha256:14c8c9616cfce4636add161304353244e8de383b2e2752c0e9dad01d4c27c12c"
+url = "https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.linux-arm64.RELEASE.2025-08-13T08-35-41Z"
+url_api = "https://api.github.com/repos/minio/mc/releases/assets/401741340"
+provenance = "minisign"
+
+[tools.mc."platforms.linux-arm64-musl"]
+checksum = "sha256:14c8c9616cfce4636add161304353244e8de383b2e2752c0e9dad01d4c27c12c"
+url = "https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.linux-arm64.RELEASE.2025-08-13T08-35-41Z"
+url_api = "https://api.github.com/repos/minio/mc/releases/assets/401741340"
+provenance = "minisign"
+
+[tools.mc."platforms.linux-x64"]
+checksum = "sha256:01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891"
+url = "https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.linux-amd64.RELEASE.2025-08-13T08-35-41Z"
+url_api = "https://api.github.com/repos/minio/mc/releases/assets/401741332"
+provenance = "minisign"
+
+[tools.mc."platforms.linux-x64-musl"]
+checksum = "sha256:01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891"
+url = "https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.linux-amd64.RELEASE.2025-08-13T08-35-41Z"
+url_api = "https://api.github.com/repos/minio/mc/releases/assets/401741332"
+provenance = "minisign"
+
+[tools.mc."platforms.macos-arm64"]
+checksum = "sha256:a877fd0c183409da9f20f9d6e1811987298bbbca1aa03428eebdffba79fb9445"
+url = "https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.darwin-arm64.RELEASE.2025-08-13T08-35-41Z"
+url_api = "https://api.github.com/repos/minio/mc/releases/assets/401741324"
+provenance = "minisign"
+
+[tools.mc."platforms.macos-x64"]
+checksum = "sha256:2862c79cce11b09be9a8911a279b2e9465bebf74b9f01abca9c348a0d795f0cb"
+url = "https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.darwin-amd64.RELEASE.2025-08-13T08-35-41Z"
+url_api = "https://api.github.com/repos/minio/mc/releases/assets/401741317"
+provenance = "minisign"
+
+[tools.mc."platforms.windows-x64"]
+checksum = "sha256:c8db13ebeda31497f354c0e950809db0ae9b2a2a69b8afee68c128c37300c157"
+url = "https://github.com/minio/mc/releases/download/RELEASE.2025-08-13T08-35-41Z/mc.windows-amd64.RELEASE.2025-08-13T08-35-41Z.exe"
+url_api = "https://api.github.com/repos/minio/mc/releases/assets/401741359"
+provenance = "minisign"

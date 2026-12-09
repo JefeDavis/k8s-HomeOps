@@ -26,6 +26,8 @@ gh = "latest"
 gcloud = "latest"
 flux2 = "latest"
 kyverno = "latest"
+mc = "latest"
+"github:perfectra1n/fjo" = "latest"
 
 [env]
 SOPS_AGE_KEY_FILE = "$HOME/.config/sops/age/keys.txt"
