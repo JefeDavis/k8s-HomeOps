@@ -189,12 +189,15 @@ spec:
                 app.kubernetes.io/instance: prometheus
         retention: 30d
         retentionSize: 40GiB
+        # Dec 2026: 7d p95 3.1Gi, peak 3.8Gi against a 4Gi limit (head series growth from Alloy
+        # remote_write). Prometheus 3.x derives GOMEMLIMIT from the cgroup limit (auto-gomemlimit,
+        # 0.9 ratio), so raising the limit also raises the GC target; no env needed.
         resources:
           requests:
             cpu: 150m
-            memory: 2Gi
+            memory: 3584Mi
           limits:
-            memory: 4Gi
+            memory: 6Gi
         storageSpec:
           volumeClaimTemplate:
             spec:
