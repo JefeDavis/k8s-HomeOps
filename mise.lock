@@ -97,51 +97,51 @@ url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-windows
 url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009805"
 
 [[tools."aqua:derailed/k9s"]]
-version = "0.51.0"
+version = "0.60.0"
 backend = "aqua:derailed/k9s"
 specifiers = ["latest"]
 
 [tools."aqua:derailed/k9s"."platforms.linux-arm64"]
-checksum = "sha256:3ee05c82e5f9198928a4e86133608ba6a2c10a2244d6a7789e820f78319d640c"
+checksum = "sha256:02f77292730706f30448a7ed30024558505b889a8d04d0a33fbb89ee9a1d3acc"
 checksum_source = "mise-versions"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/440226045"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831074"
 
 [tools."aqua:derailed/k9s"."platforms.linux-arm64-musl"]
-checksum = "sha256:3ee05c82e5f9198928a4e86133608ba6a2c10a2244d6a7789e820f78319d640c"
+checksum = "sha256:02f77292730706f30448a7ed30024558505b889a8d04d0a33fbb89ee9a1d3acc"
 checksum_source = "mise-versions"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/440226045"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831074"
 
 [tools."aqua:derailed/k9s"."platforms.linux-x64"]
-checksum = "sha256:c3752ad51a5a4015a113819c4eeb6e55a4d0e4b8e652494797532f6fc8161dd7"
+checksum = "sha256:5a85507b091a02d5891c90c2265d94f3ceb87b37bd9104f463fb919e7d71c53d"
 checksum_source = "mise-versions"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/440224321"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831085"
 
 [tools."aqua:derailed/k9s"."platforms.linux-x64-musl"]
-checksum = "sha256:c3752ad51a5a4015a113819c4eeb6e55a4d0e4b8e652494797532f6fc8161dd7"
+checksum = "sha256:5a85507b091a02d5891c90c2265d94f3ceb87b37bd9104f463fb919e7d71c53d"
 checksum_source = "mise-versions"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/440224321"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831085"
 
 [tools."aqua:derailed/k9s"."platforms.macos-arm64"]
-checksum = "sha256:9b8c0e8f461e5d33aeee43a67f5ef4aff646a008a786887b8266cbb153c610cc"
+checksum = "sha256:5a4c07e8c3192791ff0a84b1a61741ae3991830bf01b5d4753d0427af147a3ed"
 checksum_source = "mise-versions"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/440224326"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831091"
 
 [tools."aqua:derailed/k9s"."platforms.macos-x64"]
-checksum = "sha256:7e8802c57c45a0cd389e8fc38472243fe4cf48d8ad5957e189ce370e19e5eda0"
+checksum = "sha256:2bce2cb1104d65a6d20ad96c336183b2d4f5f94664c751f5f95d946f650f4140"
 checksum_source = "mise-versions"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/440224322"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831080"
 
 [tools."aqua:derailed/k9s"."platforms.windows-x64"]
-checksum = "sha256:bba299f1877913979831543a008f2e104995d2ea4ac8f23d7f49c0444857d973"
+checksum = "sha256:054cf1ccfb98971d7518ebe35006b1f61cf3e08cab16a7f82ee69d2cff01e226"
 checksum_source = "mise-versions"
-url = "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Windows_amd64.zip"
-url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/440224317"
+url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Windows_amd64.zip"
+url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831083"
 
 [[tools."aqua:evilmartians/lefthook"]]
 version = "2.3.2"
