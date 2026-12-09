@@ -19,14 +19,10 @@ spec:
     # Models come from ai-gateway's OpenAI-compatible endpoint (Responses API). Mecatl's built-in
     # openai provider is pointed at it; the gateway needs no key, but the provider wants one set.
     defaultProvider: openai
-    model: ollama/llama3.2
-    # yolo for testing: tools run with no checker. auto + guardrails failed closed on every tool
-    # call because llama3.2 (3B) cannot reliably produce the checker's structured verdict.
-    # Sessions have no shell or files, so tools are limited to web, MCP and delegation.
-    # Return to auto (guardrails.model) once a capable model is behind ai-gateway.
-    permissionMode: yolo
+    model: anthropic/claude-opus-5-5
+    permissionMode: auto
     guardrails:
-      disabled: true
+      model: anthropic/claude-haiku-5-5
     extraEnv:
       - name: OPENAI_API_KEY
         value: none
