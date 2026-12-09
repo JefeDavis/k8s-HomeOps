@@ -31,16 +31,17 @@ spec:
           type: RuntimeDefault
       env:
         - name: GOMEMLIMIT
-          value: "604MiB" # 90% of the limit
+          value: "920MiB" # 90% of the limit
       # Memory-only limit: bound the hard cap, leave CPU burstable.
       # Sized from 13d of cAdvisor data: RSS p95 423Mi, ~150Mi intra-scrape merge/query spikes,
-      # OOMKilled 3x at 512Mi. limit = (p95 + spike) x 1.15.
+      # OOMKilled 3x at 512Mi. Still OOMKilled at 672Mi (Dec 2026: 7d p95 500Mi, peaks at the limit
+      # during merges), so give merges real headroom above GOMEMLIMIT.
       resources:
         requests:
           cpu: 25m
-          memory: 432Mi
+          memory: 512Mi
         limits:
-          memory: 672Mi
+          memory: 1Gi
       # Expose /metrics to the Prometheus-Operator scrape path (alloy-metrics scrapes ServiceMonitors).
       serviceMonitor:
         enabled: true

@@ -71,12 +71,14 @@ spec:
               capabilities:
                 drop: ["ALL"]
             # Sized from 13d of cAdvisor data: RSS p95 475Mi, max 485Mi (OOMKilled at 512Mi).
+            # Still OOMKilled at 576Mi (Dec 2026: 7d p95 552Mi, peak 562Mi) with the heap pinned at
+            # 256Mi, so the growth is off-heap; give it ~200Mi above the observed peak.
             resources:
               requests:
                 cpu: 10m
-                memory: 480Mi
-              limits:
                 memory: 576Mi
+              limits:
+                memory: 768Mi
         podDisruptionBudget:
           maxUnavailable: 1
 

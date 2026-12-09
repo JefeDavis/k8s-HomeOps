@@ -71,12 +71,14 @@ spec:
             memory: 1Gi
           limits:
             memory: 2Gi
+        # OOMKilled at 1Gi (Dec 2026: 7d p95 999Mi, peak 1018Mi); the dashboard + prometheus
+        # modules sit at the old limit, so double it and request what it actually uses.
         mgr:
           requests:
             cpu: 100m
-            memory: 512Mi
-          limits:
             memory: 1Gi
+          limits:
+            memory: 2Gi
         mgr-sidecar:
           requests:
             cpu: 50m

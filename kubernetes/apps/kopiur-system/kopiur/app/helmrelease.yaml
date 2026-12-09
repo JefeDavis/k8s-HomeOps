@@ -79,12 +79,16 @@ spec:
     installScope: cluster
     ui:
       enabled: true
+      # Rust binary: no GC to cap (no GOMEMLIMIT analogue); the chart already sets glibc
+      # MALLOC_ARENA_MAX=2. OOMKilled at 128Mi (7d p95 126Mi, peak = limit) while browsing
+      # snapshots: one manifest can be up to limits.maxManifestBytes (64Mi) and each identity may run
+      # 4 execs, so leave room for a large manifest decode on top of the ~60Mi idle baseline.
       resources:
         requests:
           cpu: 10m
-          memory: 96Mi
-        limits:
           memory: 128Mi
+        limits:
+          memory: 384Mi
       serviceAccount:
         automount: false
       podLabels:
