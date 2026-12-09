@@ -17,6 +17,7 @@ spec:
         cpu: 15m
         memory: 384Mi
       limits:
+        cpu: null
         memory: 512Mi
     tolerations:
       - key: CriticalAddonsOnly
