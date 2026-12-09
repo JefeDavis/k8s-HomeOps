@@ -129,8 +129,10 @@ spec:
   httpRoute:
     metadata:
       annotations:
+        # Probe the unauthenticated health endpoint; / redirects to /login, doubling the round trip.
         gatus.home-operations.com/endpoint: |-
           name: grafana
+          path: /api/health
     spec:
       hostnames:
         - grafana.${DOMAIN}

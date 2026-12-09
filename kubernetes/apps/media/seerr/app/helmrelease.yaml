@@ -98,6 +98,9 @@ spec:
         annotations:
           hajimari.io/enable: "true"
           hajimari.io/icon: "mdi:play-network"
+          # Unauthenticated status endpoint; / redirects to /login, doubling the round trip.
+          gatus.home-operations.com/endpoint: |-
+            path: /api/v1/status
         parentRefs:
           - kind: ListenerSet
             name: external
