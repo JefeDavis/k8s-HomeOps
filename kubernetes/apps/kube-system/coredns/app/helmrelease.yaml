@@ -149,5 +149,3 @@ spec:
               - op: add
                 path: /spec/template/spec/containers/0/args/-
                 value: -log-format=json
-              - op: remove
-                path: /spec/template/spec/containers/0/resources/limits/cpu
