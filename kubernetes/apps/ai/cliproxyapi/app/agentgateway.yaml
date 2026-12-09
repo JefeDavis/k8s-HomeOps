@@ -1,4 +1,8 @@
 ---
+# Claude models served by cliproxyapi (Claude login). Clients call `anthropic/<model>`; the prefix
+# is stripped before the request reaches cliproxyapi. provider is OpenAI, not Anthropic: agentgateway
+# cannot convert Responses requests (mecatl) to the Anthropic provider, while cliproxyapi translates
+# both /v1/responses and /v1/chat/completions to Claude itself, so the gateway just passes them through.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
@@ -10,7 +14,7 @@ spec:
       name: ai-gateway
       namespace: gateways
       sectionName: llm
-  provider: Anthropic
+  provider: OpenAI
   baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
   match:
     model: "anthropic/claude-opus-5-5"
@@ -30,7 +34,7 @@ spec:
       name: ai-gateway
       namespace: gateways
       sectionName: llm
-  provider: Anthropic
+  provider: OpenAI
   baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
   match:
     model: "anthropic/claude-sonnet-5-5"
@@ -50,7 +54,7 @@ spec:
       name: ai-gateway
       namespace: gateways
       sectionName: llm
-  provider: Anthropic
+  provider: OpenAI
   baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
   match:
     model: "anthropic/claude-haiku-5-5"
