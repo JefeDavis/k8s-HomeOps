@@ -28,6 +28,9 @@ spec:
         - name: GOMEMLIMIT
           value: 2700MiB
 
+    secret:
+      existingSecret: konflate-secret
+
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
     podLabels:

@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
+  - ./secret-konflate.sops.yaml
   - ./service-mcp.yaml
   - ./authorizationpolicy.yaml
   - ./securitypolicy.yaml

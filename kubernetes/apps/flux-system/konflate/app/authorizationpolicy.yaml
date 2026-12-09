@@ -14,6 +14,8 @@ spec:
             principals:
               - cluster.local/ns/gateways/sa/internal-gateway
               - cluster.local/ns/gateways/sa/ai-gateway
+              # Forgejo delivers PR/status webhooks to the in-cluster Service, bypassing the gateway's OIDC.
+              - cluster.local/ns/dev/sa/forgejo
       to:
         - operation:
             ports: ["8080"]
