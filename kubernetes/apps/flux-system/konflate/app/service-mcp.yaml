@@ -1,0 +1,20 @@
+---
+# A Service of its own for ai-gateway's virtual MCP discovery: the chart's Service carries no
+# labels/annotations, and appProtocol on it would also change how the internal gateway talks to the UI.
+apiVersion: v1
+kind: Service
+metadata:
+  name: konflate-mcp
+  labels:
+    ai.home.arpa/mcp: "true"
+  annotations:
+    agentgateway.dev/mcp-target-name: konflate
+spec:
+  selector:
+    app.kubernetes.io/name: konflate
+    app.kubernetes.io/instance: konflate
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      appProtocol: agentgateway.dev/mcp

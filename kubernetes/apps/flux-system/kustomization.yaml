@@ -6,6 +6,8 @@ resources:
   # Pre Flux-Kustomizations
   - ./namespace.yaml
   - ./flux/_networkpolicies/
+  - ./konflate/_networkpolicies/
   # Flux-Kustomizations
   - ./flux/ks.yaml
+  - ./konflate/ks.yaml
   - ./artifactgenerator.yaml

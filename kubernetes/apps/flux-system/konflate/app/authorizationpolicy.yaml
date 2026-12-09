@@ -1,0 +1,26 @@
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: konflate
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: konflate
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/gateways/sa/internal-gateway
+              - cluster.local/ns/gateways/sa/ai-gateway
+      to:
+        - operation:
+            ports: ["8080"]
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/alloy/sa/alloy-metrics
+      to:
+        - operation:
+            ports: ["8081"]

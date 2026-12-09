@@ -1,0 +1,29 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: konflate
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: konflate
+  origin: https://konflate.internal.${DOMAIN}
+  redirectUrl:
+    - https://konflate.internal.${DOMAIN}/oauth2/callback
+  # Same audience as the Flux UI: konflate shows what PRs will do to the cluster.
+  scopeMap:
+    - group: flux-admins
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: access
+      joinStrategy: array
+      valuesMap:
+        - group: flux-admins
+          values:
+            - konflate
+  preferShortUsername: true
+  strictRedirectUrl: true
+  secretKeyAliases:
+    clientSecret:
+      - client-secret

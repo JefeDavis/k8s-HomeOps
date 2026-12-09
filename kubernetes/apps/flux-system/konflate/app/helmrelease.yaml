@@ -1,0 +1,67 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: konflate
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: konflate
+  driftDetection:
+    mode: enabled
+  values:
+    config:
+      repo: forgejo://git.${DOMAIN}/jefe/k8s-HomeOps
+      # Render with what this cluster serves, so version/API-gated charts match in-cluster output.
+      kubeVersion: "{{ .Capabilities.KubeVersion.Version }}"
+      helmApiVersions: '{{ join "," .Capabilities.APIVersions }}'
+      refreshInterval: 5m
+      rerenderInterval: 24h
+      mcp: true
+      verifyImages: true
+      publicUrl: https://konflate.internal.${DOMAIN}
+      # A full flate render of this repo peaks around 2.6Gi; one diff at a time keeps it in the limit.
+      maxDiffConcurrency: 1
+      extraEnv:
+        - name: GOMEMLIMIT
+          value: 2700MiB
+
+    deploymentAnnotations:
+      reloader.stakater.com/auto: "true"
+    podLabels:
+      istio.io/dataplane-mode: ambient
+      ingress.policy.home.arpa/internal-gateway: "true"
+      ingress.policy.home.arpa/ai-gateway: "true"
+
+    serviceAccount:
+      automount: false
+
+    resources:
+      requests:
+        cpu: 50m
+        memory: 1Gi
+      limits:
+        memory: 3Gi
+
+    persistence:
+      enabled: true
+      storageClass: ceph-block
+      size: 5Gi
+
+    httpRoute:
+      enabled: true
+      annotations:
+        gatus.home-operations.com/endpoint: |-
+          name: konflate
+      parentRefs:
+        - kind: ListenerSet
+          name: internal
+          namespace: gateways
+      hostnames:
+        - konflate.internal.${DOMAIN}
+
+    monitoring:
+      serviceMonitor:
+        enabled: true

@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: konflate-egress-internet
+  namespace: flux-system
+spec:
+  description: >-
+    konflate reads PRs from Forgejo (git.${DOMAIN}, which resolves to Cloudflare) and renders them
+    with flate, which pulls every Helm chart, OCI artifact and git source the repo references, and
+    checks that newly referenced images exist in their registries.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: konflate
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
