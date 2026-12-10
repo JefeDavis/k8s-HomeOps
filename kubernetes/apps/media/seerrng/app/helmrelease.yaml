@@ -27,7 +27,7 @@ spec:
           *app :
             image:
               repository: ghcr.io/snapetech-org/seerrng
-              tag: v3.72.51@sha256:94dc10fd304a8d7d7bccd6953082837c5f604631c5ba03d7ca578c8ff992328f
+              tag: v3.72.52@sha256:9b9062325ab9ef8be59c34d5e9a2ad420c945baba9968e3cf96e9777a52e2979
             env:
               TZ: ${TIMEZONE}
               LOG_LEVEL: info
