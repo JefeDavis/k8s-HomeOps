@@ -632,50 +632,51 @@ url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/7869441
 provenance = "cosign"
 
 [[tools.flux2]]
-version = "2.10.1"
+version = "2.10.2"
 backend = "aqua:fluxcd/flux2"
 specifiers = ["latest"]
 
 [tools.flux2."platforms.linux-arm64"]
-checksum = "sha256:da18ddb25c9614405d9e2f13ad014fd660bfcbe7218674cabf9325db73f811e2"
+checksum = "sha256:08465ab8689552fa14cf595e83ce643f2a8576eb8b01251d7d7e5604302a82c6"
 checksum_source = "mise-versions"
-url = "https://github.com/fluxcd/flux2/releases/download/v2.10.1/flux_2.10.1_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/771871016"
+url = "https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/860545803"
 
 [tools.flux2."platforms.linux-arm64-musl"]
-checksum = "sha256:da18ddb25c9614405d9e2f13ad014fd660bfcbe7218674cabf9325db73f811e2"
+checksum = "sha256:08465ab8689552fa14cf595e83ce643f2a8576eb8b01251d7d7e5604302a82c6"
 checksum_source = "mise-versions"
-url = "https://github.com/fluxcd/flux2/releases/download/v2.10.1/flux_2.10.1_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/771871016"
+url = "https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/860545803"
 
 [tools.flux2."platforms.linux-x64"]
-checksum = "sha256:967365ff84aabc97871827ff33713ef0c09f62dd83c18759e3a5e39adcea9285"
+checksum = "sha256:bb8d4e122bbd22224ecbbd519e0ef65d74e2468410f4293ad56926d1db769544"
 checksum_source = "mise-versions"
-url = "https://github.com/fluxcd/flux2/releases/download/v2.10.1/flux_2.10.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/771871002"
+url = "https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/860545804"
 
 [tools.flux2."platforms.linux-x64-musl"]
-checksum = "sha256:967365ff84aabc97871827ff33713ef0c09f62dd83c18759e3a5e39adcea9285"
+checksum = "sha256:bb8d4e122bbd22224ecbbd519e0ef65d74e2468410f4293ad56926d1db769544"
 checksum_source = "mise-versions"
-url = "https://github.com/fluxcd/flux2/releases/download/v2.10.1/flux_2.10.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/771871002"
+url = "https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/860545804"
 
 [tools.flux2."platforms.macos-arm64"]
-checksum = "sha256:c0a8dc285c568905ae38e25074985f3181c82a3c8d66316959561f27a626909d"
-url = "https://github.com/fluxcd/flux2/releases/download/v2.10.1/flux_2.10.1_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/771871028"
+checksum = "sha256:2528aa7412f54b4db95526ced887439d4900487b65ffecd772d08d6cf9016ca1"
+checksum_source = "mise-versions"
+url = "https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/860545793"
 
 [tools.flux2."platforms.macos-x64"]
-checksum = "sha256:0e083b1a53887ffee1624c67de74eea3ed9d7fd0215efb4b4090c8cc97abb824"
+checksum = "sha256:f3b20a5e38f493e392ecf470614ec14a5b75612e00eaafe5cadf6fe8310e8926"
 checksum_source = "mise-versions"
-url = "https://github.com/fluxcd/flux2/releases/download/v2.10.1/flux_2.10.1_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/771871014"
+url = "https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/860545789"
 
 [tools.flux2."platforms.windows-x64"]
-checksum = "sha256:acb91b95222166bf0f2f62f81ea0bbbe7f271732700f5db164de306dd4efbdf3"
+checksum = "sha256:8e2fdf1fa83045fc0fda14ea0cbb22f335c56ef42713c147b45ee8e76817775f"
 checksum_source = "mise-versions"
-url = "https://github.com/fluxcd/flux2/releases/download/v2.10.1/flux_2.10.1_windows_amd64.zip"
-url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/771871019"
+url = "https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_windows_amd64.zip"
+url_api = "https://api.github.com/repos/fluxcd/flux2/releases/assets/860545792"
 
 [[tools.gcloud]]
 version = "594.0.1"
@@ -711,50 +712,50 @@ checksum = "sha256:9612ee5a32a13e917fda84a0dce8028264c3fec1e8ca2738d1d43c312c675
 url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-594.0.1-windows-x86_64-bundled-python.zip"
 
 [[tools.gh]]
-version = "2.106.1"
+version = "2.107.0"
 backend = "aqua:cli/cli"
 specifiers = ["latest"]
 
 [tools.gh."platforms.linux-arm64"]
-checksum = "sha256:b661012cb007e5bb27ddc95946c1a4280d266f93af0c99cae7623b7480b72024"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690890"
+checksum = "sha256:2aa49071b5cc4665ae6f3af7d513f874fa9a648daf0aa4107f0630444ffbca1f"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862566910"
 provenance = "github-attestations"
 
 [tools.gh."platforms.linux-arm64-musl"]
-checksum = "sha256:b661012cb007e5bb27ddc95946c1a4280d266f93af0c99cae7623b7480b72024"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690890"
+checksum = "sha256:2aa49071b5cc4665ae6f3af7d513f874fa9a648daf0aa4107f0630444ffbca1f"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862566910"
 provenance = "github-attestations"
 
 [tools.gh."platforms.linux-x64"]
-checksum = "sha256:1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690864"
+checksum = "sha256:3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862566893"
 provenance = "github-attestations"
 
 [tools.gh."platforms.linux-x64-musl"]
-checksum = "sha256:1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690864"
+checksum = "sha256:3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862566893"
 provenance = "github-attestations"
 
 [tools.gh."platforms.macos-arm64"]
-checksum = "sha256:629e8b6ea3d0e915091e65ef6477515c839885eba7c188383dc8773702c746d1"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_arm64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690947"
+checksum = "sha256:91e143fc21df77ec3130b7e68711f71075dd6aae330296f25fc8819a2f574fbe"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_macOS_arm64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862567001"
 provenance = "github-attestations"
 
 [tools.gh."platforms.macos-x64"]
-checksum = "sha256:58e9120d5a62718d5e9f467478e58177fe27a5764c421181742bcd10d961a5ba"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_amd64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690939"
+checksum = "sha256:fdaeb8bc75e2af94ef5beb57723c9d7521e546070479dffa370f98de95f006be"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_macOS_amd64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862567002"
 provenance = "github-attestations"
 
 [tools.gh."platforms.windows-x64"]
-checksum = "sha256:13a7ffb0aee8d0a172a6749916dd6d7b6b5013d4c3b08ef0533c6be769f61425"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_windows_amd64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829691011"
+checksum = "sha256:c3614688f33174151507c695fecdcf6cb66455106a6c6bcd765d6b1ef71c2135"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862567091"
 provenance = "github-attestations"
 
 [[tools."github:elsesiy/kubectl-view-secret"]]
