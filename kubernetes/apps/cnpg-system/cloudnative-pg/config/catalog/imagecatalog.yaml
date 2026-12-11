@@ -53,6 +53,9 @@ spec:
         - name: timescaledb-oss
           image:
             reference: ghcr.io/cloudnative-pg/timescaledb-oss:2.32.0-202611201143-18-trixie@sha256:63373069a86391620bc89e656e304a00c6abb9b3853fee53db1adb1efa832180
+        - name: vchord
+          image:
+            reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18@sha256:4d9b1d96766b90ca7b81627f7487b1425661daa1cb701ce0e1d42eedd2ca5b32
         - name: wal2json
           image:
             reference: ghcr.io/cloudnative-pg/wal2json:2.7-202611201143-18-trixie@sha256:991736398c80c3f5dfa74d6fcc4c8327d3aa2d3699d47ac98c5d96926c6fda3b

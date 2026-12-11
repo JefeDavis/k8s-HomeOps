@@ -23,6 +23,7 @@ resources:
   - ./istio-system
   - ./kanidm-system
   - ./kopiur-system
+  - ./kritika-system
   - ./kube-system
   - ./kyverno-exceptions
   - ./kyverno

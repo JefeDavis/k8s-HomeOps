@@ -87,6 +87,8 @@ spec:
       labels:
         ingress.policy.home.arpa/external-gateway: "true"
         egress.policy.home.arpa/auth: "true"
+        # kritika webhooks + its Generic JWT key discovery at kritika.internal.${DOMAIN}
+        egress.policy.home.arpa/internal-gateway: "true"
 
     serviceAccount:
       create: true

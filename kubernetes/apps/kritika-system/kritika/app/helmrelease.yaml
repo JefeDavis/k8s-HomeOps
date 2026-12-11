@@ -1,0 +1,185 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app kritika
+  namespace: kritika-system
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: kritika
+    namespace: kritika-system
+  driftDetection:
+    mode: enabled
+  values:
+    # Images: the chart's release pipeline pins both the serve image (image.digest) and the runner
+    # image (<appVersion>-tools@sha256, Chart annotation), so the pinned chart version in
+    # ocirepo.yaml pins both and Renovate moves them together.
+
+    replicas: 1
+    # Single replica (ADR 0009): no spread needed; the chart's PDB stays at maxUnavailable: 1.
+    topologySpreadConstraints: []
+
+    deploymentAnnotations:
+      reloader.stakater.com/auto: "true"
+    podLabels:
+      ingress.policy.home.arpa/internal-gateway: "true" # dashboard + Forgejo webhooks
+      egress.policy.home.arpa/ai-gateway: "true" # models via ai-gateway's llm listener
+      egress.policy.home.arpa/auth: "true" # Kanidm OIDC discovery, token exchange, JWKS
+      egress.policy.home.arpa/external-gateway: "true" # Forgejo API at git.${DOMAIN}
+
+    # ADR 0012: no auto-mounted token. kritika does need the API (it creates a Job per review and
+    # reads its pod logs), so the postRenderer below mounts a short-lived projected token instead.
+    serviceAccount:
+      automount: false
+
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        memory: 512Mi
+
+    database:
+      owner:
+        existingSecret: pg-kritika-app # created by CNPG initdb (owner role kritika)
+      app:
+        existingSecret: pg-kritika-rls # kritika_app DatabaseRole (row-level security)
+
+    env:
+      # The ai-gateway is gated by policy (Cilium label + Istio AuthorizationPolicy), not keys.
+      # kritika refuses an empty apiKey, so this is a placeholder, not a credential.
+      AI_GATEWAY_API_KEY: none
+      OIDC_CLIENT_ID:
+        valueFrom:
+          secretKeyRef:
+            name: kritika-kanidm-oauth2-credentials
+            key: CLIENT_ID
+      OIDC_CLIENT_SECRET:
+        valueFrom:
+          secretKeyRef:
+            name: kritika-kanidm-oauth2-credentials
+            key: CLIENT_SECRET
+    envFrom:
+      - secretRef:
+          name: kritika-generated # ADMIN_PASSWORD, FORGEJO_WEBHOOK_SECRET
+      - secretRef:
+          name: kritika-forgejo # FORGEJO_PRIVATE_KEY
+
+    config:
+      webUrl: https://kritika.internal.${DOMAIN}
+      logFormat: json
+      auth:
+        admin:
+          password: { env: ADMIN_PASSWORD }
+        oidc:
+          name: Kanidm
+          issuer: https://auth.${DOMAIN}/oauth2/openid/kritika
+          clientId: { env: OIDC_CLIENT_ID }
+          clientSecret: { env: OIDC_CLIENT_SECRET }
+          scopes: [openid, profile, email]
+          rolesClaim: kritika_role
+          roleMappingExpr: '"admin" in roles ? "admin" : ("member" in roles ? "member" : "")'
+      providers:
+        # Provider key is kritika-local: kritika strips "ai-gateway/" and sends the rest
+        # (anthropic/<model>) as the model name, which is what the gateway matches.
+        ai-gateway:
+          type: openai
+          baseUrl: http://ai-gateway.gateways.svc.cluster.local:8080/v1
+          apiKey: { env: AI_GATEWAY_API_KEY }
+      review:
+        model: ai-gateway/anthropic/claude-sonnet-5-5
+        fallback: ai-gateway/anthropic/claude-haiku-5-5
+      confidence:
+        model: ai-gateway/anthropic/claude-haiku-5-5
+      forgejo:
+        homeops:
+          host: git.${DOMAIN}
+          accounts: [jefe]
+          privateKey: { env: FORGEJO_PRIVATE_KEY }
+          webhookSecret: { env: FORGEJO_WEBHOOK_SECRET }
+          # audience / runnerAudience: set once the Generic JWT integrations exist in Forgejo.
+      trigger:
+        exclude:
+          - { name: drafts, expr: pr.draft }
+
+    runner:
+      podTemplate:
+        spec:
+          runtimeClassName: gvisor # untrusted PR content runs sandboxed
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+
+    # The repo authors its own CiliumNetworkPolicies in ../_networkpolicies.
+    networkPolicy:
+      enabled: false
+
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - kind: ListenerSet
+          name: internal
+          namespace: gateways
+      hostnames:
+        - kritika.internal.${DOMAIN}
+
+    monitoring:
+      serviceMonitor:
+        enabled: true
+      prometheusRule:
+        enabled: true
+      dashboards:
+        enabled: true
+        grafanaOperator:
+          enabled: true
+          matchLabels:
+            app.kubernetes.io/name: grafana
+            app.kubernetes.io/instance: grafana
+
+  postRenderers:
+    - kustomize:
+        patches:
+          # ADR 0012: replace the auto-mounted token with a short-lived projected one at the
+          # standard path (kritika's in-cluster client reads it there).
+          - target:
+              kind: Deployment
+              name: kritika
+            patch: |
+              - op: test
+                path: /spec/template/spec/containers/0/name
+                value: kritika
+              - op: replace
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
+              - op: add
+                path: /spec/template/spec/volumes/-
+                value:
+                  name: serviceaccount-token
+                  projected:
+                    defaultMode: 0444
+                    sources:
+                      - serviceAccountToken:
+                          expirationSeconds: 3607
+                          path: token
+                      - configMap:
+                          name: kube-root-ca.crt
+                          items:
+                            - key: ca.crt
+                              path: ca.crt
+                      - downwardAPI:
+                          items:
+                            - path: namespace
+                              fieldRef:
+                                fieldPath: metadata.namespace
+              - op: add
+                path: /spec/template/spec/containers/0/volumeMounts/-
+                value:
+                  name: serviceaccount-token
+                  mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                  readOnly: true

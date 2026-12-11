@@ -1,0 +1,41 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-kritika
+spec:
+  instances: 3
+  inheritedMetadata:
+    annotations:
+      logs.observability.home.arpa/format: cnpg
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql-minimal-trixie
+    major: 18
+  # kritika requires pgvector (vector) and VectorChord (vchord), both mounted from the catalog as
+  # image-volume extensions; vchord must be preloaded.
+  postgresql:
+    extensions:
+      - name: pgvector
+      - name: vchord
+    shared_preload_libraries:
+      - vchord
+  storage:
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 25m
+      memory: 192Mi
+    limits:
+      memory: 256Mi
+  bootstrap:
+    initdb:
+      database: kritika
+      owner: kritika
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: pg-${APP}
+        serverName: pg-kritika

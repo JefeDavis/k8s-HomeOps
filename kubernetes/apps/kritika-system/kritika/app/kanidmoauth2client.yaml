@@ -1,0 +1,32 @@
+---
+# Confidential client; kritika does the OIDC flow itself. kaniop writes the credentials to
+# kritika-kanidm-oauth2-credentials (CLIENT_ID, CLIENT_SECRET). Only members of the two groups get
+# scopes, so everyone else is refused at Kanidm. The kritika_role claim drives kritika's
+# dashboard role (auth.oidc.rolesClaim / roleMappingExpr).
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: kritika
+spec:
+  kanidmRef:
+    name: kanidm
+    namespace: kanidm-system
+  displayname: Kritika
+  origin: https://kritika.internal.${DOMAIN}
+  redirectUrl:
+    - https://kritika.internal.${DOMAIN}/auth/callback/oidc
+  scopeMap:
+    - group: kritika-admins
+      scopes: [openid, profile, email]
+    - group: kritika-users
+      scopes: [openid, profile, email]
+  claimMap:
+    - name: kritika_role
+      joinStrategy: array
+      valuesMap:
+        - group: kritika-admins
+          values: [admin]
+        - group: kritika-users
+          values: [member]
+  preferShortUsername: true
+  strictRedirectUrl: true

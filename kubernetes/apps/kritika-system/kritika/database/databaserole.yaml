@@ -1,0 +1,17 @@
+---
+# kritika's application role. kritika serves everything but migrations through it with row-level
+# security, so it must not own tables, be a superuser or bypass RLS; its migrations (run as the
+# initdb owner, kritika) grant it what it needs.
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kritika-app
+spec:
+  cluster:
+    name: pg-kritika
+  name: kritika_app
+  ensure: present
+  login: true
+  passwordSecret:
+    name: pg-kritika-rls
+  databaseRoleReclaimPolicy: retain

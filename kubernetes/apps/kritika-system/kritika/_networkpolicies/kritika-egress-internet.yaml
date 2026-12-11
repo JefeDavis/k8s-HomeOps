@@ -1,0 +1,25 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kritika-egress-internet
+  namespace: kritika-system
+spec:
+  description: >-
+    Allows the kritika serve pods to fetch the aqua registry (raw.githubusercontent.com) and the
+    tool releases it points at (github.com and its release-asset hosts) over HTTPS. Runner pods
+    reach the internet only through serve's egress gateway (:8082, in-mesh), never directly.
+    Forgejo, Kanidm and the ai-gateway are reached via the cluster label opt-ins.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kritika
+      k8s:app.kubernetes.io/instance: kritika
+  egress:
+    - toFQDNs:
+        - matchName: github.com
+        - matchName: raw.githubusercontent.com
+        - matchPattern: "*.githubusercontent.com"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

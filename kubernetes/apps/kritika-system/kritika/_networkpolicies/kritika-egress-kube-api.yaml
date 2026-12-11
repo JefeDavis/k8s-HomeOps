@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kritika-egress-kube-api
+  namespace: kritika-system
+spec:
+  description: >-
+    Allows the kritika serve pods to reach the Kubernetes API server to create and watch the
+    per-review runner Jobs, read their pod logs and manage their job-scoped Secrets. Runner pods
+    share app.kubernetes.io/name=kritika but never carry the instance label, so they are excluded.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kritika
+      k8s:app.kubernetes.io/instance: kritika
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
