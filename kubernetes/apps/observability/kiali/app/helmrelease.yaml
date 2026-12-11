@@ -19,14 +19,10 @@ spec:
     mode: enabled
   values:
     image:
-      repo: quay.io/kiali/kiali-operator
-      tag: 3a7da3c8d91263299773f250d02192e6e86bfab9ff44c162cd6b6ccd21d54714
-      digest: sha256
       pullPolicy: IfNotPresent
     watchNamespace: observability
     clusterRoleCreator: true
     onlyViewOnlyMode: true
-    allowAdHocKialiImage: true
     cr:
       create: false
     metrics:

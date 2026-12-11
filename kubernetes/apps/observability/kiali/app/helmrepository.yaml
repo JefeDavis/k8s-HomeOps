@@ -4,6 +4,7 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
 metadata:
   name: kiali
+  namespace: observability
 spec:
   interval: 1h
   url: https://kiali.org/helm-charts

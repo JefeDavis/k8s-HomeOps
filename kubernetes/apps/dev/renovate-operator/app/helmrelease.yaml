@@ -20,9 +20,6 @@ spec:
     replicaCount: 1
 
     image:
-      registry: ghcr.io
-      repository: mogenius/renovate-operator
-      tag: 7.2.0@sha256:78b16525ca33a2f4df287a26a33b4168cdac0f06374900690f4789c618c011ea
       pullPolicy: IfNotPresent
 
     crd:

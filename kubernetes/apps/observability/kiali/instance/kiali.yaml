@@ -22,9 +22,6 @@ spec:
     secret_name: kiali-kanidm-oauth2-credentials
     cluster_wide_access: true
     view_only_mode: true
-    image_name: quay.io/kiali/kiali
-    image_version: 834e4c55f9495377aa7efdf792f2ea3b6cc1db53afc5837c75845ade99489e8c
-    image_digest: sha256
     image_pull_policy: IfNotPresent
     ingress:
       enabled: false
