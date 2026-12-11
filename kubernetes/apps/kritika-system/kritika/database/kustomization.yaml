@@ -6,3 +6,4 @@ resources:
   - ./externalsecret.yaml
   - ./pgcluster.yaml
   - ./databaserole.yaml
+  - ./database.yaml

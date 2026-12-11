@@ -1,0 +1,27 @@
+---
+# Adopts the `kritika` database that initdb created (same name, same owner; no second database).
+# The operator runs this as superuser, which the non-superuser owner can't do itself:
+# - extensions: kritika refuses to start unless vector (pgvector) and vchord exist. Moving
+#   `version` makes CNPG run ALTER EXTENSION, so bump it together with the vchord catalog image.
+# - permissions: kritika_app (the RLS role) needs CONNECT; kritika's migrations grant the rest.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: kritika
+spec:
+  cluster:
+    name: pg-kritika
+  name: kritika
+  owner: kritika
+  ensure: present
+  databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: kritika_app
+        type: grant
+  extensions:
+    - name: vector
+      ensure: present
+    - name: vchord
+      version: "1.5.0"
+      ensure: present
