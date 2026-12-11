@@ -11,7 +11,7 @@ needs an explicit, intentional ordering, or the kubelet will make that choice ar
 
 ## Decision
 
-Define five cluster-scoped `PriorityClass`es in `kubernetes/apps/_global/priorityclasses/`, and
+Define five cluster-scoped `PriorityClass`es in `kubernetes/cluster/priorityclasses/`, and
 leave kube-system infrastructure on the built-in `system-*` classes.
 
 | Class                    | value     | preemptionPolicy                | Members                                                                                                                                |
@@ -67,7 +67,7 @@ leave kube-system infrastructure on the built-in `system-*` classes.
   operation, not an edit.
 - The five classes are cluster-scoped objects that must be bootstrapped before any workload
   references them, or pods fail admission with an unknown-priority-class error; they live in
-  `_global` and apply early for exactly this reason.
+  `kubernetes/cluster/` and apply early for exactly this reason.
 
 ## Alternatives considered
 

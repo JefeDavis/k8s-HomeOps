@@ -14,13 +14,13 @@ reconciles it continuously. A layout is needed that:
 ## Decision
 
 Adopt a fixed, namespace-first directory convention under `kubernetes/`, with reusable Kustomize
-**Components** for cross-cutting patterns and a `_global` tree for cluster-wide objects. Node and
+**Components** for cross-cutting patterns and a `cluster/` tree for cluster-wide objects. Node and
 bootstrap concerns live outside `kubernetes/` (`talos/`, `bootstrap/`).
 
 ```
 kubernetes/
+├── cluster/                         # cluster-wide: priorityclasses/, networkpolicies/ (CCNPs)
 ├── apps/
-│   ├── _global/                     # cluster-wide: priorityclasses/, networkpolicies/ (CCNPs)
 │   └── <namespace>/
 │       ├── namespace.yaml           # the Namespace (+ mesh/pod-security labels)
 │       ├── kustomization.yaml       # per-namespace: Pre-Flux + Flux-Kustomization lists
@@ -63,10 +63,11 @@ The conventions that make it work:
   are pulled into an app via `spec.components: [../../../../components/<name>]` with the specifics
   passed through `postBuild.substitute` (`APP`, `VOLSYNC_CLAIM`, `VOLSYNC_CAPACITY`,
   `CNPG_BUCKET`, …). The backup policy for twenty apps is one file, not twenty.
-- **`_global`** holds the objects that are cluster-scoped by nature: `PriorityClass`es
-  (`platform-critical/high/low`, `application-default`) and the clusterwide
-  `CiliumClusterwideNetworkPolicy` baselines (`allow-dns`, `allow-ambient`,
-  `allow-ingress-internal-gateway`, `allow-ingress-external-gateway`).
+- **`kubernetes/cluster/`** holds the objects that are cluster-scoped by nature: `PriorityClass`es
+  (`platform-node-critical`, `platform-critical/high/low`, `application-default`; see
+  [ADR 0011](0011-priority-classes.md)) and the clusterwide `CiliumClusterwideNetworkPolicy`
+  baselines (`cluster-egress-*`, `cluster-ingress-*` and `cluster-ambient-hbone`, opted into with
+  the `home.arpa` labels of [ADR 0014](0014-label-namespace-home-arpa.md)).
 - **Separation of layers:** `talos/` (node machine config), `bootstrap/` (helmfile + mise),
   and `kubernetes/` (GitOps desired state) are distinct top-level trees for three distinct
   lifecycle stages.
