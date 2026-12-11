@@ -11,7 +11,7 @@ This file is the canonical, agent-independent source of repository policy. Essen
 - `bootstrap/`: cluster bootstrap helmfiles and mise tasks.
 - `infrastructure/`: Terraform for the GCP KMS key used by SOPS, and UDM Pro on-boot setup notes.
 - `hack/`: one-off migration and maintenance scripts.
-- `.forgejo/workflows/`: CI and AI PR review
+- `.forgejo/workflows/`: Forgejo Actions: `ci.yaml` (CI: `flate test` and actionlint on pushes to `main` and PRs) and `label-sync.yaml` (syncs `.forgejo/labels.yaml`). AI PR review is not a workflow: it is the in-cluster kritika app at `kubernetes/apps/kritika-system/kritika`.
 - `.renovaterc.json5` and `.renovate/`: Renovate configuration and local presets.
 - `.mise/config.toml`: tool versions and environment; per-directory `mise.toml` files (`kubernetes/`, `talos/`, `bootstrap/`): operational tasks.
 - `design/` architecture decision records (ADRs) and reference architecture documentation
@@ -79,7 +79,6 @@ Read the matching skill before performing these tasks:
 - Inspect a container image or OCI chart: `.agents/instructions/registry.instructions.md`.
 - Render or diff HelmReleases and Kustomizations: `.agents/skills/flate/SKILL.md`.
 - Check pod security, Kyverno policies or PolicyExceptions: `.agents/skills/kyverno/SKILL.md`.
-- Work with Forgejo PRs, issues or Actions: `.agents/skills/fjo/SKILL.md`.
 
 Detailed task guidance does not grant tool permissions or override repository policy. CI consumers must explicitly load the applicable guidance; Markdown references are not automatic includes.
 
