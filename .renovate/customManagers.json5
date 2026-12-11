@@ -9,7 +9,9 @@
       // inline (`tag@sha256:...`) or from a `digest:` key on the next line.
       description: "Process annotated dependencies, with digest pins and full image references",
       customType: "regex",
-      managerFilePatterns: ["/.*/"],
+      // .kritika.yaml has its own manager below: its `aqua:owner/repo: tag` keys hold a colon this
+      // regex reads as part of the value.
+      managerFilePatterns: ["/^(?!\\.kritika\\.yaml$).*/"],
       matchStrings: [
         "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[^:=\\n]+[:=][ \\t]*[\"']?(?:[^\\s\"'@]+:)?(?<currentValue>[^@\"'\\s]+)[\"']?(?:(?:@|[ \\t]*\\n[ \\t]*digest:[ \\t]*[\"']?)(?<currentDigest>sha256:[a-f0-9]+))?",
       ],
@@ -25,6 +27,17 @@
         "oci://(?<depName>[^:@\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
       ],
       datasourceTemplate: "docker",
+    },
+    {
+      // kritika's documented manager (repository-config: Updating tools with Renovate). The tag is
+      // the version, `v` prefix included.
+      description: "Process kritika repository tools",
+      customType: "regex",
+      managerFilePatterns: ["/^\\.kritika\\.yaml$/"],
+      matchStrings: [
+        '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?\\n\\s*"?(?:aqua|packslip):[^"\\s]+"?:[ \\t]*"?(?<currentValue>[^"\\s]+)"?',
+      ],
+      versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}",
     },
   ],
 }

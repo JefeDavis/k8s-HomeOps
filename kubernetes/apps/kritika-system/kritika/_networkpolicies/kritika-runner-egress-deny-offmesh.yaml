@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kritika-runner-egress-deny-offmesh
+  namespace: kritika-system
+spec:
+  description: >-
+    kritika runner pods execute commands steered by untrusted pull request content. They are out of
+    the ambient mesh, and their only allowed peers are serve's egress gateway on 8082
+    (kritika-runner-egress-gateway) and DNS. cluster-ambient-hbone still selects them through the
+    namespace label and allows egress on 15008 with no destination, which runners never need; this
+    denies 15008 everywhere. Deny overrides the clusterwide allow.
+  endpointSelector:
+    matchLabels:
+      k8s:kritika.home-operations.com/role: runner
+  egressDeny:
+    - toEntities:
+        - all
+      toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP

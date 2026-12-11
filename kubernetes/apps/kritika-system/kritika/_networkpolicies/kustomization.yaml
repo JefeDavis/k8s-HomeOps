@@ -5,3 +5,6 @@ kind: Kustomization
 resources:
   - ./kritika-egress-kube-api.yaml
   - ./kritika-egress-internet.yaml
+  - ./kritika-ingress-runner.yaml
+  - ./kritika-runner-egress-gateway.yaml
+  - ./kritika-runner-egress-deny-offmesh.yaml

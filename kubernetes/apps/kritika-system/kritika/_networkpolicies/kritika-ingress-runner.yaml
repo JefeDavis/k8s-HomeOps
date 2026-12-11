@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kritika-ingress-runner
+  namespace: kritika-system
+spec:
+  description: >-
+    Admits kritika runner pods (out of the ambient mesh, plaintext) to serve's egress/model gateway
+    on 8082. This is the only gate on that port: the Istio AuthorizationPolicy cannot match a
+    runner, which carries no mesh identity.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kritika
+      k8s:app.kubernetes.io/instance: kritika
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:kritika.home-operations.com/role: runner
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP

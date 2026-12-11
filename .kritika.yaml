@@ -1,0 +1,44 @@
+---
+# yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
+# Repository settings for kritika (kubernetes/apps/kritika-system/kritika). kritika reads this file,
+# the skills under .agents/skills and any rule files from the merge base, so a change here applies
+# to pull requests reviewed after it is merged, never to its own.
+
+# SOPS ciphertext has nothing reviewable; the index already skips it, this keeps reviews off it too.
+ignore:
+  - "**/*.sops.yaml"
+
+context:
+  - path: AGENTS.md
+    description: >-
+      Canonical repository policy: layout, namespace and digest conventions, the upstream-evidence
+      rule for dependency reviews, and data-loss risks. A documented convention is never a finding.
+  - path: design/reference-architecture.md
+    description: >-
+      How the cluster works and why, per domain: platform, network (Cilium default-deny), mesh
+      (Istio ambient), ingress, storage, observability, security and GitOps.
+    paths: ["kubernetes/**", "talos/**", "bootstrap/**"]
+  - path: design/README.md
+    description: Index of the architecture decision records under design/adr/, by number and title.
+    paths: ["kubernetes/**", "talos/**", "bootstrap/**"]
+
+skills:
+  scope:
+    # The repository's review procedure: given whole to every review.
+    pr-review:
+      load: true
+    # Offered by name, only where they can apply.
+    add-app:
+      paths: ["kubernetes/apps/**"]
+      load: false
+    kyverno:
+      paths: ["kubernetes/**"]
+      load: false
+    flate:
+      paths: ["kubernetes/**"]
+      load: false
+
+tools:
+  # Renders Flux Kustomizations and HelmReleases offline (see the flate and pr-review skills).
+  # renovate: datasource=github-releases depName=home-operations/flate
+  aqua:home-operations/flate: v0.8.2

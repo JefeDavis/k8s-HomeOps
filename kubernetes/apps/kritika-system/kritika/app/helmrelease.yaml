@@ -107,9 +107,30 @@ spec:
       trigger:
         exclude:
           - { name: drafts, expr: pr.draft }
+      # Hosts runner commands may reach through serve's gateway (forges are allowed implicitly):
+      # GitHub for .kritika.yaml tool installs (aqua registry digests via the API, release assets),
+      # and the chart registries this repo's OCIRepositories use, so flate can render a PR.
+      # Mirrored as FQDN egress on the serve pods in ../_networkpolicies/kritika-egress-internet.yaml.
+      egress:
+        allow:
+          - github.com
+          - api.github.com
+          - "*.githubusercontent.com"
+          - ghcr.io
+          - quay.io
+          - "*.quay.io"
+          - cr.agentgateway.dev
+          - code.forgejo.org
+          - gcr.io
+          - mirror.gcr.io
 
     runner:
       podTemplate:
+        metadata:
+          labels:
+            # Runners stay out of the ambient mesh: their only peer is serve's gateway (:8082),
+            # reached in plaintext and gated by Cilium (../_networkpolicies) instead of ztunnel.
+            istio.io/dataplane-mode: none
         spec:
           runtimeClassName: gvisor # untrusted PR content runs sandboxed
           resources:

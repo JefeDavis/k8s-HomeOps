@@ -1,7 +1,8 @@
 ---
-# kritika serve: the internal Envoy gateway reaches the dashboard/webhooks (8080), alloy scrapes
-# metrics (8081), and only kritika's own runner pods reach the egress/model gateway (8082).
-# Kubelet probes do not pass through ztunnel.
+# kritika serve: the internal Envoy gateway reaches the dashboard/webhooks (8080) and alloy scrapes
+# metrics (8081). The egress gateway (8082) is reached in plaintext by the out-of-mesh runner pods,
+# which carry no mesh identity, so it is open here and gated at L3/L4 by Cilium
+# (kritika-ingress-runner admits only runner pods). Kubelet probes do not pass through ztunnel.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -27,10 +28,6 @@ spec:
       to:
         - operation:
             ports: ["8081"]
-    - from:
-        - source:
-            principals:
-              - cluster.local/ns/kritika-system/sa/kritika-runner
-      to:
+    - to:
         - operation:
             ports: ["8082"]

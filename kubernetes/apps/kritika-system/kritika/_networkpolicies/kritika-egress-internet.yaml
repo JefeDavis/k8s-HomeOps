@@ -6,10 +6,12 @@ metadata:
   namespace: kritika-system
 spec:
   description: >-
-    Allows the kritika serve pods to fetch the aqua registry (raw.githubusercontent.com) and the
-    tool releases it points at (github.com and its release-asset hosts) over HTTPS. Runner pods
-    reach the internet only through serve's egress gateway (:8082, in-mesh), never directly.
-    Forgejo, Kanidm and the ai-gateway are reached via the cluster label opt-ins.
+    Allows the kritika serve pods to reach, over HTTPS, the hosts its egress gateway fetches for
+    runner pods: the aqua registry and GitHub (tool digests via api.github.com, release assets on
+    *.githubusercontent.com) and the OCI chart registries this repo uses, so a review can install
+    .kritika.yaml tools and render charts. Mirrors config.egress.allow in the HelmRelease. Runner
+    pods never reach the internet directly, only through the gateway on :8082. Forgejo, Kanidm and
+    the ai-gateway are reached via the cluster label opt-ins.
   endpointSelector:
     matchLabels:
       k8s:app.kubernetes.io/name: kritika
@@ -17,8 +19,15 @@ spec:
   egress:
     - toFQDNs:
         - matchName: github.com
-        - matchName: raw.githubusercontent.com
+        - matchName: api.github.com
         - matchPattern: "*.githubusercontent.com"
+        - matchName: ghcr.io
+        - matchName: quay.io
+        - matchPattern: "*.quay.io"
+        - matchName: cr.agentgateway.dev
+        - matchName: code.forgejo.org
+        - matchName: gcr.io
+        - matchName: mirror.gcr.io
       toPorts:
         - ports:
             - port: "443"

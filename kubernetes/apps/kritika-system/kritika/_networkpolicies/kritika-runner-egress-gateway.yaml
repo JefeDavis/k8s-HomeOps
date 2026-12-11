@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kritika-runner-egress-gateway
+  namespace: kritika-system
+spec:
+  description: >-
+    kritika runner pods (out of the ambient mesh) reach serve's egress/model gateway on 8082 in
+    plaintext; it is their only allowed peer besides DNS. Everything a runner fetches goes through
+    that gateway, which applies config.egress.allow.
+  endpointSelector:
+    matchLabels:
+      k8s:kritika.home-operations.com/role: runner
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: kritika
+            k8s:app.kubernetes.io/instance: kritika
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP

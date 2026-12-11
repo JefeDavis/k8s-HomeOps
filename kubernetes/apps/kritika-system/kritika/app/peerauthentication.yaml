@@ -1,0 +1,19 @@
+---
+# kritika runner pods are excluded from the ambient mesh (istio.io/dataplane-mode: none) and reach
+# serve's egress gateway on 8082 in plaintext, which the mesh-wide STRICT default would make
+# ztunnel reset. Plaintext is allowed on that port only; who may connect is decided by the Cilium
+# policies kritika-runner-egress-gateway / kritika-ingress-runner.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: kritika
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kritika
+      app.kubernetes.io/instance: kritika
+  mtls:
+    mode: STRICT
+  portLevelMtls:
+    "8082":
+      mode: PERMISSIVE

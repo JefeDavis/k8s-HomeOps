@@ -10,3 +10,4 @@ resources:
   - ./kanidmoauth2client.yaml
   - ./kanidmgroup.yaml
   - ./authorizationpolicy.yaml
+  - ./peerauthentication.yaml
