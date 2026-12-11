@@ -200,6 +200,39 @@ spec:
               SecRule REQUEST_FILENAME
               "@rx ^/[^/]+/[^/]+/(?:issues|pulls|compare|comments|wiki|releases|milestones|projects|_edit|_new|_preview)(?:/|$)"
               "ctl:ruleRemoveTargetByTag=OWASP_CRS;ARGS:content"
+            # Forgejo git smart-HTTP + LFS: authenticated machine traffic with binary pack bodies, and
+            # git gzips upload-pack requests (Content-Encoding trips 920450). CRS has nothing to judge
+            # there, so it is off for these paths only; vpatch/generic rules still inspect them.
+            - >-
+              SecRule SERVER_NAME "@streq git.${DOMAIN}"
+              "id:10002,phase:1,pass,nolog,noauditlog,t:none,t:lowercase,chain"
+            - >-
+              SecRule REQUEST_FILENAME
+              "@rx ^/[^/]+/[^/]+?(?:\.git)?/(?:info/refs|git-upload-pack|git-receive-pack|info/lfs/)"
+              "ctl:ruleRemoveByTag=OWASP_CRS"
+            # Git credential helpers (git-credential-oauth, GCM) log in via OAuth with a RFC 8252
+            # loopback redirect_uri (http://127.0.0.1:<port>), which 931100 scores as RFI. Drop RFI
+            # rules for that one arg, only when it really is a loopback URL on Forgejo's authorize.
+            - >-
+              SecRule REQUEST_FILENAME "@streq /login/oauth/authorize"
+              "id:10003,phase:1,pass,nolog,noauditlog,chain"
+            - >-
+              SecRule SERVER_NAME "@streq git.${DOMAIN}" "t:none,t:lowercase,chain"
+            - >-
+              SecRule ARGS_GET:redirect_uri
+              "@rx ^http://(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]+)?(?:/|$)"
+              "ctl:ruleRemoveTargetByTag=attack-rfi;ARGS:redirect_uri"
+            # Browsing repo files puts dotfile names (.gitignore, .env.example...) in the URL path,
+            # which 930130 treats as restricted-file access. Exempt the path only on GET repo views.
+            - >-
+              SecRule REQUEST_METHOD "@streq GET"
+              "id:10004,phase:1,pass,nolog,noauditlog,chain"
+            - >-
+              SecRule SERVER_NAME "@streq git.${DOMAIN}" "t:none,t:lowercase,chain"
+            - >-
+              SecRule REQUEST_FILENAME
+              "@rx ^/[^/]+/[^/]+/(?:src|raw|blame|commits|media|history)/"
+              "ctl:ruleRemoveTargetById=930130;REQUEST_FILENAME"
       configs:
         homeops-appsec.yaml: |
           name: homeops/appsec
