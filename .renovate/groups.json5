@@ -3,11 +3,35 @@
   description: "Grouping rules",
   packageRules: [
     {
+      // The chart and its CRD chart ship as one release version
+      description: "Agentgateway Group",
+      groupName: "agentgateway",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["cr.agentgateway.dev/**"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+    {
       // One chart behind the logs, metrics and traces releases, plus the image if it is ever pinned
       description: "Alloy Group",
       groupName: "alloy",
       matchDatasources: ["docker"],
       matchPackageNames: ["/\\/alloy$/"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+    {
+      // The extension images are rebuilt together on one build stamp; one PR instead of eight
+      description: "CloudNativePG Extensions Group",
+      groupName: "cnpg-extensions",
+      matchDatasources: ["docker"],
+      matchPackageNames: [
+        "ghcr.io/cloudnative-pg/**",
+        "!ghcr.io/cloudnative-pg/postgresql",
+        "!ghcr.io/cloudnative-pg/charts/**",
+      ],
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },
@@ -23,15 +47,18 @@
       minimumGroupSize: 2,
     },
     {
+      // Anchored so kubelet-csr-approver is not pulled in (and then held back by minimumGroupSize).
+      // kubectl (renovate-operator hook image, mise CLI) releases with Kubernetes and rides along.
       description: "Kubernetes Group",
       groupName: "kubernetes",
-      matchDatasources: ["docker"],
       matchPackageNames: [
-        "/kube-apiserver/",
-        "/kube-controller-manager/",
-        "/kube-proxy/",
-        "/kube-scheduler/",
-        "/kubelet/",
+        "/\\/kube-apiserver$/",
+        "/\\/kube-controller-manager$/",
+        "/\\/kube-proxy$/",
+        "/\\/kube-scheduler$/",
+        "/\\/kubelet$/",
+        "registry.k8s.io/kubectl",
+        "kubernetes/kubernetes/kubectl",
       ],
       group: {
         commitMessageTopic: "{{{groupName}}} group",
@@ -51,10 +78,32 @@
       minimumGroupSize: 2,
     },
     {
+      description: "Mecatl Group",
+      groupName: "mecatl",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/stacklok/mecatl/**"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+    {
       description: "Mise Tools Group",
       matchManagers: ["mise"],
       groupName: "mise tools",
       groupSlug: "mise-tools",
+    },
+    {
+      // Each ClusterImageCatalog row is its own major branch; collect the in-major bumps of every
+      // row into one weekly PR, as each one restarts every database anyway
+      description: "PostgreSQL Group",
+      groupName: "postgresql",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
+      matchUpdateTypes: ["minor", "patch", "digest"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      schedule: ["before 6am on Monday"],
     },
     {
       description: "Rook-Ceph Group",
@@ -67,7 +116,18 @@
       minimumGroupSize: 2,
     },
     {
-      // Unites the factory installer image and the tuppr upgrade version
+      description: "SPIRE Group",
+      groupName: "spire",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/spiffe\\/helm-charts\\/spire(-crds)?$/"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+    {
+      // Unites the factory installer image and the talosctl mise tool. The talosFactory preset sets
+      // separateMinorPatch on the factory dep only, which put its patches on a patch-talos branch
+      // and talosctl on talos; setting it here keeps both on the same branch.
       description: "Talos Group",
       groupName: "talos",
       matchPackageNames: ["siderolabs/talos"],
@@ -75,6 +135,7 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
+      separateMinorPatch: true,
     },
   ],
 }

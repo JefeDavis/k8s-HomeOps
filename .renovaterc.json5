@@ -7,6 +7,7 @@
     "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0",
     ":timezone(America/New_York)",
     // Repository rules live in .renovate/; extended in this order, so later packageRules win
+    "local>jefe/k8s-HomeOps//.renovate/customManagers.json5",
     "local>jefe/k8s-HomeOps//.renovate/autoMerge.json5",
     "local>jefe/k8s-HomeOps//.renovate/groups.json5",
     "local>jefe/k8s-HomeOps//.renovate/packageRules.json5",

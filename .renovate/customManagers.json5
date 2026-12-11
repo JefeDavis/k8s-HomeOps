@@ -1,0 +1,30 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  description: "Custom managers for references the built-in managers and presets do not extract",
+  customManagers: [
+    {
+      // Replaces the preset's annotated-dependency manager (disabled in packageRules.json5), which
+      // takes the whole value as the version: `tag@sha256:...` pins and full image references come
+      // back invalid-value, and a separate `digest:` key is not read at all. The digest is read
+      // inline (`tag@sha256:...`) or from a `digest:` key on the next line.
+      description: "Process annotated dependencies, with digest pins and full image references",
+      customType: "regex",
+      managerFilePatterns: ["/.*/"],
+      matchStrings: [
+        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[^:=\\n]+[:=][ \\t]*[\"']?(?:[^\\s\"'@]+:)?(?<currentValue>[^@\"'\\s]+)[\"']?(?:(?:@|[ \\t]*\\n[ \\t]*digest:[ \\t]*[\"']?)(?<currentDigest>sha256:[a-f0-9]+))?",
+      ],
+      datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
+      depTypeTemplate: "renovate-annotation",
+    },
+    {
+      // The preset's oci:// manager likewise takes `tag@sha256:...` whole as the version
+      description: "Process digest-pinned oci:// references",
+      customType: "regex",
+      managerFilePatterns: ["/\\.ya?ml(?:\\.j2)?$/"],
+      matchStrings: [
+        "oci://(?<depName>[^:@\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "docker",
+    },
+  ],
+}
