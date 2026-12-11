@@ -100,7 +100,10 @@ spec:
           accounts: [jefe]
           privateKey: { env: FORGEJO_PRIVATE_KEY }
           webhookSecret: { env: FORGEJO_WEBHOOK_SECRET }
-          # audience / runnerAudience: set once the Generic JWT integrations exist in Forgejo.
+          # Generic JWT authorized integrations on kritika-bot (issuer <webUrl>/forgejo, sub=kritika).
+          # Audiences are public identifiers Forgejo assigned, not secrets.
+          audience: u:3:1465d466-a917-404f-a183-2affabe1a541 # kritika: read:user, write:repository, write:issue
+          runnerAudience: u:3:b63bf7f6-c43a-4347-9f76-d4a72db0c4f8 # kritika-runner: read:repository
       trigger:
         exclude:
           - { name: drafts, expr: pr.draft }
