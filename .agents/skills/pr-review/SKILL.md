@@ -1,7 +1,7 @@
 ---
 name: pr-review
 description: |-
-  Review a pull request or Renovate update in this Flux/Talos home-ops repository, or work out what a change under kubernetes/, talos/, .renovate/ or .forgejo/ affects before merging. Covers identifying the update, finding the upstream project, reading release notes for breaking changes, rendering the change with Konflate or flate, searching this repo for consumers of anything renamed or removed, checking changed manifests against the ADRs and Kyverno pod-security policies, and writing findings whose evidence a reader can check.
+  Review a pull request or Renovate update in this Flux/Talos home-ops repository, or work out what a change under kubernetes/, talos/, .renovate/ or .forgejo/ affects before merging. Covers identifying the update, finding the upstream project, reading release notes for breaking changes, rendering the change with flate, searching this repo for consumers of anything renamed or removed, checking changed manifests against the ADRs and Kyverno pod-security policies, and writing findings whose evidence a reader can check.
 
   Use it for: "review PR #123", "is this Renovate bump safe to merge", "what does this chart upgrade change", "does anything here depend on X", Talos/Kubernetes version bumps, and kritika review runs on renovate/* branches. Not for scaffolding apps (add-app), pod-security exceptions (kyverno), or Forgejo CLI mechanics (fjo).
 ---
@@ -40,7 +40,7 @@ never report a command, render or upstream comparison that did not actually run.
    `crane`, see `.agents/instructions/registry.instructions.md`.
 
 4. **Render.** For anything under `kubernetes/`, the rendered diff, not the git diff, shows the impact.
-   → `references/rendering.md` (Konflate tools first, `flate` locally, and what a render proves).
+   → `references/rendering.md` (`flate` commands, what differs in kritika, and what a render proves).
 
 5. **Search for exposure.** For anything removed, renamed or re-defaulted, search what _consumes_ it,
    not whether the repo sets it. → `references/exposure.md`.
@@ -61,7 +61,7 @@ never report a command, render or upstream comparison that did not actually run.
   not a blocker.
 - Confirm a replacement name or value from the upstream diff or the chart template at the new tag
   before prescribing it. Unconfirmed → a post-merge check, not an edit.
-- Missing evidence is **unverified**, never "unchanged" or "safe". A PR Konflate did not render has
+- Missing evidence is **unverified**, never "unchanged" or "safe". A change flate did not render has
   no render evidence.
 - Escalate: unsupported Talos/Kubernetes pairing, CRD/schema incompatibility, PVC or CNPG
   bootstrap/recovery/object-store changes, new security relaxations, unexpected `suspend`/`prune`,

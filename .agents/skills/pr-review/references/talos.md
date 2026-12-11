@@ -18,7 +18,7 @@ factory installer.
 2. **Talos release notes** for every release in range: removed machine-config fields (check them in
    the `.j2` templates and node patches), kernel/module changes that affect extensions in the
    schematic (GPU drivers, gVisor, iSCSI/Ceph), and required upgrade order.
-3. **Kubernetes** minor bumps: removed APIs (`flate test` or Konflate render catches manifests in git;
+3. **Kubernetes** minor bumps: removed APIs (`flate test` catches manifests in git;
    operator-created objects it doesn't), feature-gate changes, and kubelet config fields used in the
    templates.
 4. **Workloads with version requirements** (Cilium, Rook-Ceph, Istio, Kyverno, CNPG operator): their

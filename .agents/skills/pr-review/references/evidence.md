@@ -12,7 +12,7 @@
 - Check a version requirement against what this repo pins, read from where it pins it.
 - What the repo cannot show is not a check: say what could not be verified and what to look at
   after merge (`Unknown / needs verification`).
-- Never fabricate Konflate results, upstream comparisons, tool calls or post-merge checks.
+- Never fabricate render results, upstream comparisons, tool calls or post-merge checks.
 
 ## Verdict shape
 
@@ -30,5 +30,5 @@ sees the commands run or their output.
   upgrade guide names, a checked line of its own, including ones that touch nothing here: name the
   entry, then why it does not apply or what it changes. An uncovered entry lowers the score.
 - List the sources read (release URLs, compare links, template paths at a tag).
-- The checkout has no git history: only the head renders locally; use Konflate for the diff.
+- The checkout has no git history: render the head with flate (`references/rendering.md`).
 - Follow `.agents/instructions/pr-review.instructions.md` for output format and tool-call discipline.

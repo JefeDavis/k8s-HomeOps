@@ -1,35 +1,28 @@
 # Rendering the change
 
-The rendered diff shows what Flux will apply: a one-line chart bump or values change can fan out
+The rendered output shows what Flux will apply: a one-line chart bump or values change can fan out
 across many resources, and chart defaults change even when this repo's values do not.
 
-## Konflate (preferred, and the only option in CI)
+Render with flate: load the `flate` skill for the commands (build vs diff vs test, scoping, its
+pitfalls). Only what is specific to this repo and to reviews is below.
 
-Konflate (`kubernetes/apps/flux-system/konflate`) renders every tracked PR at head vs merge-base. Its
-summary is usually injected into the CI review corpus already. The MCP tool prefix depends on the
-client (`mcp__konflate__*` in kritika, `mcp__homeops__konflate_*` through the homeops gateway); the
-tools are the same:
-
-- `get_pr_summary(number)`: blast radius (added/changed/removed), caution lint (data loss, immutable
-  fields, RBAC, `suspend`/`prune`), image changes, render failures. Call first if the corpus lacks it.
-- `get_pr_diff(number)`: the full rendered diff, when the git diff hides the real change.
-- `list_pull_requests`: whether Konflate tracks this PR. Not listed → no render evidence: say
-  **unverified**.
-
-Cautions become caveats or blockers by severity. A render failure of the changed object is a
-blocker; one unrelated failure elsewhere is not proof the upgrade fails.
-
-## flate (local)
-
-Load the `flate` skill for the CLI. Repo specifics:
+## Repo specifics
 
 - `FLATE_PATH` is set by `.mise/config.toml` to `<checkout>/kubernetes`; in a worktree or second clone pass
   `-p kubernetes` explicitly so you render the tree you are reviewing.
-- `flate diff -p kubernetes --base origin/main` for the PR's impact; `flate diff images` for image
-  changes; `flate build hr <name> -n <ns>` for one chart's output.
+- Compare against `origin/main` when git history is available.
 - `--base` never renders the FluxInstance root layer, so changes to shared components or the
   instance patches are only exercised by a full `flate test` (what CI runs).
-- kritika's checkout has no git history: only the head renders, so there is no local diff there.
+- A render failure of the changed object is a blocker; one unrelated failure elsewhere is not proof
+  the upgrade fails.
+
+## In kritika
+
+- The checkout has no git history, so there is no `--base` diff: render the head and compare it with
+  the git diff and the chart at the old version.
+- Commands run without a shell: no pipes, redirects or `&&`. Narrow output with flate's own flags
+  instead of piping it through `yq`.
+- A render that could not run is reported as **unverified**, not as passing.
 
 ## What a render proves and doesn't
 

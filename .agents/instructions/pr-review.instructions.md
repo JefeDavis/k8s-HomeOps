@@ -31,4 +31,4 @@ Missing OCI revision/source labels are a non-blocking caveat for same-tag digest
 
 ### Review procedure
 
-Follow `.agents/skills/pr-review/SKILL.md` for the review procedure. Konflate rendered-diff tools are covered in its `references/rendering.md`.
+Follow `.agents/skills/pr-review/SKILL.md` for the review procedure. Rendering with `flate` is covered in its `references/rendering.md`.
