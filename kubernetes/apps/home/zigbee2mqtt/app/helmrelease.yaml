@@ -28,7 +28,7 @@ spec:
           *app :
             image:
               repository: ghcr.io/koenkk/zigbee2mqtt
-              tag: 2.14.4
+              tag: 2.14.4@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a
             env:
               TZ: ${TIMEZONE}
               ZIGBEE2MQTT_DATA: /data
@@ -115,7 +115,7 @@ spec:
           exporter:
             image:
               repository: ghcr.io/d0ugal/zigbee2mqtt-exporter
-              tag: v3.6.8
+              tag: v3.6.8@sha256:3c680758a1348e57d13789d03961afe642581c08c0e6e0732140d3b17654247e
             env:
               Z2M_EXPORTER_WEBSOCKET_URL: ws://localhost:8080/api
               Z2M_EXPORTER_SERVER_PORT: &metrics 8087

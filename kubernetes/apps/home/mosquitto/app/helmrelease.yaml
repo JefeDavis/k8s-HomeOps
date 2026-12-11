@@ -25,7 +25,7 @@ spec:
           *app :
             image:
               repository: mirror.gcr.io/eclipse-mosquitto
-              tag: 2.0.23
+              tag: 2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -41,7 +41,7 @@ spec:
           exporter:
             image:
               repository: ghcr.io/d0ugal/mosquitto-exporter
-              tag: v0.2.71
+              tag: v0.2.71@sha256:95df03dca80bae7ea194c73e50c43141f4238c98e5781682da281b15a08ea287
             env:
               MOSQUITTO_BROKER_ENDPOINT: tcp://127.0.0.1:1883
               SERVER_PORT: &metrics 9234

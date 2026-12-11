@@ -28,7 +28,7 @@ spec:
           *app :
             image:
               repository: ghcr.io/foxcpp/maddy
-              tag: 0.9.8
+              tag: 0.9.8@sha256:f2396d08bad7cc3e2ec76422530a6310644ac03d435093991150486a791b08a2
 
             env:
               SMTP_RELAY_SERVER: mail.smtp2go.com

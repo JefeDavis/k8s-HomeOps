@@ -117,7 +117,7 @@ spec:
             # Coraza dynamic module (.so) delivered read-only via an OCI image volume.
             - name: dynamic-modules
               image:
-                reference: ghcr.io/tetratelabs/built-on-envoy/composer:0.16.0
+                reference: ghcr.io/tetratelabs/built-on-envoy/composer:0.16.0@sha256:12d04a009ea5798a241cc889cb3783c71f02f6dc3bdcddc7a06fdeb0357a546e
                 pullPolicy: IfNotPresent
         container:
           env:

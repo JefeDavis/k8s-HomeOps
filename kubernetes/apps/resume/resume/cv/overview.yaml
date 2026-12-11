@@ -87,11 +87,13 @@ spec:
     image:
       registry: "ghcr.io/"
       name: "jefedavis/resume"
+      # renovate: datasource=docker depName=ghcr.io/jefedavis/resume
       tag: "v0.2.0@sha256:232829225a70047a7cfdb105f643883159fd6cdd7cbf649253ea06f00815fd5b"
   pdf:
     image:
       registry: "ghcr.io/"
       name: "jefedavis/resume-pdf-converter"
+      # renovate: datasource=docker depName=ghcr.io/jefedavis/resume-pdf-converter
       tag: "v0.2.0@sha256:fefe6e0c9651aa20733933a21dde65c88a340158900c371da998cfaeb5055ddd"
   podAnnotations:
     logs.observability.home.arpa/format: plain
