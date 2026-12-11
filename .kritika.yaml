@@ -42,3 +42,9 @@ tools:
   # Renders Flux Kustomizations and HelmReleases offline (see the flate and pr-review skills).
   # renovate: datasource=github-releases depName=home-operations/flate
   aqua:home-operations/flate: v0.8.2
+  # Evaluates rendered pods against the repo's Kyverno policies (see the kyverno skill).
+  # renovate: datasource=github-releases depName=kyverno/kyverno
+  aqua:kyverno/kyverno: v1.20.0
+  # Filters rendered YAML.
+  # renovate: datasource=github-releases depName=mikefarah/yq
+  aqua:mikefarah/yq: v4.54.3
