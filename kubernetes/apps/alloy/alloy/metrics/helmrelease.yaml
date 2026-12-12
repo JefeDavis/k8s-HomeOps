@@ -65,7 +65,7 @@ spec:
             accessModes: ["ReadWriteOnce"]
             resources:
               requests:
-                storage: 2Gi
+                storage: 5Gi
       volumes:
         extra:
           # Short-lived projected SA token (pairs with automountServiceAccountToken: false).
