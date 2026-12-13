@@ -47,4 +47,4 @@ tools:
   aqua:kyverno/kyverno: v1.20.0
   # Filters rendered YAML.
   # renovate: datasource=github-releases depName=mikefarah/yq
-  aqua:mikefarah/yq: v4.54.3
+  aqua:mikefarah/yq: v4.55.1
