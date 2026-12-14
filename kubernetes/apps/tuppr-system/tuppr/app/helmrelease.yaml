@@ -33,6 +33,10 @@ spec:
     # Drives node reboots and the Kubernetes version: keep it scheduled ahead of applications so a
     # run in progress is not stranded, but below the request path (ADR 0011)
     priorityClassName: platform-high
+    rbac:
+      # The chart default is get/list/watch on every resource, Secrets included. Grant only the kinds
+      # that TalosUpgrade/KubernetesUpgrade healthChecks read, alongside the plans that use them.
+      healthCheckRules: []
     resources:
       requests:
         cpu: 10m

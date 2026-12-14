@@ -6,15 +6,16 @@ metadata:
   namespace: tuppr-system
 spec:
   description: >-
-    Allows the tuppr controller to check, before each batch, that the registry serves the target
-    installer image (factory.talos.dev for this cluster's Image Factory installs), so a missing tag
-    or schematic parks the run before any node is drained. The nodes pull the image themselves.
+    Allows the tuppr controller to check, before each TalosUpgrade batch, that the Image Factory
+    serves the target installer image (a manifest HEAD, answered by factory.talos.dev itself with no
+    auth or redirect), so a missing tag or schematic parks the run before any node is drained. The
+    nodes pull the image themselves. Add the FQDN if a plan ever uses another installer registry.
   endpointSelector:
     matchLabels:
       k8s:app.kubernetes.io/name: tuppr
   egress:
-    - toEntities:
-        - world
+    - toFQDNs:
+        - matchName: factory.talos.dev
       toPorts:
         - ports:
             - port: "443"
