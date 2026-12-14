@@ -51,7 +51,7 @@ spec:
       code:
         type: Image
         image:
-          url: oci://ghcr.io/kariton/crowdsec-wasm-bouncer:0.11.0@sha256:aa36ace04ccf8560c8cb34bad9d4e5750d4edadd34195ed89890c80fa2186b43
+          url: oci://ghcr.io/kariton/crowdsec-wasm-bouncer:0.12.0@sha256:c294fddc5eb0abe7724b834c9a061200cc4c4fbe49f5c56bfa49dcda82ef55ce
       env:
         hostKeys:
           - CROWDSEC_LAPI_KEY
