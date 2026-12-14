@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tuppr-kubernetes-upgrade-egress-kube-api
-  namespace: tuppr-system
 spec:
   description: >-
     Allows the kubernetes-upgrade Job (talosctl upgrade-k8s) to reach the API server, which tuppr

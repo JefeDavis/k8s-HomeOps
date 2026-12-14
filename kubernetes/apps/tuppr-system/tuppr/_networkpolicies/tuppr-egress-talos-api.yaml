@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tuppr-egress-talos-api
-  namespace: tuppr-system
 spec:
   description: >-
     Allows the tuppr controller to reach the Talos API (apid, :50000) on every node to read machine

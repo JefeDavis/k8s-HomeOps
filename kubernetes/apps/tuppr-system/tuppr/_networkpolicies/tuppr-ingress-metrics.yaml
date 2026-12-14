@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tuppr-ingress-metrics
-  namespace: tuppr-system
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape the tuppr controller metrics on 8081.

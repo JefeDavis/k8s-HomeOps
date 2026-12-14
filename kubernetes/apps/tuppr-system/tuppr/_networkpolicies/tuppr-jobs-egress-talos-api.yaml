@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tuppr-jobs-egress-talos-api
-  namespace: tuppr-system
 spec:
   description: >-
     Allows the talosctl upgrade Jobs tuppr creates (talos-upgrade and kubernetes-upgrade, both

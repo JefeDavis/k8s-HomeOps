@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tuppr-egress-kube-api
-  namespace: tuppr-system
 spec:
   description: >-
     Allows the tuppr controller to reach the API server to reconcile TalosUpgrade and

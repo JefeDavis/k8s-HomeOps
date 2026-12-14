@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tuppr-egress-registries
-  namespace: tuppr-system
 spec:
   description: >-
     Allows the tuppr controller to check, before each TalosUpgrade batch, that the Image Factory

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tuppr-ingress-kube-api
-  namespace: tuppr-system
 spec:
   description: >-
     Allows the API server to reach the tuppr validating admission webhook on 9443 (TalosUpgrade and
