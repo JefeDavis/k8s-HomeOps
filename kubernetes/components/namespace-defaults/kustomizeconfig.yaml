@@ -1,9 +1,4 @@
 ---
-# Teaches the namespace transformer that a Flux Kustomization's spec.targetNamespace is a namespace
-# field, so the including kustomization's `namespace:` sets it. create: false rewrites only a
-# targetNamespace that is already present (multus-config sets none). Kustomizations that deploy
-# elsewhere carry `kustomize.home.arpa/target-namespace`; kubernetes/apps/kustomization.yaml
-# restores their target after this transformer has run.
 namespace:
   - kind: Kustomization
     group: kustomize.toolkit.fluxcd.io

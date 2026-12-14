@@ -3,20 +3,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 components:
-  - ../../components/namespace-defaults
+  - ../../components/namespace-defaults/
+  - ../../components/namespace-defaults/ambient/
+  - ../../components/namespace-defaults/privileged/
 namespace: alloy
-patches:
-  - patch: |-
-      apiVersion: v1
-      kind: Namespace
-      metadata:
-        name: _
-        labels:
-          pod-security.kubernetes.io/audit: privileged
-          pod-security.kubernetes.io/enforce: privileged
-          pod-security.kubernetes.io/warn: privileged
-    target:
-      kind: Namespace
 resources:
   # Pre Flux-Kustomizations
   - ./alloy/_networkpolicies/

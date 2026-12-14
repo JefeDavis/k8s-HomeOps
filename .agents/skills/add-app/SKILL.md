@@ -449,18 +449,24 @@ There is no `namespace.yaml`. The namespace's `kustomization.yaml` sets `namespa
 the `namespace-defaults` component, which supplies:
 
 - the Namespace (authored as `_`; kustomize's namespace transformer renames it), with
-  `kustomize.toolkit.fluxcd.io/prune: disabled`, `istio.io/dataplane-mode: ambient` and
-  `restricted` Pod Security;
+  `kustomize.toolkit.fluxcd.io/prune: disabled` and `restricted` Pod Security, **outside** the mesh;
 - a `default` ServiceAccount with `automountServiceAccountToken: false` (ADR 0012), for pods that
   name no ServiceAccount, such as operator-created Jobs;
 - a transformer config that rewrites each Flux Kustomization's `spec.targetNamespace` to the
   namespace.
 
-Keep `restricted` Pod Security unless a genuinely privileged workload in the namespace needs more
-(e.g. `download` runs `privileged` for its VPN-sidecar apps; individual apps still ship
-`restricted` securityContexts). Express a difference from the baseline as a patch on `_`:
-a strategic-merge patch for label values, and a JSON6902 `remove` to leave the mesh (a `null` in a
-strategic-merge patch leaves the string `"null"` on a label).
+Opt in to the rest with its sub-components, listed after the base:
+
+| Sub-component | Effect                                                 |
+| ------------- | ------------------------------------------------------ |
+| `ambient/`    | `istio.io/dataplane-mode: ambient` (ambient mesh mTLS) |
+| `baseline/`   | `baseline` Pod Security instead of `restricted`        |
+| `privileged/` | `privileged` Pod Security instead of `restricted`      |
+
+App namespaces normally take `ambient/`. Keep `restricted` Pod Security unless a genuinely
+privileged workload in the namespace needs more (e.g. `download` runs `privileged` for its
+VPN-sidecar apps; individual apps still ship `restricted` securityContexts). Every option is
+additive: leaving one out keeps the namespace on the stricter, non-mesh baseline.
 
 ### Parent `kubernetes/apps/<namespace>/kustomization.yaml` (the critical wiring)
 
@@ -470,25 +476,9 @@ means the app deploys with no egress; forgetting the `ks.yaml` line means Flux n
 
 ```yaml
 components:
-  - ../../components/namespace-defaults
+  - ../../components/namespace-defaults/
+  - ../../components/namespace-defaults/ambient/ # most app namespaces
 namespace: <namespace>
-patches: # only when the namespace differs from the baseline
-  - patch: |-
-      apiVersion: v1
-      kind: Namespace
-      metadata:
-        name: _
-        labels:
-          pod-security.kubernetes.io/audit: privileged
-          pod-security.kubernetes.io/enforce: privileged
-          pod-security.kubernetes.io/warn: privileged
-    target:
-      kind: Namespace
-  - patch: |- # outside the ambient mesh
-      - op: remove
-        path: /metadata/labels/istio.io~1dataplane-mode
-    target:
-      kind: Namespace
 resources:
   # Pre Flux-Kustomizations
   - ./<app>/_networkpolicies/ # policy applied before the workload
