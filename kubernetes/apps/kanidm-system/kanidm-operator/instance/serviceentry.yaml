@@ -5,12 +5,16 @@
 # gateway: ~74ms p50 / ~1.8s p95 per token call against Kanidm's 16-224ms. With ambient DNS capture,
 # ztunnel answers auth.${DOMAIN} for meshed pods with this entry's address and tunnels the
 # connection straight to the Kanidm pods. TLS is unchanged: Kanidm serves the publicly trusted
-# auth.${DOMAIN} certificate itself, so clients verify the same hostname.
+# auth.${DOMAIN} certificate itself, so clients verify the same hostname. The address is pinned
+# in 172.30.0.0/16 (unused on the cluster and LAN) instead of Istio's auto-allocated 240.240.0.0/16
+# and 2001:2::/48: clients that admit only RFC 1918/ULA issuers (mecatl) reject those ranges.
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
   name: kanidm-auth
 spec:
+  addresses:
+    - 172.30.0.1
   hosts:
     - auth.${DOMAIN}
   location: MESH_INTERNAL

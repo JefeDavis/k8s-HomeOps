@@ -35,7 +35,7 @@ spec:
       # Plaintext OTLP to alloy-traces; ztunnel provides mTLS on the wire.
       - --otlp-endpoint=alloy-traces.alloy.svc.cluster.local:4317
       - --otlp-insecure
-      # auth.${DOMAIN} resolves to the kanidm-auth ServiceEntry address (240.240.0.0/16) in the mesh,
+      # auth.${DOMAIN} resolves to the kanidm-auth ServiceEntry address (172.30.0.1) in the mesh,
       # which the OIDC client refuses unless private HTTPS issuers are allowed. The flag needs a CA
       # file; the image's system bundle holds ISRG Root X1, the root of Kanidm's Let's Encrypt chain.
       - --oidc-allow-private-https-issuer
