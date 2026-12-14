@@ -63,7 +63,7 @@ arg "[args]" var=#true help="Extra arguments for minijinja-cli"
 run = '''
 eval "args=(${usage_args:-})"
 secrets="$(git rev-parse --show-toplevel)/talos/talos.sops.yaml"
-minijinja-cli --format=yaml "$usage_file" <(sops --decrypt "$secrets") "${args[@]}"
+minijinja-cli --format=yaml "$usage_file" <(sops --decrypt "$secrets") ${args[@]+"${args[@]}"}
 '''
 
 [task_config]
