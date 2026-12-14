@@ -49,8 +49,6 @@
     {
       // Anchored so kubelet-csr-approver is not pulled in (and then held back by minimumGroupSize).
       // kubectl (renovate-operator hook image, mise CLI) releases with Kubernetes and rides along.
-      // The README Kubernetes badge is extracted as ghcr.io/siderolabs/kubelet (customManagers.json5)
-      // and joins through the kubelet pattern.
       description: "Kubernetes Group",
       groupName: "kubernetes",
       matchPackageNames: [
@@ -129,8 +127,7 @@
     {
       // Unites the factory installer image and the talosctl mise tool. The talosFactory preset sets
       // separateMinorPatch on the factory dep only, which put its patches on a patch-talos branch
-      // and talosctl on talos; setting it here keeps both on the same branch. The README Talos badge
-      // is extracted as siderolabs/talos (customManagers.json5) and joins the same branch.
+      // and talosctl on talos; setting it here keeps both on the same branch.
       description: "Talos Group",
       groupName: "talos",
       matchPackageNames: ["siderolabs/talos"],
