@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-controllers-egress-notification-controller
-  namespace: flux-system
 spec:
   description: >-
     Allows the flux controllers to send events to the notification-controller's event

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: rook-ceph-operator-egress-daemons
-  namespace: rook-ceph
 spec:
   description: >-
     Allows the Rook operator to reach the ceph daemons over the mon (3300 msgr2; 6789 msgr1) and

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: dragonfly-operator-ingress-metrics
-  namespace: dragonfly-system
 spec:
   description: >-
     Allows the observability stack to scrape the dragonfly-operator metrics on 8080.

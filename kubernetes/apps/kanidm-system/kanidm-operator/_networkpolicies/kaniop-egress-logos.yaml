@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kaniop-egress-logos
-  namespace: kanidm-system
 spec:
   description: >-
     kaniop fetches each OAuth2 client's display image to store on the Kanidm client, so it needs

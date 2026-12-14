@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: external-dns-cloudflare-ingress-metrics
-  namespace: dns-system
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape external-dns-cloudflare's Prometheus metrics on the

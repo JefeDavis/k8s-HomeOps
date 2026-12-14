@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: grafana-egress-grafana-com
-  namespace: observability
 spec:
   description: >-
     Allows grafana to download plugins from grafana.com (:443). Dashboards are fetched by

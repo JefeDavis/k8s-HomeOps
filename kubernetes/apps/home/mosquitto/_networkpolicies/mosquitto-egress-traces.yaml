@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: mosquitto-egress-traces
-  namespace: home
 spec:
   description: >-
     Allows the mosquitto exporter to export OTLP traces to the alloy-traces collector (:4318).

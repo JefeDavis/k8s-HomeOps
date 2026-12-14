@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: alloy-traces-egress-tempo
-  namespace: alloy
 spec:
   description: >-
     Allows alloy-traces to export received traces to the tempo backend over OTLP gRPC (:4317).

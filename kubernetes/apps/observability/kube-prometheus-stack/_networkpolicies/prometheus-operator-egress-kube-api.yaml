@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: prometheus-operator-egress-kube-api
-  namespace: observability
 spec:
   description: >-
     Allows the prometheus-operator to reach the API server, which it reconciles Prometheus,

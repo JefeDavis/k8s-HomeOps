@@ -4,7 +4,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: crowdsec-database
-  namespace: crowdsec-system
 spec:
   targetNamespace: crowdsec-system
   commonMetadata:
@@ -41,7 +40,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app crowdsec
-  namespace: crowdsec-system
 spec:
   targetNamespace: crowdsec-system
   interval: 1h
@@ -65,7 +63,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: crowdsec-exceptions
-  namespace: crowdsec-system
   labels:
     kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
@@ -87,7 +84,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: crowdsec-blocklist
-  namespace: crowdsec-system
 spec:
   targetNamespace: crowdsec-system
   interval: 1h
@@ -107,7 +103,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: crowdsec-allowlist
-  namespace: crowdsec-system
 spec:
   targetNamespace: crowdsec-system
   interval: 1h
@@ -127,7 +122,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app crowdsec-ui
-  namespace: crowdsec-system
 spec:
   targetNamespace: crowdsec-system
   interval: 1h

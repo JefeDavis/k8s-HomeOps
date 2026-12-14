@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tornjak-backend-ingress
-  namespace: spire-server
 spec:
   description: >-
     Allow the internal gateway's Envoy proxies to reach the Tornjak backend API (10000) on the SPIRE

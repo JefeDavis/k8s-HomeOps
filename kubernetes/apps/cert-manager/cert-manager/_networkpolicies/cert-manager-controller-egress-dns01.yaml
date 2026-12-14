@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cert-manager-controller-egress-dns01
-  namespace: cert-manager
 spec:
   description: >-
     Allows the cert-manager controller to reach the configured recursive nameservers

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: metrics-server-egress-kube-api
-  namespace: kube-system
 spec:
   description: >-
     Allows metrics-server to watch nodes and pods from the API server.

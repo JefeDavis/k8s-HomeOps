@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: rook-ceph-operator-egress-rgw
-  namespace: rook-ceph
 spec:
   description: >-
     Allows the Rook operator to reach the ceph-rgw S3 endpoint (container port 8080) for the

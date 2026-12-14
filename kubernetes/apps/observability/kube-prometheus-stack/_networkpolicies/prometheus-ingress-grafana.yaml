@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: prometheus-ingress-grafana
-  namespace: observability
 spec:
   description: >-
     Allows Grafana to connect to prometheus to pull metrics

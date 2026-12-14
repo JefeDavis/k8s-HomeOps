@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: ai-gateway-egress-traces
-  namespace: gateways
 spec:
   description: >-
     Allows the ai gateway to export OTLP traces to the alloy-traces collector (gRPC :4317).

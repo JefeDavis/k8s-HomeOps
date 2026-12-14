@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: snapshot-controller-egress-kube-api
-  namespace: kube-system
 spec:
   description: >-
     Allows snapshot-controller to watch VolumeSnapshot resources via the API server.

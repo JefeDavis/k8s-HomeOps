@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kiali-egress-grafana
-  namespace: observability
 spec:
   description: >-
     Allows Kiali to reach Grafana's API (:3000) to resolve dashboard links for its Grafana

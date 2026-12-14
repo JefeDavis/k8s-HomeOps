@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: rdt-client-egress-vpn
-  namespace: download
 spec:
   description: >-
     rdt-client routes all traffic through the gluetun WireGuard sidecar, so its only permitted egress

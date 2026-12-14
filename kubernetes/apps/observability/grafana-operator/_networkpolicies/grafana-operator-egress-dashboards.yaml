@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: grafana-operator-egress-dashboards
-  namespace: observability
 spec:
   description: >-
     Allows grafana-operator to fetch dashboard JSON from grafana.com (grafanaCom dashboards) and

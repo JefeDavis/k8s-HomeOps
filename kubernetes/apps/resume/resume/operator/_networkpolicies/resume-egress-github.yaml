@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: resume-egress-github
-  namespace: resume
 spec:
   description: >-
     Allows the operator-generated resume Hugo web front to reach the GitHub API (api.github.com) and

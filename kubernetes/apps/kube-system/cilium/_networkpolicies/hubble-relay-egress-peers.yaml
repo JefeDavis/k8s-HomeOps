@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: hubble-relay-egress-peers
-  namespace: kube-system
 spec:
   description: >-
     Allows hubble-relay to reach each node's cilium-agent Hubble peer/observer API (:4244).

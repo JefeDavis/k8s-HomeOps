@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: forgejo-runner-egress-actions
-  namespace: dev
 spec:
   description: >-
     Allows the forgejo-runner daemon to clone the actions a workflow uses. The runner resolves

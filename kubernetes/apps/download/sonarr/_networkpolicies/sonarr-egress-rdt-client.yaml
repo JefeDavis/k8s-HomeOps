@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: sonarr-egress-rdt-client
-  namespace: download
 spec:
   description: >-
     Sonarr reaches the rdt-client API on 6500 to queue and manage downloads. rdt-client is excluded

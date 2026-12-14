@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: mecatl-egress-kube-api
-  namespace: ai
 spec:
   description: >-
     Allow mecatl to reach the API server: it holds a coordination.k8s.io Lease per session (single

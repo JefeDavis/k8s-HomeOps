@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kritika-egress-kube-api
-  namespace: kritika-system
 spec:
   description: >-
     Allows the kritika serve pods to reach the Kubernetes API server to create and watch the

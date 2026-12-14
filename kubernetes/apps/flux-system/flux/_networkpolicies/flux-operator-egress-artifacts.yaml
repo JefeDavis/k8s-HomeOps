@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-operator-egress-artifacts
-  namespace: flux-system
 spec:
   description: >-
     Allows the flux-operator to pull distribution artifacts from ghcr.

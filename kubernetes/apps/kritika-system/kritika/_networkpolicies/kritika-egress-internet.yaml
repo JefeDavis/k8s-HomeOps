@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kritika-egress-internet
-  namespace: kritika-system
 spec:
   description: >-
     Allows the kritika serve pods to reach, over HTTPS, the hosts its egress gateway fetches for

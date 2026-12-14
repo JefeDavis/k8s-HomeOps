@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tempo-egress-prometheus
-  namespace: observability
 spec:
   description: >-
     Allows Tempo's metrics-generator to remote_write span and service-graph metrics to the

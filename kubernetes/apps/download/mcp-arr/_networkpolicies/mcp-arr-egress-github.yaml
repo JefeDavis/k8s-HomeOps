@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: mcp-arr-egress-github
-  namespace: download
 spec:
   description: >-
     mcp-arr's TRaSH Guides tools list the guide JSON files via api.github.com and fetch them from

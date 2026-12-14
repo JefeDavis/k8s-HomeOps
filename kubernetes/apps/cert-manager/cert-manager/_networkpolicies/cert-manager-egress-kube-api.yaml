@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cert-manager-egress-kube-api
-  namespace: cert-manager
 spec:
   description: >-
     Allows the cert-manager cainjector, controller, startupapicheck, and webhook to reach the

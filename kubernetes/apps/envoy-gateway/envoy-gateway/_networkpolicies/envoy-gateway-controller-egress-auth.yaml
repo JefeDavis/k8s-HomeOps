@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: envoy-gateway-controller-egress-auth
-  namespace: envoy-gateway
 spec:
   description: >-
     The Envoy Gateway controller fetches the Kanidm OIDC provider's discovery document and JWKS at

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: agentgateway-egress-kube-api
-  namespace: agent-gateway
 spec:
   description: >-
     Allow the agentgateway controller to reach the API server: it watches Gateway API and

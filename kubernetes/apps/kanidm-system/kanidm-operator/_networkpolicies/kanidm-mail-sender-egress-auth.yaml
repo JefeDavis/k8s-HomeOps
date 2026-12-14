@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kanidm-mail-sender-egress-auth
-  namespace: kanidm-system
 spec:
   description: >-
     Allows the kanidm-mail-sender (a kaniop-managed operand of the kanidm instance) to reach the

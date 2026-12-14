@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: spire-oidc-ingress-health
-  namespace: spire-server
 spec:
   description: >-
     Allow the node kubelet (host) and peer nodes to reach the SPIRE OIDC discovery provider's

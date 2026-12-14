@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: nvidia-gpu-operator-egress-kube-api
-  namespace: device-system
 spec:
   description: >-
     Allows the GPU Operator's runtime operands (toolkit installer, device plugin,
@@ -25,7 +24,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: nvidia-gpu-operator-controller-egress-kube-api
-  namespace: device-system
 spec:
   description: >-
     Allows the GPU Operator controller to reach the API server to reconcile the

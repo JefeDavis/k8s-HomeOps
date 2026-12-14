@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cloudnative-pg-egress-instances
-  namespace: cnpg-system
 spec:
   description: >-
     Allows the cnpg operator to reach the instance-manager API (:8000) on managed

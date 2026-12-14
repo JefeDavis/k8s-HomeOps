@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: coredns-egress-upstream-dns
-  namespace: kube-system
 spec:
   description: >-
     Allows coredns to forward external queries to the node's host DNS resolver

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: alertmanager-ingress-metrics
-  namespace: observability
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape alertmanager (:9093) and its config-reloader

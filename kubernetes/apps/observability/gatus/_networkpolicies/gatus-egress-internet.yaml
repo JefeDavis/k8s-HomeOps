@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: gatus-egress-internet
-  namespace: observability
 spec:
   description: >-
     Gatus probes externally exposed routes (*.${DOMAIN}) at their public, Cloudflare-proxied

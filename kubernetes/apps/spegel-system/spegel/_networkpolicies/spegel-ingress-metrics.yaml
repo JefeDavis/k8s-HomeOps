@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: spegel-ingress-metrics
-  namespace: spegel-system
 spec:
   description: >-
     Allows the Alloy metrics collector to scrape the spegel registry metrics on 9090.

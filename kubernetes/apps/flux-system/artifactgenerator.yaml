@@ -4,7 +4,6 @@ apiVersion: source.extensions.fluxcd.io/v1beta1
 kind: ArtifactGenerator
 metadata:
   name: apps
-  namespace: flux-system
 spec:
   sources:
     - alias: repo

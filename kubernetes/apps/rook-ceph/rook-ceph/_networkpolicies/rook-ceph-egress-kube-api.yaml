@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: rook-ceph-egress-kube-api
-  namespace: rook-ceph
 spec:
   description: >-
     Allows the Rook operator, the operator-run jobs (detect-version, OSD prepare), the mgr and the

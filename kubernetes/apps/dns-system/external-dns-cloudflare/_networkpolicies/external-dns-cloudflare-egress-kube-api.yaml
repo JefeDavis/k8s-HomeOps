@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: external-dns-cloudflare-egress-kube-api
-  namespace: dns-system
 spec:
   description: >-
     external-dns-cloudflare watches Gateways, ListenerSets and HTTPRoutes via the Kubernetes API to

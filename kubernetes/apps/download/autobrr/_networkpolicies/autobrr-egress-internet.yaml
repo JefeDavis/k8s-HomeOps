@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: autobrr-egress-internet
-  namespace: download
 spec:
   description: >-
     autobrr joins tracker announce channels over IRC (6667 plain, 6697 TLS) and reaches indexer and

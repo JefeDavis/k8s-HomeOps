@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: forgejo-runner-job-egress-internet
-  namespace: dev
 spec:
   description: >-
     Allows Forgejo Actions job pods (labelled by the k8s-plugin) to reach the internet on 80/443 to

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: home-assistant-egress-mdns
-  namespace: home
 spec:
   description: >-
     Allows Home Assistant to send multicast DNS (mDNS, UDP 5353) to the IPv4 (224.0.0.251) and IPv6

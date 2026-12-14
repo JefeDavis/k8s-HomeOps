@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kiali-operator-ingress-metrics
-  namespace: observability
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape the Kiali operator's metrics endpoint (:8080).

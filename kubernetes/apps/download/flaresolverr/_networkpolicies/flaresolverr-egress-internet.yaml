@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flaresolverr-egress-internet
-  namespace: download
 spec:
   description: >-
     FlareSolverr drives headless Chrome to solve Cloudflare challenges for indexer sites, so it needs

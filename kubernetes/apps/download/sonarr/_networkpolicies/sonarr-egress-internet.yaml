@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: sonarr-egress-internet
-  namespace: download
 spec:
   description: >-
     Sonarr reaches external metadata providers (Skyhook / services.sonarr.tv, TheTVDB) and queries

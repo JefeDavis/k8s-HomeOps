@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kritika-runner-egress-gateway
-  namespace: kritika-system
 spec:
   description: >-
     kritika runner pods (out of the ambient mesh) reach serve's egress/model gateway on 8082 in

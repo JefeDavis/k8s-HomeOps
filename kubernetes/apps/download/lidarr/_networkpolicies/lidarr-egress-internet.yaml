@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: lidarr-egress-internet
-  namespace: download
 spec:
   description: >-
     Lidarr reaches external metadata providers (MusicBrainz / api.lidarr.audio) and queries indexers

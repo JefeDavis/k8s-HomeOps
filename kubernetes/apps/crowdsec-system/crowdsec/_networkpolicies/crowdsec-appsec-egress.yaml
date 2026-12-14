@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: crowdsec-appsec-egress
-  namespace: crowdsec-system
 spec:
   description: >-
     The CrowdSec AppSec component installs hub collections/rules at boot. Allow egress to the CrowdSec

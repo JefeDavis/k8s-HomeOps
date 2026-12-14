@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: forgejo-egress-internet
-  namespace: dev
 spec:
   description: >-
     Allows the Forgejo server to reach the internet on 80/443 for outbound repository mirroring,

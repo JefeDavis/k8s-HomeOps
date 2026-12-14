@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: maintainerr-egress-internet
-  namespace: media
 spec:
   description: >-
     Maintainerr reaches external services over HTTPS/HTTP: plex.tv for Plex token validation,

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kube-state-metrics-ingress-metrics
-  namespace: observability
 spec:
   description: >-
     Allows the Alloy metrics collector to scrape the kube-state-metrics metrics port (8080).

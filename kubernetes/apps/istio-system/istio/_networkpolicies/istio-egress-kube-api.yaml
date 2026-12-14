@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: istio-egress-kube-api
-  namespace: istio-system
 spec:
   description: >-
     Allows the istio components to reach the API server to watch cluster state.

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: ollama-egress-internet
-  namespace: ai
 spec:
   description: >-
     Ollama pulls model blobs from the public Ollama registry (registry.ollama.ai) over HTTPS.

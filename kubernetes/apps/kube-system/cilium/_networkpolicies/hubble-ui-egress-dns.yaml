@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: hubble-ui-egress-dns
-  namespace: kube-system
 spec:
   description: >-
     Allows the hubble-ui backend to resolve DNS against kube-dns. kube-system is excluded from

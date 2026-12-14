@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: mosquitto-ingress-metrics
-  namespace: home
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape the mosquitto exporter metrics on 9234.

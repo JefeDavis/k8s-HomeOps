@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: audiobookshelf-egress-internet
-  namespace: media
 spec:
   description: >-
     Audiobookshelf reaches external metadata providers (Audnexus, Google Books, iTunes) and podcast

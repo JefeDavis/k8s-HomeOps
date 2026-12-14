@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: istiod-ingress-xds
-  namespace: istio-system
 spec:
   description: >-
     Allows every mesh proxy (ambient ztunnel and classic sidecars) to reach istiod xDS/SDS/CA.

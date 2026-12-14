@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: ztunnel-egress-istiod
-  namespace: istio-system
 spec:
   description: >-
     Allows ztunnel to reach istiod for xDS and CA.

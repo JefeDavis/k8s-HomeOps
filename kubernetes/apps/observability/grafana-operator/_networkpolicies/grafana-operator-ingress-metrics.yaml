@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: grafana-operator-ingress-metrics
-  namespace: observability
 spec:
   description: >-
     Allows the observability stack to scrape the grafana operator

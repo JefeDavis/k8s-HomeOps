@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: home-assistant-mcp-egress-home-assistant
-  namespace: home
 spec:
   description: >-
     Allows the ha-mcp server to reach Home Assistant's REST + WebSocket API on 8123. In the ambient

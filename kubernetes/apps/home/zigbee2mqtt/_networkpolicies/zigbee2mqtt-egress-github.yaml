@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: zigbee2mqtt-egress-github
-  namespace: home
 spec:
   description: >-
     Allows the zigbee2mqtt frontend to reach GitHub raw content (raw.githubusercontent.com) over

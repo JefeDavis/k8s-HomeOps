@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: volsync-egress-kube-api
-  namespace: volsync-system
 spec:
   description: >-
     Allows volsync to reach the API server.

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kubesearch-mcp-egress-internet
-  namespace: ai
 spec:
   description: >-
     kubesearch-mcp downloads the daily kubesearch.dev SQLite databases from GitHub releases

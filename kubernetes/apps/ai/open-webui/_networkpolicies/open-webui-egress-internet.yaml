@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: open-webui-egress-internet
-  namespace: ai
 spec:
   description: >-
     Open WebUI downloads its local RAG embedding model (sentence-transformers) from Hugging Face on

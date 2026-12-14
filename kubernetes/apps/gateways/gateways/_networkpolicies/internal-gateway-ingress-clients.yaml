@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: internal-gateway-ingress-clients
-  namespace: gateways
 spec:
   description: >-
     Allows in-cluster clients opted in with the egress.policy.home.arpa/internal-gateway=true label

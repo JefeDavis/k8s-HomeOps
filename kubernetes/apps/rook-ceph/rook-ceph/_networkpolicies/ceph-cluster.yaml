@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: ceph-cluster
-  namespace: rook-ceph
 spec:
   description: >-
     Allows the ceph daemons (mon, mgr, osd, mds, rgw, exporter, crashcollector) and the

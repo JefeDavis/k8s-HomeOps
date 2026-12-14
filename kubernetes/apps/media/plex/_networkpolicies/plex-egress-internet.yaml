@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: plex-egress-internet
-  namespace: media
 spec:
   description: >-
     Plex reaches plex.tv for server claim, account auth, metadata/agent lookups, and relay

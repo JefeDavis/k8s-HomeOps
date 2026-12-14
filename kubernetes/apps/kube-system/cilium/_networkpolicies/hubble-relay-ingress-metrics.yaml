@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: hubble-relay-ingress-metrics
-  namespace: kube-system
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape hubble-relay metrics (:9966).

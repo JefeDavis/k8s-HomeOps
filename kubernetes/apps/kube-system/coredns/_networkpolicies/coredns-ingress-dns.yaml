@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: coredns-ingress-dns
-  namespace: kube-system
 spec:
   description: >-
     Allows every pod in the cluster, plus host-network workloads, to resolve names against

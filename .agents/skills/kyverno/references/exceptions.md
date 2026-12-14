@@ -26,7 +26,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app <app>
-  namespace: <namespace>
 spec:
   # ...existing app spec...
   dependsOn:
@@ -39,7 +38,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: <app>-exceptions
-  namespace: <namespace>
   labels:
     # Without it, the namespace kustomization rewrites targetNamespace to <namespace>
     kustomize.home.arpa/target-namespace: kyverno-exceptions

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: internal-gateway-egress-backends
-  namespace: gateways
 spec:
   description: >-
     Allows the internal gateway to send traffic to the backend pods.

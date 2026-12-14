@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kyverno-ingress-webhook
-  namespace: kyverno
 spec:
   description: >-
     Allows the API server to reach the kyverno admission and cleanup webhooks on 9443.

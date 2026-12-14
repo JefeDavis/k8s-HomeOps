@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: prometheus-ingress-metrics
-  namespace: observability
 spec:
   description: >-
     Allows the Alloy metrics collector to reach Prometheus for remote_write and scrape on 9090,

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: spire-oidc-egress-server
-  namespace: spire-server
 spec:
   description: >-
     Allow the OIDC discovery provider to reach the SPIRE server API (8081) in this namespace to

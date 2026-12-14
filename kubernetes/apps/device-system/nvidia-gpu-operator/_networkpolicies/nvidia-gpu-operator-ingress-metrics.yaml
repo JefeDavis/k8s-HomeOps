@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: nvidia-gpu-operator-ingress-metrics
-  namespace: device-system
 spec:
   description: >-
     Allows the alloy-metrics collector and Prometheus (observability) to scrape the GPU Operator
@@ -27,7 +26,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: nvidia-gpu-operator-controller-ingress-metrics
-  namespace: device-system
 spec:
   description: >-
     Allows the alloy-metrics collector and Prometheus (observability) to scrape the GPU Operator

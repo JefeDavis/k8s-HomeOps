@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: rgw-ingress
-  namespace: rook-ceph
 spec:
   description: >-
     Allows any pod labeled egress.policy.home.arpa/rgw=true, in any namespace, to reach the rgw S3

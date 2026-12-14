@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: coredns-ingress-health
-  namespace: kube-system
 spec:
   description: >-
     Allows the kubelet to reach the coredns health (8080) and ready (8181) probe endpoints.

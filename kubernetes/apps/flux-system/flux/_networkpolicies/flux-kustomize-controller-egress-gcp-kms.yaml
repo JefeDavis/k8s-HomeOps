@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-kustomize-controller-egress-gcp-kms
-  namespace: flux-system
 spec:
   description: Allows the flux kustomize controller to reach gcp kms for sops decryption.
   egress:

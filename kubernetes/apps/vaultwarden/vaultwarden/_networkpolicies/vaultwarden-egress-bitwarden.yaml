@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: vaultwarden-egress-bitwarden
-  namespace: vaultwarden
 spec:
   description: >-
     Allows vaultwarden to reach the Bitwarden identity service

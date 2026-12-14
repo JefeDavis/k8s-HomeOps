@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: hubble-ui-egress-relay
-  namespace: kube-system
 spec:
   description: >-
     Allows the hubble-ui backend to query the hubble-relay gRPC API (:4245).

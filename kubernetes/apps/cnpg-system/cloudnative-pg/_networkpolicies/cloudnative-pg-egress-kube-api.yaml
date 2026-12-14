@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cloudnative-pg-egress-kube-api
-  namespace: cnpg-system
 spec:
   description: >-
     Allows the cnpg operator and plugin to reach the API server (watch Clusters, manage instance resources).

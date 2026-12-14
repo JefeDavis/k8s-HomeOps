@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: spegel-peers
-  namespace: spegel-system
 spec:
   description: >-
     Allows spegel mirrors to reach each other: the router mesh they form on 5001 after resolving

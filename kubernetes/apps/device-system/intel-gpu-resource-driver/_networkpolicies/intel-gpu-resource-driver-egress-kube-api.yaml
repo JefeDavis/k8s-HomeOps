@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: intel-gpu-resource-driver-egress-kube-api
-  namespace: device-system
 spec:
   description: >-
     Allows the Intel GPU DRA kubelet plugin to reach the API server to publish and reconcile the

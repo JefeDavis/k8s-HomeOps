@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: alertmanager-egress-pushover
-  namespace: observability
 spec:
   description: >-
     Allows alertmanager to deliver notifications to the Pushover API (:443).

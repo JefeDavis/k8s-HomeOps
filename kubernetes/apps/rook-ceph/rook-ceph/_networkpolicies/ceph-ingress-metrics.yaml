@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: ceph-ingress-metrics
-  namespace: rook-ceph
 spec:
   description: >-
     Allows the observability stack to scrape the ceph-mgr (9283) and ceph-exporter (9926) metrics

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: istio-cni-ingress-metrics
-  namespace: istio-system
 spec:
   description: >-
     Allows observability stack to scrape istio-cni metrics.

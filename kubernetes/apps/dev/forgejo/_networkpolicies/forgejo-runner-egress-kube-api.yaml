@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: forgejo-runner-egress-kube-api
-  namespace: dev
 spec:
   description: >-
     Allows the forgejo-runner k8s-plugin sidecar to reach the Kubernetes API server to create and

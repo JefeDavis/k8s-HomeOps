@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: tempo-ingress-kiali
-  namespace: observability
 spec:
   description: >-
     Allows Kiali to query Tempo's HTTP API (:3200) for the traces it overlays on the mesh graph.
