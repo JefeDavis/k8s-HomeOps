@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: prowlarr-egress-qbittorrent
-  namespace: download
 spec:
   description: >-
     Prowlarr sends manual grabs from its own search to the qbittorrent WebUI/API on 8080.

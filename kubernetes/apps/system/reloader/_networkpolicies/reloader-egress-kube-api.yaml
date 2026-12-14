@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: reloader-egress-kube-api
-  namespace: system
 spec:
   description: >-
     Allows reflector to reach the API server to manage secrets and configmaps.

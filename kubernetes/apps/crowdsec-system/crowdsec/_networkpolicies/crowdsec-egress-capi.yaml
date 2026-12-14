@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: crowdsec-egress-capi
-  namespace: crowdsec-system
 spec:
   description: >-
     Allows the CrowdSec LAPI to reach the Central API (CAPI) over HTTPS for machine registration,

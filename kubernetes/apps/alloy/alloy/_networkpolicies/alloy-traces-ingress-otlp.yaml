@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: alloy-traces-ingress-otlp
-  namespace: alloy
 spec:
   description: >-
     Allows alloy-traces to accept OTLP traffic (gRPC 4317 / HTTP 4318) from workloads anywhere

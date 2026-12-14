@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: renovate-operator-ingress-metrics
-  namespace: dev
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape the renovate-operator controller metrics on 8080.

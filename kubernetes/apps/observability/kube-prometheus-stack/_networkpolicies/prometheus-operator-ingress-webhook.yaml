@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: prometheus-operator-ingress-webhook
-  namespace: observability
 spec:
   description: >-
     Allows the API server to reach the prometheus-operator admission webhook.

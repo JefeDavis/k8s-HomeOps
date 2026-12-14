@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: alloy-metrics-egress-kubelet
-  namespace: alloy
 spec:
   description: >-
     Allows alloy-metrics to scrape each node's kubelet and cAdvisor metrics (:10250).

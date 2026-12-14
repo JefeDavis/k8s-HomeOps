@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: gateway-ingress-metrics
-  namespace: gateways
 spec:
   description: >-
     Allows the observability stack (alloy-metrics) to scrape the envoy-gateway-managed proxy fleet's

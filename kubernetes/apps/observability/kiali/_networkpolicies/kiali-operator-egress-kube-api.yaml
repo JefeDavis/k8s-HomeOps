@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kiali-operator-egress-kube-api
-  namespace: observability
 spec:
   description: >-
     Allows the Kiali operator to reach the Kubernetes API server to reconcile the Kiali CR into its

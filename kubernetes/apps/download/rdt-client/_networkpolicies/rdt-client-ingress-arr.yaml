@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: rdt-client-ingress-arr
-  namespace: download
 spec:
   description: >-
     rdt-client sits outside the Istio ambient mesh (the gluetun sidecar owns its network namespace),

@@ -29,7 +29,7 @@ spec:
             k8s.v1.cni.cncf.io/networks: |
               [{
                 "name": "iot-vlan",
-                "namespace": "network",
+                "namespace": "kube-system",
                 "ips": ["10.0.90.42/24"],
                 "mac": "de:41:11:c5:8b:eb"
               }]

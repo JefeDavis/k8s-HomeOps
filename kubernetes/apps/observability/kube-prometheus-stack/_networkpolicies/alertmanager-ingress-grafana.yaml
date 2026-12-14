@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: alertmanager-ingress-grafana
-  namespace: observability
 spec:
   description: >-
     Allows grafana to query alertmanager as a datasource (:9093).

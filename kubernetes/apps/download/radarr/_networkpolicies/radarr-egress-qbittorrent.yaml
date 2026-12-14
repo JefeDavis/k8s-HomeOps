@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: radarr-egress-qbittorrent
-  namespace: download
 spec:
   description: >-
     Radarr reaches the qbittorrent WebUI/API on 8080 to queue and manage downloads. qbittorrent is

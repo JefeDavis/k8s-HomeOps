@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: grafana-operator-egress-grafana
-  namespace: observability
 spec:
   description: >-
     Allows grafana-operator to manage the grafana instance (dashboards, datasources, folders)

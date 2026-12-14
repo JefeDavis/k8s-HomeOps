@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: trust-manager-webhook-ingress-kube-api
-  namespace: cert-manager
 spec:
   description: >-
     Allows the API server to reach the trust-manager validating webhook on 6443.

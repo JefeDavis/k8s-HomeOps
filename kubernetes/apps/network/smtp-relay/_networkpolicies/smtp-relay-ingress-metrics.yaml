@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: smtp-relay-ingress-metrics
-  namespace: network
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape smtp-relay metrics on 8080.

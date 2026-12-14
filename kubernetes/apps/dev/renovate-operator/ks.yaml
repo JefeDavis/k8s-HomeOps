@@ -4,7 +4,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app renovate-operator
-  namespace: dev
 spec:
   targetNamespace: dev
   interval: 1h
@@ -21,7 +20,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: renovate-operator-jobs
-  namespace: dev
 spec:
   targetNamespace: dev
   interval: 1h
@@ -45,7 +43,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: renovate-operator-exceptions
-  namespace: dev
   labels:
     kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:

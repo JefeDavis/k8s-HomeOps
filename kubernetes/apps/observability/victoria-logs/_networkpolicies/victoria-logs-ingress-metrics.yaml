@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: victoria-logs-ingress-metrics
-  namespace: observability
 spec:
   description: >-
     Allows the Alloy metrics collector to scrape victoria-logs' /metrics (ServiceMonitor) on :9428.

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-mcp-egress-kube-api
-  namespace: flux-system
 spec:
   description: >-
     The flux-mcp server reads Flux and Kubernetes resources from the API server to answer MCP tool

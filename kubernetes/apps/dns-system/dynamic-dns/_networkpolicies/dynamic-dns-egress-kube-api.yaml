@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: dynamic-dns-egress-kube-api
-  namespace: dns-system
 spec:
   description: >-
     The dynamic-dns CronJob applies the discovered public IP into the dynamic-dns ConfigMap via the

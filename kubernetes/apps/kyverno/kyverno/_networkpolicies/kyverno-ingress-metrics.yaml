@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kyverno-ingress-metrics
-  namespace: kyverno
 spec:
   description: >-
     Allows the observability stack to scrape the kyverno controller

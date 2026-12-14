@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: metrics-server-ingress-metrics
-  namespace: kube-system
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape metrics-server on 10250.

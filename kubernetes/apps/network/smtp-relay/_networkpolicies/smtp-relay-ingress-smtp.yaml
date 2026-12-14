@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: smtp-relay-ingress-smtp
-  namespace: network
 spec:
   description: >-
     Allows vaultwarden and the kanidm mail-sender to submit mail to smtp-relay on 2525. Off-cluster

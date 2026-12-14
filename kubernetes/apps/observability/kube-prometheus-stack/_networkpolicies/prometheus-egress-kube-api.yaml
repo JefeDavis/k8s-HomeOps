@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: prometheus-egress-kube-api
-  namespace: observability
 spec:
   description: >-
     Allows Prometheus to reach the API server for Alertmanager service discovery (the operator

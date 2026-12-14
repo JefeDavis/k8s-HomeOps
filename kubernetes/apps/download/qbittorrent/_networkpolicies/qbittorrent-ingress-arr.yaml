@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: qbittorrent-ingress-arr
-  namespace: download
 spec:
   description: >-
     qbittorrent sits outside the Istio ambient mesh (the gluetun sidecar owns its network namespace),

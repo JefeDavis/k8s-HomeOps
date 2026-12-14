@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kyverno-egress-traces
-  namespace: kyverno
 spec:
   description: >-
     Allows kyverno to send traces to the observability stack.

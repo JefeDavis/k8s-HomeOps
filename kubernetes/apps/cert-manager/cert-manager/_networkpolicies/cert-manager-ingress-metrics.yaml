@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cert-manager-ingress-metrics
-  namespace: cert-manager
 spec:
   description: >-
     Allows the observability stack to scrape the cert-manager metrics.

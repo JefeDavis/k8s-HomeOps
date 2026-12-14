@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: thelounge-egress-internet
-  namespace: download
 spec:
   description: >-
     thelounge is a web IRC client: it connects out to arbitrary IRC servers over plain (6667) and TLS

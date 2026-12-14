@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: alertmanager-ingress-alerts
-  namespace: observability
 spec:
   description: >-
     Allows prometheus to send firing alerts to alertmanager (:9093).

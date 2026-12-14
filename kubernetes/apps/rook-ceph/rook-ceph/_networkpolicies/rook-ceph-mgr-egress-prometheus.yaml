@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: rook-ceph-mgr-egress-prometheus
-  namespace: rook-ceph
 spec:
   description: >-
     Allows the ceph-mgr dashboard to query the kube-prometheus-stack Prometheus (:9090).

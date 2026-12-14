@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: alloy-logs-egress-victoria-logs
-  namespace: alloy
 spec:
   description: >-
     Allows alloy-logs to push logs to the victoria-logs backend over its Loki-compatible HTTP

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: qbittorrent-egress-vpn
-  namespace: download
 spec:
   description: >-
     qbittorrent routes all traffic through the gluetun WireGuard sidecar, so its only permitted egress

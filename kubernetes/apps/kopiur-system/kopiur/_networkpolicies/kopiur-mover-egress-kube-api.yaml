@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kopiur-mover-egress-kube-api
-  namespace: kopiur-system
 spec:
   description: >-
     Allows the kopiur-managed mover Jobs (kopiur-central-mover) to reach the API server on 6443 to

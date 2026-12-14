@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: grafana-egress-prometheus
-  namespace: observability
 spec:
   description: >-
     Allows Grafana to reach Prometheus datasource

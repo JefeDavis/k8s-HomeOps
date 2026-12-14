@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: envoy-gateway-certgen-egress-kube-api
-  namespace: envoy-gateway
 spec:
   description: >-
     Allows the envoy-gateway certgen Job to reach the API server to generate its initial

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: mecatl-egress-traces
-  namespace: ai
 spec:
   description: >-
     Allows mecatl to export OTLP traces to the alloy-traces collector (gRPC :4317).

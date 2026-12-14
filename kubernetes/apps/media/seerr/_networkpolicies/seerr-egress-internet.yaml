@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: seerr-egress-internet
-  namespace: media
 spec:
   description: >-
     seerr reaches external metadata providers (TheMovieDB) and Plex.tv auth over HTTPS/HTTP, so

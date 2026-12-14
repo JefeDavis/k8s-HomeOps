@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: external-dns-cloudflare-egress-cloudflare
-  namespace: dns-system
 spec:
   description: >-
     external-dns-cloudflare manages public DNS records through the Cloudflare API (api.cloudflare.com)

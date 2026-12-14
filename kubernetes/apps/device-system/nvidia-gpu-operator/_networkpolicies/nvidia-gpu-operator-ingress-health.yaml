@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: nvidia-gpu-operator-ingress-health
-  namespace: device-system
 spec:
   description: >-
     Allows the node kubelet (host) and peer nodes to reach the GPU Operator
@@ -22,7 +21,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: nvidia-gpu-operator-controller-ingress-health
-  namespace: device-system
 spec:
   description: >-
     Allows the node kubelet (host) to reach the GPU Operator controller's

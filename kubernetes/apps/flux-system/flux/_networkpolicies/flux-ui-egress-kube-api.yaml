@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-ui-egress-kube-api
-  namespace: flux-system
 spec:
   description: >-
     The flux-ui web server reads Flux resources from the Kubernetes API (impersonating the signed-in

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: istiod-ingress-metrics
-  namespace: istio-system
 spec:
   description: >-
     Allows the observability stack to reach the istiod monitoring port (http-monitoring, 15014):

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-controllers-ingress-metrics
-  namespace: flux-system
 spec:
   description: Allows the observability stack to scrape the flux controller metrics.
   endpointSelector:

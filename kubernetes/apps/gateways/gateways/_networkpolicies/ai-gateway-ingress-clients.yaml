@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: ai-gateway-ingress-clients
-  namespace: gateways
 spec:
   description: >-
     Allows in-cluster clients opted in with the egress.policy.home.arpa/ai-gateway=true label to

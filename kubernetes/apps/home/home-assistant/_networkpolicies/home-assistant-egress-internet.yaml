@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: home-assistant-egress-internet
-  namespace: home
 spec:
   description: >-
     Home Assistant reaches the internet on 443/80 for integration cloud APIs, HACS/custom-integration

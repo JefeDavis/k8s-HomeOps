@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: envoy-gateway-controller-egress-wasm-oci
-  namespace: envoy-gateway
 spec:
   description: >-
     The Envoy Gateway controller fetches EnvoyExtensionPolicy Wasm OCI images in-process and serves

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: nvidia-gpu-operator-hooks-egress-kube-api
-  namespace: device-system
 spec:
   description: >-
     Allows the GPU Operator chart's Helm hook Jobs to reach the API server: the pre-upgrade

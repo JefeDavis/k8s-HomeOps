@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: seerrng-egress-internet
-  namespace: media
 spec:
   description: >-
     SeerrNG reaches external metadata providers (TheMovieDB, and book providers such as

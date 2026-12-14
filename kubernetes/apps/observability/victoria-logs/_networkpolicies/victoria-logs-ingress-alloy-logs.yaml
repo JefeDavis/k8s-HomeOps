@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: victoria-logs-ingress-alloy-logs
-  namespace: observability
 spec:
   description: >-
     Allows victoria-logs to accept log pushes from alloy-logs over the Loki-compatible OTLP/HTTP

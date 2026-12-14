@@ -3,10 +3,8 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-notification-controller-egress-traces
-  namespace: flux-system
 spec:
-  description:
-    Allows notification-controller to export OTLP/HTTP traces to the alloy-traces
+  description: Allows notification-controller to export OTLP/HTTP traces to the alloy-traces
     collector (:4318). (API-server egress comes from the shared part-of:flux controllers-egress
     policy.)
   egress:

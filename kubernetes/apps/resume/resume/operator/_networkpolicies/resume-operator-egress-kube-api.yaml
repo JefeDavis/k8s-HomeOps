@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: resume-operator-egress-kube-api
-  namespace: resume
 spec:
   description: >-
     Allows the resume-operator controller to reach the API server to reconcile its CRDs and the

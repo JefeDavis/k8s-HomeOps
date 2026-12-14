@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cert-manager-webhook-ingress-kube-api
-  namespace: cert-manager
 spec:
   description: >-
     Allows the API server to reach the cert-manager admission/conversion webhook.

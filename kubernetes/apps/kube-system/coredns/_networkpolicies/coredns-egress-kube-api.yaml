@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: coredns-egress-kube-api
-  namespace: kube-system
 spec:
   description: >-
     Allows coredns to watch services and endpoints from the API server.

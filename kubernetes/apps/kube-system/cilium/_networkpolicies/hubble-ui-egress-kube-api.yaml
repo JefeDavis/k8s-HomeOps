@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: hubble-ui-egress-kube-api
-  namespace: kube-system
 spec:
   description: >-
     Allows the hubble-ui backend to list namespaces from the API server.

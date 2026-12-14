@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kritika-ingress-runner
-  namespace: kritika-system
 spec:
   description: >-
     Admits kritika runner pods (out of the ambient mesh, plaintext) to serve's egress/model gateway

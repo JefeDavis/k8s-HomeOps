@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: mosquitto-ingress-mqtt
-  namespace: home
 spec:
   description: >-
     Allows same-namespace mesh workloads to reach the mosquitto broker on the MQTT port 1883.

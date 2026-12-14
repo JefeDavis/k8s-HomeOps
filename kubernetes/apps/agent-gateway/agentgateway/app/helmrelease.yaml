@@ -9,7 +9,6 @@ spec:
   chartRef:
     kind: OCIRepository
     name: agentgateway
-    namespace: agent-gateway
   driftDetection:
     mode: enabled
   values:

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: renovate-job-egress-internet
-  namespace: dev
 spec:
   description: >-
     Allows renovate executor/discovery Job pods (labelled renovate-job=true by the operator via

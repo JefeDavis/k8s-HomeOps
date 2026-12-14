@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: zigbee2mqtt-egress-coordinator
-  namespace: home
 spec:
   description: >-
     Allows zigbee2mqtt to reach the LAN Zigbee coordinator (serial-over-TCP) on 6638. The

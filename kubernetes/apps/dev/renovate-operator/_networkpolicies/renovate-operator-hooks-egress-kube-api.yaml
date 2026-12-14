@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: renovate-operator-hooks-egress-kube-api
-  namespace: dev
 spec:
   description: >-
     Allows the renovate-operator chart's crd-install Helm hook Job (crd.mode=hook) to reach the API

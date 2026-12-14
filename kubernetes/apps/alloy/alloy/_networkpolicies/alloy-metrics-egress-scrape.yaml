@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: alloy-metrics-egress-scrape
-  namespace: alloy
 spec:
   description: >-
     Allows alloy-metrics to scrape every in-cluster target. Intentionally broad: a cluster-wide

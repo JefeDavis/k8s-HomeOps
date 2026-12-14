@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kopiur-ui-ingress-metrics
-  namespace: kopiur-system
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape the kopiur UI metrics on the ops port 8091.

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: gatus-egress-kube-api
-  namespace: observability
 spec:
   description: >-
     The gatus-sidecar watches HTTPRoutes and Gateways through the Kubernetes API to

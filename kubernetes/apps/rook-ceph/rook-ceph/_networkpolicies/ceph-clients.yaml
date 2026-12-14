@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: ceph-clients-ingress
-  namespace: rook-ceph
 spec:
   description: >-
     Allows the in-cluster Ceph clients that do not carry the rook_cluster label (the rbd and cephfs
@@ -38,7 +37,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: ceph-clients-egress
-  namespace: rook-ceph
 spec:
   description: >-
     Allows the rbd and cephfs CSI ctrl/node plugins and the toolbox to reach the ceph daemons on the

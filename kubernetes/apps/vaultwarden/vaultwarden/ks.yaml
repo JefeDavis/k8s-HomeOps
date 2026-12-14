@@ -4,7 +4,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: vaultwarden-database
-  namespace: vaultwarden
 spec:
   targetNamespace: vaultwarden
   commonMetadata:
@@ -41,7 +40,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app vaultwarden
-  namespace: vaultwarden
 spec:
   targetNamespace: vaultwarden
   interval: 1h

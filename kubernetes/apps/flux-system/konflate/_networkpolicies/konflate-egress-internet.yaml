@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: konflate-egress-internet
-  namespace: flux-system
 spec:
   description: >-
     konflate reads PRs from Forgejo (git.${DOMAIN}, which resolves to Cloudflare) and renders them

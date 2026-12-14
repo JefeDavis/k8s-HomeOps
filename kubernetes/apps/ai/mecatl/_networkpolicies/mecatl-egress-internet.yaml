@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: mecatl-egress-internet
-  namespace: ai
 spec:
   description: >-
     mecatl's WebFetch tool fetches arbitrary HTTPS URLs, and WebSearch calls the Exa MCP endpoint

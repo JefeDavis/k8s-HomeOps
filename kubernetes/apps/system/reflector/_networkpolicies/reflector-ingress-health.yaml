@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: reflector-ingress-health
-  namespace: system
 spec:
   description: >-
     Allows the kubelet to reach the reflector health probe endpoint on 8080.

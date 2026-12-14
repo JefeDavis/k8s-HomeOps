@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: renovate-operator-egress-kube-api
-  namespace: dev
 spec:
   description: >-
     Allows the renovate-operator controller to reach the API server to reconcile its CRDs

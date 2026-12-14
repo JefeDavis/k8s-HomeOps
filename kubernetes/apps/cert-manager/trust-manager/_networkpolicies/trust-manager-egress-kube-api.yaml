@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: trust-manager-egress-kube-api
-  namespace: cert-manager
 spec:
   description: >-
     Allows trust-manager to reach the API server to watch Bundles and their source

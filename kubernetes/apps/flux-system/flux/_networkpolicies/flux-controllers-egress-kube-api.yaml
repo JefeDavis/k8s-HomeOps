@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-controllers-egress-kube-api
-  namespace: flux-system
 spec:
   description: Allows the flux controllers to reach the API server to reconcile cluster
     state.

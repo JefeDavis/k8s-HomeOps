@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: node-feature-discovery-egress-kube-api
-  namespace: device-system
 spec:
   description: >-
     Allows NFD (master, worker, gc) to reach the API server: workers create

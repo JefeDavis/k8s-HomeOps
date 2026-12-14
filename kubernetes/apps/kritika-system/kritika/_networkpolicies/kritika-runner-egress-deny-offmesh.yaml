@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kritika-runner-egress-deny-offmesh
-  namespace: kritika-system
 spec:
   description: >-
     kritika runner pods execute commands steered by untrusted pull request content. They are out of

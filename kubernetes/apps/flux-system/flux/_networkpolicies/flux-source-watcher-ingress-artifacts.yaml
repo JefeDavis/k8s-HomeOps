@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-source-watcher-ingress-artifacts
-  namespace: flux-system
 spec:
   description: >-
     Allows the other flux controllers (kustomize-controller, helm-controller) to fetch the

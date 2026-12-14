@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: recyclarr-ingress-metrics
-  namespace: download
 spec:
   description: >-
     Allows the alloy-metrics collector to scrape recyclarr's Prometheus metrics on the management

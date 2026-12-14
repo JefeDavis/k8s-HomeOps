@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kubelet-csr-approver-egress-kube-api
-  namespace: kube-system
 spec:
   description: >-
     Allows kubelet-csr-approver to watch and approve kubelet serving CSRs via the API server.

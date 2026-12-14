@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kopiur-ui-egress-kube-api
-  namespace: kopiur-system
 spec:
   description: >-
     Allows the kopiur UI to reach the API server to impersonate the signed-in identity, run

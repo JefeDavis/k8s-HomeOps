@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: rook-cluster-ingress-node
-  namespace: rook-ceph
 spec:
   description: >-
     Allows the kernel RBD and CephFS clients, which mount from the node network stack, to reach the

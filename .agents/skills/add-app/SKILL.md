@@ -86,7 +86,6 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app <app>
-  namespace: <namespace>
 spec:
   targetNamespace: <namespace>
   interval: 1h
@@ -144,7 +143,6 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: <app>
-  namespace: <namespace>
 spec:
   interval: 1h
   layerSelector:
@@ -167,13 +165,11 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: &app <app>
-  namespace: <namespace>
 spec:
   interval: 1h
   chartRef:
     kind: OCIRepository
     name: <app>
-    namespace: <namespace>
   driftDetection:
     mode: enabled # ADR: drift is corrected, not just detected (all HelmReleases)
   values:
@@ -297,7 +293,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: <app>-egress-internet
-  namespace: <namespace>
 spec:
   description: >-
     Why this flow exists (be specific — the next reader relies on it).

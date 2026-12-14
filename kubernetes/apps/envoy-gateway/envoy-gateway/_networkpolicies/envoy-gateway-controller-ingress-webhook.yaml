@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: envoy-gateway-controller-ingress-webhook
-  namespace: envoy-gateway
 spec:
   description: >-
     Allows the API server to reach the envoy-gateway topology-injector mutating webhook.

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: grafana-egress-gravatar
-  namespace: observability
 spec:
   description: >-
     Allows grafana to fetch user avatar images from Gravatar (secure.gravatar.com:443), which it

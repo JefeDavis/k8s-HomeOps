@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kyverno-hooks-egress-kube-api
-  namespace: kyverno
 spec:
   description: >-
     Allows the kyverno pre-upgrade/post-upgrade/pre-delete hook Jobs to reach the API server; hook pods

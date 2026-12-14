@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: ai-gateway-egress-backends
-  namespace: gateways
 spec:
   description: >-
     Allows the ai gateway to send traffic to the backend pods (LLM providers and MCP servers).

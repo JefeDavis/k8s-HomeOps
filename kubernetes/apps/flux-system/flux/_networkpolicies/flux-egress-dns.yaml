@@ -3,10 +3,8 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: flux-egress-dns
-  namespace: flux-system
 spec:
-  description:
-    "Grants every flux-system pod egress to cluster DNS (kube-dns:53, with
+  description: "Grants every flux-system pod egress to cluster DNS (kube-dns:53, with
     L7 DNS visibility so source-controller's toFQDNs rules resolve). Flux is the
     reconciler that brings up the network-policy baseline, so it must NOT rely on
     the cluster-wide homestead-default-dns being in place: this self-sufficient copy

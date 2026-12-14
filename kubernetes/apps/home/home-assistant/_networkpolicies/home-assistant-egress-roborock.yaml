@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: home-assistant-egress-roborock
-  namespace: home
 spec:
   description: >-
     Allows Home Assistant's Roborock integration to reach the Roborock cloud MQTT brokers

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kaniop-egress-kube-api
-  namespace: kanidm-system
 spec:
   description: >-
     Allows the kaniop operator (and its CRD-apply hook Job) to reach the API server to

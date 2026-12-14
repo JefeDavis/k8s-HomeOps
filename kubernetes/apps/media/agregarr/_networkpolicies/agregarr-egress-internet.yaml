@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: agregarr-egress-internet
-  namespace: media
 spec:
   description: >-
     Agregarr pulls collection lists from external providers (Trakt, IMDb, TMDB, Letterboxd, MDBList,

@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: crowdsec-agent-egress
-  namespace: crowdsec-system
 spec:
   description: >-
     The CrowdSec agent reads external-gateway pod logs via the Kubernetes API (kubernetes

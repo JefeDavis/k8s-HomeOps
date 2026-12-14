@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: radarr-egress-internet
-  namespace: download
 spec:
   description: >-
     Radarr reaches external metadata providers (TMDb, metadata.radarr.video) and queries indexers

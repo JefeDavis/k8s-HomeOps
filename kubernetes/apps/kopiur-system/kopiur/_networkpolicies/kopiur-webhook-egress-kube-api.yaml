@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: kopiur-webhook-egress-kube-api
-  namespace: kopiur-system
 spec:
   description: >-
     Allows the kopiur webhook to reach the API server to mint its serving certificate Secret and

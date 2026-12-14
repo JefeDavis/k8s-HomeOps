@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: autobrr-egress-qbittorrent
-  namespace: download
 spec:
   description: >-
     autobrr pushes approved releases to the qbittorrent WebUI/API on 8080. qbittorrent is excluded from

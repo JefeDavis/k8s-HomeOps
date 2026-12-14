@@ -3,7 +3,6 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: spire-egress-kube-api
-  namespace: spire-server
 spec:
   description: >-
     Allow the SPIRE server and its controller-manager sidecar to reach the API server: PSAT node
