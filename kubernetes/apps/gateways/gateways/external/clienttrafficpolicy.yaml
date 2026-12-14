@@ -16,10 +16,13 @@ spec:
   http2:
     onInvalidMessage: TerminateStream
     initialStreamWindowSize: 1Mi
-  tcpKeepalive: {}
+  tcpKeepalive:
+    idleTime: 60s
+    interval: 10s
+    probes: 3
   timeout:
     http:
-      idleTimeout: 60s
+      idleTimeout: 960s
   tls:
     alpnProtocols:
       - h2

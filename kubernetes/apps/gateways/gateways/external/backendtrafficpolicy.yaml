@@ -1,0 +1,23 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: external-gateway
+spec:
+  retry:
+    retryOn:
+      triggers:
+        - reset-before-request
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: external-gateway
+  tcpKeepalive:
+    idleTime: 60s
+    interval: 10s
+    probes: 3
+  timeout:
+    http:
+      connectionIdleTimeout: 4s
+      requestTimeout: 0s
+      streamIdleTimeout: 1h

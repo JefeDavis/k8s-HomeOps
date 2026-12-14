@@ -15,11 +15,19 @@ spec:
   connection:
     bufferLimit: 1Mi
   http2:
+    onInvalidMessage: TerminateStream
     initialStreamWindowSize: 1Mi
   headers:
     earlyRequestHeaders:
       remove:
         - x-forwarded-for
+  tcpKeepalive:
+    idleTime: 60s
+    interval: 10s
+    probes: 3
+  timeout:
+    http:
+      idleTimeout: 600s
   # Offer HTTP/2 in ALPN like the external gateway. Without it the listener negotiates only
   # http/1.1, and gRPC clients (e.g. mecatui -> mecatl.internal) cannot connect.
   tls:

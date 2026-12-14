@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./gateway.yaml
   - ./listenerset.yaml
+  - ./backendtrafficpolicy.yaml
   - ./clienttrafficpolicy.yaml
   - ./envoyextensionpolicy.yaml
   - ./httproute-redirect.yaml
