@@ -8,6 +8,7 @@ resources:
   - ./alertmanager-ingress-alerts.yaml
   - ./alertmanager-ingress-grafana.yaml
   - ./alertmanager-ingress-metrics.yaml
+  - ./alertmanager-ingress-tuppr.yaml
 
   # kube-state-metrics
   - ./kube-state-metrics-egress-kube-api.yaml

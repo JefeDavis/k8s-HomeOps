@@ -54,6 +54,10 @@ spec:
         memory: 256Mi
     serviceAccount:
       automount: false
+    silences:
+      enabled: true
+      alertmanager:
+        address: http://prometheus-alertmanager.observability.svc.cluster.local:9093
     volumeMounts:
       - name: serviceaccount-token
         mountPath: /var/run/secrets/kubernetes.io/serviceaccount

@@ -4,6 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   # controller
+  - ./tuppr-egress-alertmanager.yaml
   - ./tuppr-egress-kube-api.yaml
   - ./tuppr-egress-registries.yaml
   - ./tuppr-egress-talos-api.yaml

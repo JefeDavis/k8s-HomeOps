@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tuppr-egress-alertmanager
+spec:
+  description: >-
+    Allows the tuppr controller to create and extend Alertmanager silences during upgrades (:9093).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: tuppr
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            k8s:app.kubernetes.io/name: alertmanager
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP

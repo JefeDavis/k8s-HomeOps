@@ -1,0 +1,20 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: alertmanager-ingress-tuppr
+spec:
+  description: >-
+    Allows the tuppr controller to manage silences during Talos and Kubernetes upgrades (:9093).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: alertmanager
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tuppr-system
+            k8s:app.kubernetes.io/name: tuppr
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP
