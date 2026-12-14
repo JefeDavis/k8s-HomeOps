@@ -129,12 +129,13 @@ spec:
                       fieldRef:
                         apiVersion: v1
                         fieldPath: metadata.namespace
+      # Dec 2026: 7d peak 89Mi against the 96Mi limit.
       resources:
         requests:
           cpu: 10m
-          memory: 64Mi
-        limits:
           memory: 96Mi
+        limits:
+          memory: 160Mi
 
       prometheusConfigReloader:
         resources:
@@ -192,10 +193,12 @@ spec:
         # Dec 2026: 7d p95 3.1Gi, peak 3.8Gi against a 4Gi limit (head series growth from Alloy
         # remote_write). Prometheus 3.x derives GOMEMLIMIT from the cgroup limit (auto-gomemlimit,
         # 0.9 ratio), so raising the limit also raises the GC target; no env needed.
+        # Dec 13 2026: ~980k head series, daily peaks 3.7-3.9Gi, CPU p95 800m against a 150m request.
+        # The CPU request tracks real use so the node isn't overcommitted under query/compaction load.
         resources:
           requests:
-            cpu: 150m
-            memory: 3584Mi
+            cpu: 750m
+            memory: 4Gi
           limits:
             memory: 6Gi
         storageSpec:

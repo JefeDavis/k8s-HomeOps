@@ -47,12 +47,14 @@ spec:
     tempo:
       reportingEnabled: false
       retention: 720h
+      # Dec 2026: 7d p95 990Mi / peak 1.6Gi memory, p95 80m CPU. Requests track p95 so the scheduler
+      # stops overcommitting the node; GOMEMLIMIT (below) keeps the GC ahead of the hard limit.
       resources:
         requests:
-          cpu: 15m
-          memory: 512Mi
+          cpu: 100m
+          memory: 1Gi
         limits:
-          memory: 2Gi
+          memory: 3Gi
       metricsGenerator:
         enabled: true
         remoteWriteUrl: http://prometheus-operated.observability.svc.cluster.local:9090/api/v1/write
@@ -92,6 +94,9 @@ spec:
             forcepathstyle: true
           wal:
             path: /var/tempo/wal
+      extraEnv:
+        - name: GOMEMLIMIT
+          value: "2764MiB" # 90% of the limit
       extraEnvFrom:
         - secretRef:
             name: tempo

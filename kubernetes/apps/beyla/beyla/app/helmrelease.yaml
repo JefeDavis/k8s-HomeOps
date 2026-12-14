@@ -22,12 +22,13 @@ spec:
     priorityClassName: platform-low
     # Sized from 13d of cAdvisor data: working set p95 656Mi, max 798Mi (OOMKilled at 768Mi).
     # RSS peaks ~440Mi; the rest is kernel-charged (eBPF maps), so GOMEMLIMIT would not help.
+    # Dec 13 2026: OOMKilled 3x in 7d at 1Gi (p95 883Mi, sampled peak 1022Mi).
     resources:
       requests:
         cpu: 10m
-        memory: 672Mi
-      limits:
         memory: 1Gi
+      limits:
+        memory: 1536Mi
     # Per-node K8s metadata informer instead of the shared cache Deployment (3-node cluster).
     k8sCache:
       replicas: 0
