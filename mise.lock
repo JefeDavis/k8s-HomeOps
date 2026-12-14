@@ -317,50 +317,50 @@ checksum = "sha256:b2cba65f8ec3de4f35ce499a1ea09774568cf8bca1b61569ef52bc67c5b8f
 url = "https://get.helm.sh/helm-v4.3.3-windows-amd64.tar.gz"
 
 [[tools."aqua:helmfile/helmfile"]]
-version = "1.8.7"
+version = "1.9.0"
 backend = "aqua:helmfile/helmfile"
-specifiers = ["1.8.7"]
+specifiers = ["1.9.0"]
 
 [tools."aqua:helmfile/helmfile"."platforms.linux-arm64"]
-checksum = "sha256:fe86044ea1499d1b2b4650ec73f8929371db162897c04b37263b3000e645bdd9"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/840546184"
+checksum = "sha256:4cc00f45bfab617804d442c157e9c1cf302ec762508316d2108e501717390aec"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.9.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925287"
 provenance = "github-attestations"
 
 [tools."aqua:helmfile/helmfile"."platforms.linux-arm64-musl"]
-checksum = "sha256:fe86044ea1499d1b2b4650ec73f8929371db162897c04b37263b3000e645bdd9"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/840546184"
+checksum = "sha256:4cc00f45bfab617804d442c157e9c1cf302ec762508316d2108e501717390aec"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.9.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925287"
 provenance = "github-attestations"
 
 [tools."aqua:helmfile/helmfile"."platforms.linux-x64"]
-checksum = "sha256:33ce9d7507fb631a59361fb78878e48050932326f26b8a1e3946d774b6623bc2"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/840546186"
+checksum = "sha256:8508bb7791ec5e934810f41f5d4919677819723499153245d182294c103ba563"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.9.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925448"
 provenance = "github-attestations"
 
 [tools."aqua:helmfile/helmfile"."platforms.linux-x64-musl"]
-checksum = "sha256:33ce9d7507fb631a59361fb78878e48050932326f26b8a1e3946d774b6623bc2"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/840546186"
+checksum = "sha256:8508bb7791ec5e934810f41f5d4919677819723499153245d182294c103ba563"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.9.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925448"
 provenance = "github-attestations"
 
 [tools."aqua:helmfile/helmfile"."platforms.macos-arm64"]
-checksum = "sha256:221b3a8b169514e75510f378d1658571dec4f1e3742baadbb8e3661f8f19399e"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/840546298"
+checksum = "sha256:eee45bd3013589dbb2fcff023644e95e9337c16cab5677ab506838a5444cec69"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.9.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925283"
 provenance = "github-attestations"
 
 [tools."aqua:helmfile/helmfile"."platforms.macos-x64"]
-checksum = "sha256:11a5be75c8be7dc0d36e41a6b4f6bd2aa97ff899459f9b74888284abf689cd97"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/840546185"
+checksum = "sha256:fed2015b33ad877f6486f5fd1d060767605cffaa9026c13bbcdabc9f223d70d0"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.9.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925280"
 provenance = "github-attestations"
 
 [tools."aqua:helmfile/helmfile"."platforms.windows-x64"]
-checksum = "sha256:d828af1d5ab46a34a2d7712837584d1032e53022fdda8acd99a86b43761a2f0a"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_windows_amd64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/840546309"
+checksum = "sha256:433ea893f7f15a7a773b42d4c59e213fecc72ce8e422621b6a995a7a960f354d"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.9.0_windows_amd64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925445"
 provenance = "github-attestations"
 
 [[tools."aqua:jqlang/jq"]]
@@ -490,50 +490,50 @@ checksum = "sha256:f167b827e2592ab050128d6d73c6d369fad6e6092b89c27ef1c48b923688a
 url = "https://dl.k8s.io/v1.37.4/bin/windows/amd64/kubectl.exe"
 
 [[tools."aqua:mikefarah/yq"]]
-version = "4.54.3"
+version = "4.55.1"
 backend = "aqua:mikefarah/yq"
-specifiers = ["4.54.3"]
+specifiers = ["4.55.1"]
 
 [tools."aqua:mikefarah/yq"."platforms.linux-arm64"]
-checksum = "sha256:89f69310b61b68d1245065a1241d1fc843f7a36cd6103ffd77ad987613bd1b67"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_arm64"
-url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/726219924"
+checksum = "sha256:69d0349df0e6b6bcedc7261d4672c09169505fbbbce277e4a20dcec8ee7580e9"
+url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_linux_arm64"
+url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912767"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.linux-arm64-musl"]
-checksum = "sha256:89f69310b61b68d1245065a1241d1fc843f7a36cd6103ffd77ad987613bd1b67"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_arm64"
-url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/726219924"
+checksum = "sha256:69d0349df0e6b6bcedc7261d4672c09169505fbbbce277e4a20dcec8ee7580e9"
+url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_linux_arm64"
+url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912767"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.linux-x64"]
-checksum = "sha256:129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_amd64"
-url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/726219936"
+checksum = "sha256:6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9"
+url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_linux_amd64"
+url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912761"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.linux-x64-musl"]
-checksum = "sha256:129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_amd64"
-url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/726219936"
+checksum = "sha256:6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9"
+url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_linux_amd64"
+url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912761"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.macos-arm64"]
-checksum = "sha256:a2aebb93b5bdcb61bb76f630e42a0ef6a3ee10842a6516cd7b9e4080786ec593"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_darwin_arm64"
-url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/726219940"
+checksum = "sha256:62907c8dd0e5b1679716271c7f9b1e21f09678f0a2d3b02cbad27d86b3189c13"
+url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_darwin_arm64"
+url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912765"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.macos-x64"]
-checksum = "sha256:96d5105ffd693d6845c54fbd825b2d1bbdb8619e0a2ce6af95e5654e841e0984"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_darwin_amd64"
-url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/726219934"
+checksum = "sha256:112156510d0b78a31ed1a6dc7277bf6c7e7b8914a5792e6df3864614e2947a4d"
+url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_darwin_amd64"
+url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912780"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.windows-x64"]
-checksum = "sha256:066ea0a09a282e47588ec1e1867280ff5ede458f7183617a2d99012e4e34f18a"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_windows_amd64.exe"
-url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/726219881"
+checksum = "sha256:a9d709afb70d6ac5dc1a4e710560158c856b62041ca2759aa7fdb2b1f8929878"
+url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_windows_amd64.exe"
+url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912728"
 provenance = "cosign"
 
 [[tools."aqua:oxc-project/oxc/oxfmt"]]
@@ -946,51 +946,51 @@ url = "https://github.com/mitsuhiko/minijinja/releases/download/3.1.0/minijinja-
 url_api = "https://api.github.com/repos/mitsuhiko/minijinja/releases/assets/721736790"
 
 [[tools."github:perfectra1n/fjo"]]
-version = "0.3.3"
+version = "0.3.5"
 backend = "github:perfectra1n/fjo"
 specifiers = ["latest"]
 
 [tools."github:perfectra1n/fjo"."platforms.linux-arm64"]
-checksum = "sha256:17c94af009c5f093e6f26f210e0d2c3beea1208392a06c5258e5b795393d21d5"
+checksum = "sha256:2eceb830289ac34b24285fb3a88767d80a41a3e2a97918185758d896de2c591d"
 checksum_source = "mise-versions"
-url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256596"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.5/fjo-v0.3.5-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/871904836"
 
 [tools."github:perfectra1n/fjo"."platforms.linux-arm64-musl"]
-checksum = "sha256:d97dfdd25c51ee0f3c8991f840949fc424c3a855e0382ab497bad79096dfcac1"
+checksum = "sha256:d22aadd80881b24b06406031e5dd84e916d8eed22f5832c8e82f8119037d257c"
 checksum_source = "mise-versions"
-url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256597"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.5/fjo-v0.3.5-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/871904815"
 
 [tools."github:perfectra1n/fjo"."platforms.linux-x64"]
-checksum = "sha256:f6c008ba48b15c1d937366118471ee4ba0c5b9375eb7bce56390458b255e45f4"
+checksum = "sha256:bf35cdfd7929b5facc096024c63d9f0f9840c22a61331e1bbb01df0fdb4ae20a"
 checksum_source = "mise-versions"
-url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256601"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.5/fjo-v0.3.5-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/871904814"
 
 [tools."github:perfectra1n/fjo"."platforms.linux-x64-musl"]
-checksum = "sha256:2c9bb307e6e0304c7c93a07156dd7601addfd1c08dad9cf44f82a2867e62a678"
+checksum = "sha256:872feae6ab354f17591684bc872270c8327828ac2995c21905a8b53e9fcc45e3"
 checksum_source = "mise-versions"
-url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256587"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.5/fjo-v0.3.5-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/871904809"
 
 [tools."github:perfectra1n/fjo"."platforms.macos-arm64"]
-checksum = "sha256:0b5da7dbba5693bd58697e52a59475e36985546f613276341e088c3ac54c082b"
+checksum = "sha256:3e724341d0a60d2d1dbcaf26cedac26f2f79802a31edf3c3c2a1e185180b6d70"
 checksum_source = "mise-versions"
-url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256600"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.5/fjo-v0.3.5-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/871904817"
 
 [tools."github:perfectra1n/fjo"."platforms.macos-x64"]
-checksum = "sha256:8fcad328d649fc6b6220ffe1366706d551cd11ab5083da0f166b9b19afd29340"
+checksum = "sha256:489dd0d8f2e5bb2c1a3370bef600acfe2d6a78c0059e4f056eb5b36e2b27f197"
 checksum_source = "mise-versions"
-url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256588"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.5/fjo-v0.3.5-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/871904828"
 
 [tools."github:perfectra1n/fjo"."platforms.windows-x64"]
-checksum = "sha256:294a51a0ed30a353eb5706d841005043c22ba668cb45db65b4338162587a5d20"
+checksum = "sha256:86d955868ba8f065c196de418fecd40eb6bc0a640a3b892b420c2aaa19a240ea"
 checksum_source = "mise-versions"
-url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.3/fjo-v0.3.3-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/810256593"
+url = "https://github.com/perfectra1n/fjo/releases/download/v0.3.5/fjo-v0.3.5-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/perfectra1n/fjo/releases/assets/871904806"
 
 [[tools.kyverno]]
 version = "1.20.0"
