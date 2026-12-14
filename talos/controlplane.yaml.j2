@@ -34,9 +34,6 @@ kind: KubeNodeConfig
 labels:
   node-role.kubernetes.io/control-plane: ""
 ---
-# Thunderbolt NICs. The module ships in the siderolabs/thunderbolt extension of the shared
-# schematic.yaml.j2 (with thunderbolt.host_reset=0); every control plane is a NUC 11 Pro that uses
-# it. Workers with their own schematic (jsdyb-nuc-004) lack the extension, so loading it there fails.
 apiVersion: v1alpha1
 kind: KernelModuleConfig
 name: thunderbolt
