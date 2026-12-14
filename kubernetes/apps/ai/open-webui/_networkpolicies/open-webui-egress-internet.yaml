@@ -6,8 +6,8 @@ metadata:
 spec:
   description: >-
     Open WebUI downloads its local RAG embedding model (sentence-transformers) from Hugging Face on
-    first start, and fetches URLs pasted into chats for retrieval. Kanidm OIDC
-    (egress.policy.home.arpa/auth), internal-gateway ingress, and model calls to ai-gateway
+    first start, and fetches URLs pasted into chats for retrieval. Kanidm OIDC rides the mesh
+    (kanidm-auth ServiceEntry, ADR 0018); internal-gateway ingress and model calls to ai-gateway
     (egress.policy.home.arpa/ai-gateway) are covered by the cluster baselines.
   endpointSelector:
     matchLabels:

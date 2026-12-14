@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./cluster-ambient-hbone.yaml
   - ./cluster-egress-ai-gateway.yaml
-  - ./cluster-egress-auth.yaml
   - ./cluster-egress-dns.yaml
   - ./cluster-egress-external-gateway.yaml
   - ./cluster-egress-internal-gateway.yaml
