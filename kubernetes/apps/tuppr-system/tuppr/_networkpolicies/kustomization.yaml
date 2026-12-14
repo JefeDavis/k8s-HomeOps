@@ -13,4 +13,5 @@ resources:
 
   # upgrade jobs
   - ./tuppr-jobs-egress-talos-api.yaml
+  - ./tuppr-talos-upgrade-egress-kube-api.yaml
   - ./tuppr-kubernetes-upgrade-egress-kube-api.yaml

@@ -1,0 +1,27 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tuppr-talos-upgrade-egress-kube-api
+spec:
+  description: >-
+    Allows the talos-upgrade Job (talosctl upgrade) to cordon and drain its node through the API
+    server. talosctl uses the Talos-issued kubeconfig, whose endpoint is the control-plane VIP
+    (10.77.0.10), which Cilium does not classify as kube-apiserver.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: talos-upgrade
+      k8s:app.kubernetes.io/part-of: tuppr
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    - toCIDR:
+        - 10.77.0.10/32
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
