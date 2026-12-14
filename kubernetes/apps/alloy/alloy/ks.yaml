@@ -64,6 +64,8 @@ kind: Kustomization
 metadata:
   name: alloy-exceptions
   namespace: alloy
+  labels:
+    kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
   targetNamespace: kyverno-exceptions
   interval: 1h

@@ -40,6 +40,9 @@ kind: Kustomization
 metadata:
   name: <app>-exceptions
   namespace: <namespace>
+  labels:
+    # Without it, the namespace kustomization rewrites targetNamespace to <namespace>
+    kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
   targetNamespace: kyverno-exceptions
   interval: 1h
@@ -131,7 +134,7 @@ operator-made without labels (rook CSI), point it out rather than working around
 
 ## Review checklist
 
-- [ ] `<app>-exceptions` Kustomization in the app's `ks.yaml`, `targetNamespace: kyverno-exceptions`, depends on `kyverno`.
+- [ ] `<app>-exceptions` Kustomization in the app's `ks.yaml`, `targetNamespace: kyverno-exceptions` plus the `kustomize.home.arpa/target-namespace: kyverno-exceptions` label, depends on `kyverno`.
 - [ ] App Kustomization `dependsOn` `<app>-exceptions`.
 - [ ] `policies.kyverno.io/v1` PolicyException, `reportResult: skip`.
 - [ ] Namespace and label match conditions; label verified on the rendered pod template and, ideally, the controller.

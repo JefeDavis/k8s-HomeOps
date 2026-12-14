@@ -2,9 +2,17 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+components:
+  - ../../components/namespace-defaults
+namespace: kyverno
+patches:
+  - patch: |-
+      - op: remove
+        path: /metadata/labels/istio.io~1dataplane-mode
+    target:
+      kind: Namespace
 resources:
   # Pre Flux-Kustomizations
-  - ./namespace.yaml
   - ./kyverno/_networkpolicies/
   # Flux-Kustomizations
   - ./kyverno/ks.yaml

@@ -2,9 +2,11 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+components:
+  - ../../components/namespace-defaults
+namespace: network
 resources:
   # Pre Flux-Kustomizations
-  - ./namespace.yaml
   - ./smtp-relay/_networkpolicies/
   # Flux-Kustomizations
   - ./external-services/ks.yaml

@@ -46,6 +46,8 @@ kind: Kustomization
 metadata:
   name: renovate-operator-exceptions
   namespace: dev
+  labels:
+    kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
   targetNamespace: kyverno-exceptions
   interval: 1h

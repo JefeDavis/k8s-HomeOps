@@ -66,6 +66,8 @@ kind: Kustomization
 metadata:
   name: crowdsec-exceptions
   namespace: crowdsec-system
+  labels:
+    kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
   targetNamespace: kyverno-exceptions
   interval: 1h

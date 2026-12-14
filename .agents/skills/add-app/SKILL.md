@@ -259,8 +259,10 @@ yet admission-enforced), so get it right at author time.
 
 **If an app genuinely needs a Kyverno policy relaxed** (e.g. an eBPF/host-level workload), ship a
 `PolicyException` from an `exceptions/` dir reconciled by a **separate** Kustomization in `ks.yaml`
-with `targetNamespace: kyverno-exceptions` (exceptions are confined to that one namespace, DD022)
-and `dependsOn: [{name: kyverno, namespace: kyverno}]`. The app's own Kustomization then depends on
+with `targetNamespace: kyverno-exceptions` (exceptions are confined to that one namespace, DD022),
+the label `kustomize.home.arpa/target-namespace: kyverno-exceptions` (without it the namespace
+kustomization rewrites the target to the app's namespace, §9) and
+`dependsOn: [{name: kyverno, namespace: kyverno}]`. The app's own Kustomization then depends on
 the exceptions one. See `kubernetes/apps/beyla/beyla/ks.yaml` for the two-Kustomization shape. Prefer
 a capability-scoped securityContext over a blanket `privileged: true` wherever the workload allows.
 
@@ -443,24 +445,22 @@ Two mechanisms, no plaintext ever:
 
 ### Namespace (create only if the namespace is new)
 
-`namespace.yaml` carries the mesh + Pod Security labels. Default to `restricted` Pod Security; relax
-only as far as a genuinely-privileged workload in that namespace requires (e.g. `download` runs
-`privileged` for its VPN-sidecar apps — individual apps still ship `restricted` securityContexts).
+There is no `namespace.yaml`. The namespace's `kustomization.yaml` sets `namespace:` and includes
+the `namespace-defaults` component, which supplies:
 
-```yaml
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: <namespace>
-  annotations:
-    kustomize.toolkit.fluxcd.io/prune: disabled
-  labels:
-    istio.io/dataplane-mode: ambient # opt into ambient mesh mTLS
-    pod-security.kubernetes.io/enforce: restricted
-    pod-security.kubernetes.io/warn: restricted
-    pod-security.kubernetes.io/audit: restricted
-```
+- the Namespace (authored as `_`; kustomize's namespace transformer renames it), with
+  `kustomize.toolkit.fluxcd.io/prune: disabled`, `istio.io/dataplane-mode: ambient` and
+  `restricted` Pod Security;
+- a `default` ServiceAccount with `automountServiceAccountToken: false` (ADR 0012), for pods that
+  name no ServiceAccount, such as operator-created Jobs;
+- a transformer config that rewrites each Flux Kustomization's `spec.targetNamespace` to the
+  namespace.
+
+Keep `restricted` Pod Security unless a genuinely privileged workload in the namespace needs more
+(e.g. `download` runs `privileged` for its VPN-sidecar apps; individual apps still ship
+`restricted` securityContexts). Express a difference from the baseline as a patch on `_`:
+a strategic-merge patch for label values, and a JSON6902 `remove` to leave the mesh (a `null` in a
+strategic-merge patch leaves the string `"null"` on a label).
 
 ### Parent `kubernetes/apps/<namespace>/kustomization.yaml` (the critical wiring)
 
@@ -469,13 +469,34 @@ Two ordered lists. Add the app's `_networkpolicies/` to the **Pre Flux-Kustomiza
 means the app deploys with no egress; forgetting the `ks.yaml` line means Flux never sees the app.
 
 ```yaml
+components:
+  - ../../components/namespace-defaults
+namespace: <namespace>
+patches: # only when the namespace differs from the baseline
+  - patch: |-
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: _
+        labels:
+          pod-security.kubernetes.io/audit: privileged
+          pod-security.kubernetes.io/enforce: privileged
+          pod-security.kubernetes.io/warn: privileged
+    target:
+      kind: Namespace
+  - patch: |- # outside the ambient mesh
+      - op: remove
+        path: /metadata/labels/istio.io~1dataplane-mode
+    target:
+      kind: Namespace
 resources:
   # Pre Flux-Kustomizations
-  - ./namespace.yaml
   - ./<app>/_networkpolicies/ # policy applied before the workload
   # Flux-Kustomizations
   - ./<app>/ks.yaml
 ```
+
+A new namespace also goes in `kubernetes/apps/kustomization.yaml`.
 
 ### Validate (consult memory `validate-with-flate` — use `flate`, never flux-local)
 

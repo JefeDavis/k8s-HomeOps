@@ -1,0 +1,15 @@
+---
+# The including kustomization's `namespace:` field renames this object: kustomize's namespace
+# transformer sets metadata.name on Namespace kinds. The labels are the baseline (ambient mesh,
+# restricted Pod Security); a namespace that differs patches `_` in its own kustomization.yaml.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: _
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    istio.io/dataplane-mode: ambient
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

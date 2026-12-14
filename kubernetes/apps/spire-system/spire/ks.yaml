@@ -22,6 +22,8 @@ kind: Kustomization
 metadata:
   name: spire-exceptions
   namespace: spire-system
+  labels:
+    kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
   targetNamespace: kyverno-exceptions
   interval: 1h

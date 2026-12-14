@@ -40,6 +40,8 @@ kind: Kustomization
 metadata:
   name: rdt-client-exceptions
   namespace: download
+  labels:
+    kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
   targetNamespace: kyverno-exceptions
   interval: 1h

@@ -2,9 +2,28 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+components:
+  - ../../components/namespace-defaults
+namespace: spire-system
+patches:
+  - patch: |-
+      - op: remove
+        path: /metadata/labels/istio.io~1dataplane-mode
+    target:
+      kind: Namespace
+  - patch: |-
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: _
+        labels:
+          pod-security.kubernetes.io/audit: privileged
+          pod-security.kubernetes.io/enforce: privileged
+          pod-security.kubernetes.io/warn: privileged
+    target:
+      kind: Namespace
 resources:
   # Pre Flux-Kustomizations
-  - ./namespace.yaml
   - ./spire/_networkpolicies/
   # Flux-Kustomizations
   - ./spire/ks.yaml

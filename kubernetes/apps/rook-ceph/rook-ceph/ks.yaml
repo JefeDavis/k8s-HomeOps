@@ -78,6 +78,8 @@ kind: Kustomization
 metadata:
   name: rook-ceph-exceptions
   namespace: rook-ceph
+  labels:
+    kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
   targetNamespace: kyverno-exceptions
   interval: 1h

@@ -28,6 +28,10 @@ reserves for residential/home networks, with two structured sub-schemes.
 - **Observability:** `<signal>.observability.home.arpa/<key>`
   - `<signal>` is `metrics`, `logs`, or `traces` (mirroring the three Alloy collectors).
   - e.g. `logs.observability.home.arpa/format`, `metrics.observability.home.arpa/prometheus-scrape`.
+- **Build-time (Kustomize) markers:** `kustomize.home.arpa/<key>`, read by Kustomize patches and
+  never by the cluster. e.g. `kustomize.home.arpa/target-namespace: kyverno-exceptions` on a Flux
+  Kustomization whose `targetNamespace` must survive its namespace's `namespace:` transformer
+  (`kubernetes/apps/kustomization.yaml` restores it).
 - **Kubernetes-standard keys are left alone** (`app.kubernetes.io/*`, `policies.kyverno.io/*`,
   `gateway.networking.k8s.io/*`, and other upstream-owned prefixes).
 

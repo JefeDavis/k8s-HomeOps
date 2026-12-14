@@ -5,6 +5,8 @@ kind: Kustomization
 metadata:
   name: node-feature-discovery-exceptions
   namespace: device-system
+  labels:
+    kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
   targetNamespace: kyverno-exceptions
   interval: 1h

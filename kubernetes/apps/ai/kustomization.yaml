@@ -2,9 +2,11 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+components:
+  - ../../components/namespace-defaults
+namespace: ai
 resources:
   # Pre Flux-Kustomizations
-  - ./namespace.yaml
   - ./cliproxyapi/_networkpolicies
   - ./kubesearch-mcp/_networkpolicies
   - ./mecatl/_networkpolicies

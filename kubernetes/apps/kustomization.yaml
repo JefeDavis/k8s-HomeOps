@@ -2,6 +2,19 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+patches:
+  # Each namespace's kustomization sets every Flux Kustomization's targetNamespace to that namespace
+  # (components/namespace-defaults). Those builds finish before this patch runs, so it restores the
+  # target for Kustomizations that deploy elsewhere: the -exceptions stacks, whose PolicyExceptions
+  # Kyverno honours only in kyverno-exceptions.
+  - patch: |-
+      - op: replace
+        path: /spec/targetNamespace
+        value: kyverno-exceptions
+    target:
+      group: kustomize.toolkit.fluxcd.io
+      kind: Kustomization
+      labelSelector: kustomize.home.arpa/target-namespace=kyverno-exceptions
 resources:
   - ./agent-gateway
   - ./ai

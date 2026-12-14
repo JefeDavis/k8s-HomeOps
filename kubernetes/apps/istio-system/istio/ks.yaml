@@ -82,6 +82,8 @@ kind: Kustomization
 metadata:
   name: istio-exceptions
   namespace: istio-system
+  labels:
+    kustomize.home.arpa/target-namespace: kyverno-exceptions
 spec:
   targetNamespace: kyverno-exceptions
   interval: 1h

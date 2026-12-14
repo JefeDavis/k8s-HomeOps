@@ -22,8 +22,9 @@ kubernetes/
 ├── cluster/                         # cluster-wide: priorityclasses/, networkpolicies/ (CCNPs)
 ├── apps/
 │   └── <namespace>/
-│       ├── namespace.yaml           # the Namespace (+ mesh/pod-security labels)
-│       ├── kustomization.yaml       # per-namespace: Pre-Flux + Flux-Kustomization lists
+│       ├── kustomization.yaml       # per-namespace: `namespace:` + components/namespace-defaults
+│       │                            #   (the Namespace, default SA), label patches, Pre-Flux +
+│       │                            #   Flux-Kustomization lists
 │       └── <app>/
 │           ├── ks.yaml              # Flux Kustomization(s) for this app
 │           ├── app/                 # the workload (HelmRelease + OCIRepository, or manifests)
@@ -31,7 +32,7 @@ kubernetes/
 │           │                        #   kustomization, not this app's ks.yaml (see below)
 │           ├── exceptions/          # Kyverno PolicyExceptions (optional)
 │           └── database/            # cnpg Cluster + backup (optional)
-├── components/                      # reusable Kustomize Components (volsync, cnpg)
+├── components/                      # reusable Kustomize Components (namespace-defaults, kopiur, cnpg)
 └── ...
 ```
 
