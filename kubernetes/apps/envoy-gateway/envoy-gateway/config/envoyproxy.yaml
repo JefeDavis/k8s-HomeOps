@@ -28,8 +28,6 @@ spec:
               response_code: "%RESPONSE_CODE%"
               response_flags: "%RESPONSE_FLAGS%"
               response_code_details: "%RESPONSE_CODE_DETAILS%"
-              waf_rule: "%DYNAMIC_METADATA(io.builtonenvoy.waf:block_rule)%"
-              waf_phase: "%DYNAMIC_METADATA(io.builtonenvoy.waf:block_phase)%"
               duration: "%DURATION%"
               upstream_service_time: "%RESP(X-ENVOY-UPSTREAM-SERVICE-TIME)%"
               bytes_received: "%BYTES_RECEIVED%"
@@ -115,15 +113,8 @@ spec:
           volumes:
             - name: tmp
               emptyDir: {}
-            # Coraza dynamic module (.so) delivered read-only via an OCI image volume.
-            - name: dynamic-modules
-              image:
-                reference: ghcr.io/tetratelabs/built-on-envoy/composer:0.16.0@sha256:12d04a009ea5798a241cc889cb3783c71f02f6dc3bdcddc7a06fdeb0357a546e
-                pullPolicy: IfNotPresent
         container:
           env:
-            - name: GODEBUG
-              value: "cgocheck=0"
             - name: CROWDSEC_LAPI_KEY
               valueFrom:
                 secretKeyRef:
@@ -155,11 +146,7 @@ spec:
               drop:
                 - ALL
           volumeMounts:
-            - name: dynamic-modules
-              mountPath: /etc/envoy/dynamic-modules
-              readOnly: true
-            # Coraza buffers request/response bodies here (SecTmpDir/SecDataDir default /tmp) and
-            # the rootfs is read-only.
+            # Writable scratch space; the rootfs is read-only.
             - name: tmp
               mountPath: /tmp
         patch:
@@ -183,13 +170,3 @@ spec:
                           mountPath: /tmp
       envoyService:
         externalTrafficPolicy: Cluster
-  # Allowlist of dynamic modules the proxy may load. The `waf-extension` EnvoyExtensionPolicy
-  # references the `composer` entry by name; a policy naming an unregistered module is rejected.
-  dynamicModules:
-    - name: composer
-      source:
-        type: Local
-        local:
-          path: /etc/envoy/dynamic-modules/libcomposer.so
-      doNotClose: true
-      loadGlobally: false
