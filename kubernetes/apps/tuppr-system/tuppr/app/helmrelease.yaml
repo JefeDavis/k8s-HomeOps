@@ -35,8 +35,17 @@ spec:
     priorityClassName: platform-high
     rbac:
       # The chart default is get/list/watch on every resource, Secrets included. Grant only the kinds
-      # that TalosUpgrade/KubernetesUpgrade healthChecks read, alongside the plans that use them.
-      healthCheckRules: []
+      # that TalosUpgrade/KubernetesUpgrade healthChecks read (../upgrades/).
+      healthCheckRules:
+        - apiGroups: ["ceph.rook.io"]
+          resources: ["cephclusters"]
+          verbs: ["get", "list", "watch"]
+        - apiGroups: ["kopiur.home-operations.com"]
+          resources: ["restores", "snapshots"]
+          verbs: ["get", "list", "watch"]
+        - apiGroups: ["postgresql.cnpg.io"]
+          resources: ["clusters"]
+          verbs: ["get", "list", "watch"]
     resources:
       requests:
         cpu: 10m

@@ -17,3 +17,22 @@ spec:
   dependsOn:
     - name: istio-ztunnel
       namespace: istio-system
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: tuppr-upgrades
+spec:
+  targetNamespace: tuppr-system
+  interval: 1h
+  path: "./kubernetes/apps/tuppr-system/tuppr/upgrades"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: tuppr
+    namespace: flux-system
+  dependsOn:
+    # The plans are admitted by tuppr's validating webhook, so it has to be serving first
+    - name: tuppr
+      namespace: tuppr-system
