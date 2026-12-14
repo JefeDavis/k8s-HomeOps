@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # controller
+  - ./tuppr-egress-kube-api.yaml
+  - ./tuppr-egress-registries.yaml
+  - ./tuppr-egress-talos-api.yaml
+  - ./tuppr-ingress-kube-api.yaml
+  - ./tuppr-ingress-metrics.yaml
+
+  # upgrade jobs
+  - ./tuppr-jobs-egress-talos-api.yaml
+  - ./tuppr-kubernetes-upgrade-egress-kube-api.yaml

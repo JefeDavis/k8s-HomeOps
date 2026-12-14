@@ -49,5 +49,6 @@ resources:
   - ./spire-server
   - ./spire-system
   - ./system
+  - ./tuppr-system
   - ./vaultwarden
   - ./volsync-system

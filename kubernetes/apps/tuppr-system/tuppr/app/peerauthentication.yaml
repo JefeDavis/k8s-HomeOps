@@ -1,0 +1,16 @@
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: tuppr-webhook
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tuppr
+      app.kubernetes.io/instance: tuppr
+  mtls:
+    mode: STRICT
+  portLevelMtls:
+    # The API server is outside the mesh, so it calls the admission webhook without mTLS
+    "9443":
+      mode: PERMISSIVE

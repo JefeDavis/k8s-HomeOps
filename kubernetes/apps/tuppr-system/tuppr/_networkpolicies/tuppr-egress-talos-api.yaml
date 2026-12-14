@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tuppr-egress-talos-api
+  namespace: tuppr-system
+spec:
+  description: >-
+    Allows the tuppr controller to reach the Talos API (apid, :50000) on every node to read machine
+    status, versions and etcd membership for the health gate, and to pre-pull installer images.
+    Authenticated by the os:admin talosconfig Talos issues for this namespace
+    (KubeTalosAPIAccessConfig in talos/controlplane.yaml.j2).
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: tuppr
+  egress:
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "50000"
+              protocol: TCP

@@ -1,0 +1,22 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tuppr-kubernetes-upgrade-egress-kube-api
+  namespace: tuppr-system
+spec:
+  description: >-
+    Allows the kubernetes-upgrade Job (talosctl upgrade-k8s) to reach the API server, which tuppr
+    points it at through kubernetes.default.svc, to patch the control-plane static pods and the
+    kubelet rollout.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: kubernetes-upgrade
+      k8s:app.kubernetes.io/part-of: tuppr
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

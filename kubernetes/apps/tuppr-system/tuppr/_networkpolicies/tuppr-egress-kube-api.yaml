@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tuppr-egress-kube-api
+  namespace: tuppr-system
+spec:
+  description: >-
+    Allows the tuppr controller to reach the API server to reconcile TalosUpgrade and
+    KubernetesUpgrade resources, run the upgrade Jobs, cordon and drain nodes, evaluate health
+    checks, maintain its webhook certificate, and run leader election.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: tuppr
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tuppr-egress-registries
+  namespace: tuppr-system
+spec:
+  description: >-
+    Allows the tuppr controller to check, before each batch, that the registry serves the target
+    installer image (factory.talos.dev for this cluster's Image Factory installs), so a missing tag
+    or schematic parks the run before any node is drained. The nodes pull the image themselves.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: tuppr
+  egress:
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
