@@ -5,7 +5,7 @@ description: >
   convention set: the namespace-first directory layout, the HelmRelease + OCIRepository
   (bjw-s app-template) unit, the hardening baseline (securityContext, memory-only limits,
   no auto-mounted SA token, PDB/topology, priority classes), Cilium default-deny network
-  policy, Gateway API ingress (internal vs external + Coraza WAF), Istio ambient mTLS,
+  policy, Gateway API ingress (internal vs external + CrowdSec AppSec WAF), Istio ambient mTLS,
   Rook-Ceph storage, Kopiur/Volsync PVC backup, CloudNativePG, SOPS + external-secrets,
   observability wiring, and Kustomization/namespace wiring. Invoke whenever adding, scaffolding,
   or reviewing a new app/workload/service in this cluster, or when asked what conventions,
@@ -319,7 +319,7 @@ parent namespace** (§9). Label-based egress opt-ins also exist for shared targe
 Mesh mTLS is automatic for east-west; this section is only for **north-south** (browser → app).
 
 1. **Pick the gateway.** `internal` (LAN-only, no WAF) is the default. Use `external` (internet,
-   behind the Coraza WAF) only when the app must be reachable from outside.
+   behind the CrowdSec AppSec WAF) only when the app must be reachable from outside.
 2. **Opt the backend in by label** on the pod (this is what the clusterwide policy keys on):
    - internal: `ingress.policy.home.arpa/internal-gateway: "true"`
    - external: `ingress.policy.home.arpa/external-gateway: "true"`
@@ -378,10 +378,12 @@ pattern as the other gateways, enforced by clusterwide policies:
   agentgateway controller's `discoveryNamespaceSelectors`. A mesh MCP server should also carry an
   Istio `AuthorizationPolicy` admitting only `cluster.local/ns/gateways/sa/ai-gateway`.
 
-**External exposure carries WAF consequences** (consult memory): the external gateway's Coraza WAF
-blocks `PUT/DELETE/PATCH` by default and CRS anomaly scoring can false-positive on legitimate app
-args. If an externally-exposed app needs those methods or trips the WAF, a host-scoped exclusion is
-required — diagnose in the envoy-gateway logs.
+**External exposure carries WAF consequences**: the external gateway's CrowdSec AppSec WAF runs
+the CRS, whose anomaly scoring can false-positive on legitimate app args and bodies, and repeated
+blocks ban the client IP on every host. Browser UIs also get a bot challenge that native clients
+cannot solve. If an externally-exposed app trips the CRS or has native clients, add a host- or
+path-scoped exclusion in the CrowdSec HelmRelease (`kubernetes/apps/crowdsec-system/crowdsec`);
+diagnose in the CrowdSec AppSec logs.
 
 ## 6. Storage & backup (ADRs 0007, reference-arch §6)
 

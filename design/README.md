@@ -21,7 +21,7 @@ Design documentation for this cluster.
 | [0003](adr/0003-bootstrap-with-helmfile-and-mise.md)        | Bootstrap with Helmfile and mise                                   |
 | [0004](adr/0004-prune-crd-dependencies.md)                  | Prune CRD-ordering dependencies from Flux Kustomizations           |
 | [0005](adr/0005-istio-ambient-mesh-over-cilium.md)          | Istio ambient mesh over Cilium mesh                                |
-| [0006](adr/0006-gateway-api-ingress-with-coraza-waf.md)     | Gateway API ingress with ListenerSets and the Coraza WAF           |
+| [0006](adr/0006-gateway-api-ingress-with-coraza-waf.md)     | Gateway API ingress with ListenerSets (WAF superseded by 0019)     |
 | [0007](adr/0007-volsync-to-kopiur-migration.md)             | Migrate PVC backup from Volsync to Kopiur (in progress)            |
 | [0008](adr/0008-loki-to-victoria-logs.md)                   | Victoria Logs over Loki for log storage                            |
 | [0009](adr/0009-ha-pdb-and-topology-spread.md)              | High availability: PodDisruptionBudgets and topology spread        |
@@ -34,6 +34,7 @@ Design documentation for this cluster.
 | [0016](adr/0016-kanidm-oidc-identity-provider.md)           | Kanidm as the cluster OIDC identity provider                       |
 | [0017](adr/0017-dragonfly-in-cluster-cache.md)              | Dragonfly as the in-cluster cache/key-value store                  |
 | [0018](adr/0018-kanidm-in-mesh-route.md)                    | In-mesh route to the Kanidm identity provider                      |
+| [0019](adr/0019-crowdsec-appsec-waf.md)                     | CrowdSec AppSec as the external gateway WAF                        |
 
 ## Conventions
 

@@ -45,9 +45,9 @@ See [`talos/README.md`](./talos/README.md) for VLANs, the control-plane VIP and 
 
 - [Cilium](https://cilium.io): CNI, BGP LoadBalancer IPs and default-deny network policy.
 - [Istio ambient mesh](https://istio.io/latest/docs/ambient/): STRICT mTLS between workloads.
-- [Envoy Gateway](https://gateway.envoyproxy.io): Gateway API ingress with internal and external gateways; the external one runs the [Coraza](https://coraza.io) WAF.
+- [Envoy Gateway](https://gateway.envoyproxy.io): Gateway API ingress with internal and external gateways.
 - [agentgateway](https://agentgateway.dev): gateway for AI and MCP traffic.
-- [CrowdSec](https://www.crowdsec.net): threat detection and blocking at the edge.
+- [CrowdSec](https://www.crowdsec.net): IP reputation blocking and the AppSec WAF (OWASP CRS and virtual patching) on the external gateway.
 - [external-dns](https://github.com/kubernetes-sigs/external-dns): publishes external routes to Cloudflare.
 - [Multus](https://github.com/k8snetworkplumbingwg/multus-cni): secondary interfaces for IoT VLAN workloads.
 
@@ -135,7 +135,7 @@ flowchart LR
   user(["Internet"]) --> cf["Cloudflare<br/>proxied DNS"]
   cf --> udm["UDM Pro"]
   lan(["LAN clients"]) --> udm
-  udm -->|BGP LoadBalancer IP| ext["external-gateway<br/>Envoy + Coraza WAF + CrowdSec"]
+  udm -->|BGP LoadBalancer IP| ext["external-gateway<br/>Envoy + CrowdSec AppSec"]
   udm -->|BGP LoadBalancer IP| int["internal-gateway<br/>Envoy"]
   ext --> mesh
   int --> mesh

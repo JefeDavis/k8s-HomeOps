@@ -71,7 +71,7 @@ flowchart TB
   L2[Configuration, GitOps single source of truth, drift detection, SOPS-encrypted secrets]
   L3[Node, Talos immutable OS, no SSH/shell, API-only, seccomp default, etcd encryption]
   L4[Network, per-direction default-deny, identity-aware Cilium policy, audit-then-enforce]
-  L5[Ingress, edge TLS termination + Coraza WAF -blocking- on the external gateway]
+  L5[Ingress, edge TLS termination + CrowdSec AppSec WAF -blocking- on the external gateway]
   L6[Mesh, ambient mTLS by default, STRICT PeerAuthentication]
   L7[Admission, Kyverno policy with a single exceptions namespace]
   L8[Workload, restricted Pod Security, least-privilege priority classes, gVisor runtime available]
@@ -160,7 +160,7 @@ wrong and how it is mitigated.
 | ---- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | X001 | A node loss removes an etcd member and ~1/3 of capacity at once.                            | 3-node quorum tolerates one loss; pod topology spread; accept degraded capacity until repair.                      |
 | X002 | Default-deny network policy blocks a legitimate flow.                                       | Audit-then-enforce: Cilium policy-audit mode + Hubble to discover every real flow before enforcing.                |
-| X003 | A bad WAF rule blocks legitimate traffic.                                                   | OWASP CRS paranoia level 1 + credential exclusions; WAF on the external gateway only; can drop to detection-only.  |
+| X003 | A bad WAF rule blocks legitimate traffic.                                                   | Host- and field-scoped CRS exclusions in CrowdSec; WAF on the external gateway only; burst-tolerant ban scenario.  |
 | X004 | An Istio chart bump breaks the istio-cni node-IP patch, breaking cross-node ambient health. | Re-verify the `HOST_PROBE_SNAT_IP` patch on every Istio upgrade.                                                   |
 | X005 | A CR-shipping app whose CRD is not bootstrapped fails to apply (bootstrap/graph coupling).  | Keep the bootstrap CRD set in sync with the apps; CRDs install before Flux reconciles.                             |
 | X006 | CNI churn breaks cluster-wide networking.                                                   | Treat Cilium changes as highest blast radius; bootstrap installs/updates it first, deliberately.                   |
@@ -340,7 +340,7 @@ flowchart TB
   HRa[HTTPRoute app-a] --> LSi
   HRb[HTTPRoute app-b] --> LSe
   LSi["ListenerSet internal<br/>*.DOMAIN + *.internal.DOMAIN :443<br/>cert-manager internal-tls"] -. attaches .-> GI["internal-gateway<br/>LAN"]
-  LSe["ListenerSet external<br/>*.DOMAIN :443<br/>cert-manager external-tls"] -. attaches .-> GE["external-gateway<br/>+ Coraza WAF"]
+  LSe["ListenerSet external<br/>*.DOMAIN :443<br/>cert-manager external-tls"] -. attaches .-> GE["external-gateway<br/>+ CrowdSec AppSec"]
   GI --> BK[(backends labeled<br/>ingress.policy.home.arpa/internal-gateway)]
   GE --> BK2[(backends labeled<br/>ingress.policy.home.arpa/external-gateway)]
 ```
@@ -351,22 +351,24 @@ Cloudflare**) for wildcard certs on each ListenerSet. **Backends opt in by label
 (`allow-ingress-{internal,external}-gateway`) ensure only that gateway's Envoy pods may reach them,
 so routing and reachability agree by construction.
 
-**The WAF.** The **external** gateway binds **Coraza** (OWASP Core Rule Set) as an Envoy dynamic
-module in **active blocking mode** (`SecRuleEngine On`, paranoia level 1), with credential fields
-excluded from inspection and a companion Lua filter blocking abusive AI/crawler user-agents. The
-internal gateway runs WAF-free (trusted LAN).
+**The WAF.** The **external** gateway runs the **CrowdSec** wasm bouncer, which checks each
+client IP against CrowdSec decisions and sends the request to **CrowdSec AppSec** for in-band
+inspection (OWASP CRS, virtual patching, generic rules and a bot challenge) in **blocking mode**,
+fail-closed. Repeated blocks escalate to an IP ban, and a companion Lua filter blocks abusive
+AI/crawler user-agents. The internal gateway runs WAF-free (trusted LAN). See
+[ADR 0019](adr/0019-crowdsec-appsec-waf.md).
 
 **Secure by design.** North-south traffic terminates TLS at the edge and, on the internet-facing
 path, is scored and dropped by the WAF before reaching any backend. A route to an un-labeled backend
 is dropped by default-deny.
 
-| DD    | Decision                                       | Rationale                                                                 | Facts      |
-| ----- | ---------------------------------------------- | ------------------------------------------------------------------------- | ---------- |
-| DD011 | Gateway API + Envoy Gateway                    | Vendor-neutral, role-oriented ingress; data plane decoupled from the mesh | R007       |
-| DD012 | ListenerSets for hostnames                     | Scale out domains without editing a monolithic Gateway                    | R007       |
-| DD013 | cert-manager + ACME DNS-01                     | Automated wildcard TLS per listener without an HTTP-01 challenge path     | R014       |
-| DD014 | Coraza WAF (blocking) on external gateway only | Edge filtering where risk is; low latency on trusted LAN                  | R008, X003 |
-| DD015 | Label opt-in + clusterwide ingress policy      | Routing and network reachability stay consistent by construction          | R005, R007 |
+| DD    | Decision                                                | Rationale                                                                 | Facts      |
+| ----- | ------------------------------------------------------- | ------------------------------------------------------------------------- | ---------- |
+| DD011 | Gateway API + Envoy Gateway                             | Vendor-neutral, role-oriented ingress; data plane decoupled from the mesh | R007       |
+| DD012 | ListenerSets for hostnames                              | Scale out domains without editing a monolithic Gateway                    | R007       |
+| DD013 | cert-manager + ACME DNS-01                              | Automated wildcard TLS per listener without an HTTP-01 challenge path     | R014       |
+| DD014 | CrowdSec AppSec WAF (blocking) on external gateway only | Edge filtering where risk is; low latency on trusted LAN                  | R008, X003 |
+| DD015 | Label opt-in + clusterwide ingress policy               | Routing and network reachability stay consistent by construction          | R005, R007 |
 
 ---
 

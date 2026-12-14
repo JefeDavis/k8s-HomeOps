@@ -29,7 +29,7 @@ This file is the canonical, agent-independent source of repository policy. Essen
 
 Accepted ADRs in `design/adr/` are binding. A change that follows an ADR is not a review finding; a change that departs from one needs a new or amended ADR. The ones most changes touch:
 
-- Gateway API ingress through internal and external gateways, with the Coraza WAF on the external one (0006).
+- Gateway API ingress through internal and external gateways (0006), with the CrowdSec AppSec WAF on the external one (0019).
 - Istio ambient mesh with STRICT mTLS; Cilium owns the datapath and network policy (0005).
 - A PDB and hostname topology spread on every workload (0009).
 - Requests and a memory limit on every container; no CPU limits outside documented exceptions (0010).

@@ -254,8 +254,8 @@ flowchart TB
 - **Plex: dual-path.** A BGP `LoadBalancer` VIP (`192.168.77.79`, `externalTrafficPolicy: Local`)
   gives LAN clients a **direct** connection with **preserved source IP** — required for Plex's LAN /
   no-auth detection, which a reverse proxy can't provide (R016). Remote access goes through the
-  external gateway + WAF (R008); a WAF exclusion drops the `X-Plex-Client-Profile-Extra` arg from CRS
-  inspection so transcode requests aren't false-flagged.
+  external gateway + WAF (R008); the Plex host is exempt from CrowdSec's CRS rules (virtual patching
+  and generic rules still apply) so transcode requests aren't false-flagged.
 - **seerr + Audiobookshelf: external.** Internet-exposed via the external gateway + WAF so users can
   request/listen remotely.
 - **Egress** is default-deny (R005); each app gets a `*-egress-internet` CiliumNetworkPolicy (world
