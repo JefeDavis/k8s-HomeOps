@@ -15,6 +15,9 @@ spec:
   timeout:
     http:
       connectionIdleTimeout: 300s
+      # Envoy's default 15s route timeout cut direct-play range requests mid-transfer; 0s disables it
+      # (stream idle timeout still reaps stalled streams).
+      requestTimeout: 0s
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -32,3 +35,6 @@ spec:
   timeout:
     http:
       connectionIdleTimeout: 300s
+      # Envoy's default 15s route timeout cut direct-play range requests mid-transfer; 0s disables it
+      # (stream idle timeout still reaps stalled streams).
+      requestTimeout: 0s
