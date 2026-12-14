@@ -4,8 +4,8 @@
 
 _A GitOps-driven home lab: Talos Linux, Kubernetes and Flux, kept up to date by Renovate._
 
-![Talos](https://img.shields.io/badge/Talos-v1.14-FF7300?style=for-the-badge&logo=talos&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-v1.37-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
+![Talos](https://img.shields.io/badge/Talos-v1.14.8-FF7300?style=for-the-badge&logo=talos&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-v1.37.4-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
 ![Flux](https://img.shields.io/badge/GitOps-Flux-5468FF?style=for-the-badge&logo=flux&logoColor=white)
 ![Renovate](https://img.shields.io/badge/Renovate-enabled-1A1F6C?style=for-the-badge&logo=renovatebot&logoColor=white)
 

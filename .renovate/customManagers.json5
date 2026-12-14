@@ -39,5 +39,23 @@
       ],
       versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}",
     },
+    {
+      // README version badges. The package names match the Talos and Kubernetes groups in
+      // groups.json5, so each badge moves in the same PR as the installer and kubelet pins.
+      description: "Process the README Talos badge",
+      customType: "regex",
+      managerFilePatterns: ["/^README\\.md$/"],
+      matchStrings: ["img\\.shields\\.io/badge/Talos-(?<currentValue>v[0-9.]+)-"],
+      depNameTemplate: "siderolabs/talos",
+      datasourceTemplate: "github-releases",
+    },
+    {
+      description: "Process the README Kubernetes badge",
+      customType: "regex",
+      managerFilePatterns: ["/^README\\.md$/"],
+      matchStrings: ["img\\.shields\\.io/badge/Kubernetes-(?<currentValue>v[0-9.]+)-"],
+      depNameTemplate: "ghcr.io/siderolabs/kubelet",
+      datasourceTemplate: "docker",
+    },
   ],
 }
