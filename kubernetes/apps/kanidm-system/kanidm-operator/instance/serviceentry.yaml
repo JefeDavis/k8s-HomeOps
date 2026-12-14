@@ -1,0 +1,26 @@
+---
+# Keeps in-cluster OIDC traffic to Kanidm inside the mesh (ADR 0018). auth.${DOMAIN} is proxied by
+# Cloudflare, so server-side callers (gateway OIDC/JWT filters, the Envoy Gateway controller, apps
+# doing their own OIDC, the mail sender) went out over the WAN and back through the external
+# gateway: ~74ms p50 / ~1.8s p95 per token call against Kanidm's 16-224ms. With ambient DNS capture,
+# ztunnel answers auth.${DOMAIN} for meshed pods with this entry's address and tunnels the
+# connection straight to the Kanidm pods. TLS is unchanged: Kanidm serves the publicly trusted
+# auth.${DOMAIN} certificate itself, so clients verify the same hostname.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: kanidm-auth
+spec:
+  hosts:
+    - auth.${DOMAIN}
+  location: MESH_INTERNAL
+  ports:
+    - name: https
+      number: 443
+      protocol: TLS
+      targetPort: 8443
+  resolution: STATIC
+  workloadSelector:
+    labels:
+      app.kubernetes.io/name: kanidm
+      kanidm.kaniop.rs/cluster: kanidm

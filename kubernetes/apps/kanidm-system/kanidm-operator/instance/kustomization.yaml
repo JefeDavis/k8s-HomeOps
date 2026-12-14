@@ -7,3 +7,4 @@ resources:
   - ./certificate.yaml
   - ./kanidm.yaml
   - ./pdb.yaml
+  - ./serviceentry.yaml
