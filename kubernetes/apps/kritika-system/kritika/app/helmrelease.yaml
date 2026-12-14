@@ -121,6 +121,7 @@ spec:
           - code.forgejo.org
           - gcr.io
           - mirror.gcr.io
+          - 172.30.0.0/16 # ServiceEntry addresses: git.${DOMAIN} resolves here in the mesh
 
     runner:
       podTemplate:

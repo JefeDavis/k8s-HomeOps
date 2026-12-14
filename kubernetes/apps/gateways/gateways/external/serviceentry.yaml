@@ -1,0 +1,21 @@
+---
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: external-gateway
+spec:
+  addresses:
+    - 172.30.0.2
+  hosts:
+    - git.${DOMAIN}
+  location: MESH_INTERNAL
+  ports:
+    - name: https
+      number: 443
+      protocol: TLS
+      targetPort: 10443
+  resolution: STATIC
+  workloadSelector:
+    labels:
+      gateway.envoyproxy.io/owning-gateway-name: external-gateway
+      gateway.envoyproxy.io/owning-gateway-namespace: gateways
