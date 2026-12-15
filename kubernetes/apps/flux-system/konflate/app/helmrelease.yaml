@@ -22,6 +22,11 @@ spec:
       mcp: true
       verifyImages: true
       publicUrl: https://konflate.internal.${DOMAIN}
+      # Report back to each PR as kritika-bot, the Forgejo identity kritika reviews under: a
+      # summary comment (updated in place) and a "Konflate" commit status on the head.
+      # Uses KONFLATE_WRITE_TOKEN (write:issue, write:repository) from konflate-secret.
+      prComments: true
+      statusChecks: true
       # A full flate render of this repo peaks around 2.6Gi; one diff at a time keeps it in the limit.
       maxDiffConcurrency: 1
       extraEnv:
