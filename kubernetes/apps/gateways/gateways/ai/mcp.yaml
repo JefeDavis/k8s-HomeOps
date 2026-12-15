@@ -1,7 +1,7 @@
 ---
 # Virtual MCP: one endpoint (ai-gateway:3000/mcp) that multiplexes every MCP server in the cluster,
 # plus a per-server view at /mcp/<target-name> (e.g. /mcp/flux) for clients that want only one.
-# Servers are discovered, not listed: any Service labelled ai.home.arpa/mcp=true whose port sets
+# Servers are discovered, not listed (qui, below, is the one exception): any Service labelled ai.home.arpa/mcp=true whose port sets
 # appProtocol agentgateway.dev/mcp becomes a target, named by its agentgateway.dev/mcp-target-name
 # annotation. Discovery is bounded by the controller's discoveryNamespaceSelectors, so a server in a
 # new namespace also needs that namespace added there. Tools are always prefixed with the target
@@ -26,6 +26,26 @@ spec:
           services:
             matchLabels:
               ai.home.arpa/mcp: "true"
+      # qui's built-in MCP endpoint accepts only a qui API key in X-API-Key. It is a static target, not a
+      # discovered one, because a key can be scoped to one target only here: a Service-targeted
+      # AgentgatewayPolicy never attaches (the Service is reached through this backend, not a route),
+      # and one on the discovered target would send the key to every server. The key is created in
+      # qui (Settings → API keys) and limits which tools clients see; Settings → MCP turns it on.
+      - name: qui
+        condition: '!request.path.startsWith("/mcp/") || request.path == "/mcp/" + mcp.target.name'
+        static:
+          host: qui.download.svc.cluster.local
+          port: 7476
+          path: /api/mcp
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              location:
+                header:
+                  name: X-API-Key
+              secretRef:
+                name: qui-mcp
+                key: apiKey
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

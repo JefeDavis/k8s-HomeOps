@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./gateway.yaml
   - ./mcp.yaml
+  - ./secret-qui-mcp.sops.yaml
   - ./agentgatewayparameters.yaml
   - ./authorizationpolicy.yaml
   - ./tracing.yaml
