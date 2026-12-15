@@ -21,6 +21,16 @@ spec:
     cookieNames:
       accessToken: oidc-access-token
       idToken: oidc-id-token
+    # The UI polls the API every few seconds. Without this, each poll on an expired session
+    # starts a new OAuth flow and sets more cookies, until requests exceed Envoy's HTTP/2
+    # header-count limit and the callback fails with ERR_HTTP2_PROTOCOL_ERROR.
+    denyRedirect:
+      headers:
+        - name: X-Requested-With
+          value: XMLHttpRequest
+        - name: X-Api-Key
+          type: RegularExpression
+          value: .+
   jwt:
     providers:
       - name: kanidm
