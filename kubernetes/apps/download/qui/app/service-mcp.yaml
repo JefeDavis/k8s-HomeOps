@@ -1,0 +1,24 @@
+---
+# A Service of its own for ai-gateway's virtual MCP discovery (gateways/ai-gateway, /mcp): a second
+# chart Service would rename the main one to qui-main, and appProtocol on the main one would also
+# change how the external gateway talks to the UI. Tools appear as qui_* and alone at /mcp/qui; the
+# X-API-Key header is added by agentgatewaypolicy-mcp.yaml.
+apiVersion: v1
+kind: Service
+metadata:
+  name: qui-mcp
+  annotations:
+    agentgateway.dev/mcp-path: /api/mcp
+    agentgateway.dev/mcp-target-name: qui
+  labels:
+    ai.home.arpa/mcp: "true"
+spec:
+  selector:
+    app.kubernetes.io/controller: main
+    app.kubernetes.io/instance: qui
+    app.kubernetes.io/name: qui
+  ports:
+    - name: http
+      port: 7476
+      targetPort: 7476
+      appProtocol: agentgateway.dev/mcp

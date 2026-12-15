@@ -1,0 +1,22 @@
+---
+# qui's MCP endpoint (/api/mcp) accepts only a qui API key in X-API-Key, never OAuth, so ai-gateway
+# adds the key on every call to the qui-mcp Service. The key is created in qui (Settings → API keys);
+# its Permissions and Instance limit decide which tools MCP clients see. The endpoint itself is
+# switched on in qui under Settings → MCP (off by default, answers 404 until then).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: qui-mcp
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: qui-mcp
+  backend:
+    auth:
+      location:
+        header:
+          name: X-API-Key
+      secretRef:
+        name: qui
+        key: mcpApiKey

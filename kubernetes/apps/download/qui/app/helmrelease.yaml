@@ -20,6 +20,7 @@ spec:
           reloader.stakater.com/auto: "true"
         pod:
           labels:
+            ingress.policy.home.arpa/ai-gateway: "true"
             ingress.policy.home.arpa/external-gateway: "true"
         containers:
           *app :
@@ -32,7 +33,8 @@ spec:
               QUI__HOST: 0.0.0.0
               QUI__PORT: &uiport 7476
               QUI__LOG_LEVEL: INFO
-              QUI__ALLOWED_HOSTS: "qui.${DOMAIN},qui.download.svc.cluster.local,qui.download.svc,qui"
+              # qui-mcp.download.svc.cluster.local: the Host ai-gateway sends when it calls /api/mcp.
+              QUI__ALLOWED_HOSTS: "qui.${DOMAIN},qui.download.svc.cluster.local,qui.download.svc,qui,qui-mcp.download.svc.cluster.local"
               QUI__DISABLE_SELF_UPDATE: "true"
               QUI__OIDC_ENABLED: true
               QUI__OIDC_DISABLE_BUILT_IN_LOGIN: true
