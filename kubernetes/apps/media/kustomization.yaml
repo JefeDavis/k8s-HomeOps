@@ -12,7 +12,6 @@ resources:
   - ./audiobookshelf/_networkpolicies/
   - ./maintainerr/_networkpolicies/
   - ./plex/_networkpolicies/
-  - ./seerr/_networkpolicies/
   - ./seerrng/_networkpolicies/
   # Flux-Kustomizations
   - ./media/ks.yaml
@@ -20,5 +19,4 @@ resources:
   - ./audiobookshelf/ks.yaml
   - ./maintainerr/ks.yaml
   - ./plex/ks.yaml
-  - ./seerr/ks.yaml
   - ./seerrng/ks.yaml

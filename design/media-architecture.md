@@ -61,7 +61,7 @@ Extends the central register with the drivers specific to this domain.
 
 Two namespaces split by role: **`download`** owns _acquisition and automation_ (the \*arr apps, book
 acquisition, download clients, quality-profile sync, and the shared database); **`media`** owns
-_serving, requests, and curation_ (Plex, seerr, Audiobookshelf, Agregarr). Everything meshes over
+_serving, requests, and curation_ (Plex, SeerrNG, Audiobookshelf, Agregarr). Everything meshes over
 ambient mTLS and is default-deny at L3/L4.
 
 ```mermaid
@@ -96,7 +96,7 @@ flowchart TB
   end
   subgraph media["namespace: media -restricted PSS-"]
     PX[Plex<br/>iGPU transcode]
-    SE[seerr<br/>requests, SQLite]
+    SE[SeerrNG<br/>requests, SQLite]
     ABS[Audiobookshelf<br/>audiobooks/podcasts]
     AG[Agregarr<br/>Plex collections]
     MN[Maintainerr<br/>library retention]
@@ -128,13 +128,14 @@ flowchart TB
   the announce channels autobrr listens to. **Recyclarr** syncs TRaSH-Guides quality profiles / custom
   formats into Radarr/Sonarr. **Shelfmark** acquires ebooks/audiobooks (via Prowlarr + the download
   clients) into the library. **Bazarr** fetches subtitles for the Radarr/Sonarr libraries.
-- **seerr** (Overseerr's successor) is the user request front-end, talking to Plex for auth/library and
-  to the \*arr to fulfill requests. **Plex** serves the library with iGPU transcoding (R015).
+- **SeerrNG** (a Seerr fork, which replaced Seerr) is the user request front-end at `request.${DOMAIN}`,
+  talking to Plex for library/auth and to the \*arr to fulfill requests; users sign in through Kanidm OIDC.
+  **Plex** serves the library with iGPU transcoding (R015).
   **Audiobookshelf** serves audiobooks/podcasts from the library (R023). **Agregarr** curates Plex
-  collections from external lists, requesting missing items via seerr/the \*arr (R025); **Maintainerr**
+  collections from external lists, requesting missing items via SeerrNG/the \*arr (R025); **Maintainerr**
   closes the loop on the other end with rule-based **retention** — surfacing stale/unwatched media in a
   "Leaving Soon" Plex collection, then deleting it from Plex and the \*arr when its rules trip (R027).
-- **Status:** the stack is deployed — Prowlarr/Radarr/Sonarr/Lidarr, Plex, seerr, Bazarr, FlareSolverr,
+- **Status:** the stack is deployed — Prowlarr/Radarr/Sonarr/Lidarr, Plex, SeerrNG, Bazarr, FlareSolverr,
   qBittorrent + qui + autobrr + TheLounge, Shelfmark, Audiobookshelf, Agregarr, Maintainerr, and
   Recyclarr; a second debrid client (Decypharr) is under evaluation (see
   [section 6](#6-download-clients-automation--cross-seeding)).
@@ -201,9 +202,8 @@ flowchart LR
   module (`<app>/database/`), referencing the cluster by name. Adding a tenant never edits the cluster.
 - The tenant Flux Kustomizations **health-gate on reconcile**: `Database`/`DatabaseRole`
   `status.applied == true` before the app starts, so an app never comes up before its role/DB exist.
-- **seerr stays on SQLite.** It's in `media`, and a cross-namespace DB credential can't be referenced
-  (C015); a `pg-media` cluster would be the clean home if it moves. The migration path is staged in
-  `hack/migrations/seerr/`.
+- **SeerrNG stays on SQLite.** It's in `media`, and a cross-namespace DB credential can't be referenced
+  (C015); a `pg-media` cluster would be the clean home if it moves.
 - **autobrr and qui support Postgres natively**, so they join `pg-download` as their own tenants
   (`autobrr`, `qui`) rather than carrying SQLite — one more reason the cluster earns its keep.
 - **Shelfmark, Audiobookshelf, Agregarr, and Maintainerr are SQLite-only upstream** (C017), so they don't
@@ -235,7 +235,7 @@ flowchart TB
   U[LAN / remote users] -->|direct 32400 + discovery| PXLB[Plex LoadBalancer<br/>192.168.77.79 -eTP Local-]
   U -->|https| GE[external-gateway + WAF]
   GE --> PX[Plex]
-  GE --> SE[seerr]
+  GE --> SE[SeerrNG]
   GE --> ABS[Audiobookshelf]
   Op[operator LAN/VPN] -->|https| GI[internal-gateway]
   GI --> ARR[Prowlarr/Radarr/Sonarr/Lidarr/Bazarr/Shelfmark/<br/>qBittorrent/qui/autobrr/TheLounge/Recyclarr/<br/>Agregarr/Maintainerr]
@@ -256,12 +256,12 @@ flowchart TB
   no-auth detection, which a reverse proxy can't provide (R016). Remote access goes through the
   external gateway + WAF (R008); the Plex host is exempt from CrowdSec's CRS rules (virtual patching
   and generic rules still apply) so transcode requests aren't false-flagged.
-- **seerr + Audiobookshelf: external.** Internet-exposed via the external gateway + WAF so users can
+- **SeerrNG + Audiobookshelf: external.** Internet-exposed via the external gateway + WAF so users can
   request/listen remotely.
 - **Egress** is default-deny (R005); each app gets a `*-egress-internet` CiliumNetworkPolicy (world
   443/80) for metadata/indexers/guides (e.g. Recyclarr→GitHub TRaSH Guides, Agregarr→list providers,
   Maintainerr→plex.tv/GitHub/TMDB), while in-cluster talk (Prowlarr↔\*arr, Prowlarr↔FlareSolverr,
-  seerr↔Plex, Bazarr↔\*arr, Recyclarr↔\*arr, Agregarr↔Plex/seerr, Maintainerr↔Plex/seerr/\*arr,
+  SeerrNG↔Plex, Bazarr↔\*arr, Recyclarr↔\*arr, Agregarr↔Plex/SeerrNG, Maintainerr↔Plex/SeerrNG/\*arr,
   autobrr→qui cross-seed webhook) rides the ambient mesh over ztunnel (R006). **autobrr** additionally
   needs egress to tracker **IRC over TLS** (not just 443/80) plus indexer HTTPS. **qBittorrent is the
   exception:** it sits _outside_ the mesh (gluetun owns its netns), so its egress is locked to the
@@ -322,9 +322,9 @@ flowchart TB
 ## 8. Hardening
 
 Every workload runs hardened regardless of its namespace's PSS: non-root (`65532` for the \*arr,
-Shelfmark, qBittorrent, qui, autobrr, Audiobookshelf, and Maintainerr; `1000` for the Node/Chromium apps
-— seerr, Agregarr — and Recyclarr, matching their images' baked user), `readOnlyRootFilesystem` (relaxed
-only for seerr's and Shelfmark's runtimes — Maintainerr keeps it, staging its mutable UI into the data
+Shelfmark, qBittorrent, qui, autobrr, Audiobookshelf, Maintainerr, and SeerrNG; `1000` for the Node/Chromium apps
+— Agregarr — and Recyclarr, matching their images' baked user), `readOnlyRootFilesystem` (relaxed
+only for Shelfmark's runtime — Maintainerr keeps it, staging its mutable UI into the data
 PVC instead of the app tree), all capabilities dropped, `seccompProfile: RuntimeDefault`,
 `automountServiceAccountToken: false`, and only restricted-safe volume types (PVC/emptyDir — inline
 `nfs` volumes are replaced with PV/PVCs so pods pass restricted PSS). `media` enforces **restricted**;

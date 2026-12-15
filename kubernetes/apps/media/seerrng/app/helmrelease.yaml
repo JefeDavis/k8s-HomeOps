@@ -23,6 +23,73 @@ spec:
           labels:
             ingress.policy.home.arpa/external-gateway: "true"
             egress.policy.home.arpa/auth: "true"
+        initContainers:
+          # SeerrNG reads OIDC providers only from settings.json (no env equivalent), so upsert the
+          # Kanidm provider there on every start from the Kaniop-generated client credentials.
+          # Other settings.json content and any other providers are left untouched.
+          oidc-settings:
+            image:
+              repository: ghcr.io/snapetech-org/seerrng
+              tag: v3.72.55@sha256:f214e6a2dea6e87e7bf6a1a856abc75872b006e9648a9c38863d272d1c2070d6
+            command:
+              - node
+              - -e
+              - |
+                const fs = require("fs");
+                const path = "/app/config/settings.json";
+                if (!fs.existsSync(path)) {
+                  console.log("settings.json not found yet; skipping OIDC provider setup");
+                  process.exit(0);
+                }
+                const settings = JSON.parse(fs.readFileSync(path, "utf8"));
+                const provider = {
+                  slug: "kanidm",
+                  name: "Kanidm",
+                  issuerUrl: process.env.OIDC_ISSUER_URL,
+                  clientId: process.env.OIDC_CLIENT_ID,
+                  clientSecret: process.env.OIDC_CLIENT_SECRET,
+                  scopes: "openid profile email",
+                  newUserLogin: true,
+                  groupClaim: "seerrng_role",
+                  allowedGroups: ["admin", "user"],
+                  roleClaim: "seerrng_role",
+                  roleMappings: [
+                    { value: "admin", role: "admin" },
+                    { value: "user", role: "user" },
+                  ],
+                };
+                settings.main = settings.main || {};
+                settings.main.applicationUrl = process.env.APPLICATION_URL;
+                settings.main.oidcLogin = true;
+                settings.oidc = settings.oidc || {};
+                const others = (settings.oidc.providers || []).filter((p) => p.slug !== provider.slug);
+                settings.oidc.providers = [...others, provider];
+                fs.writeFileSync(path + ".tmp", JSON.stringify(settings, null, 1), { mode: 0o600 });
+                fs.renameSync(path + ".tmp", path);
+                console.log("OIDC provider kanidm configured");
+            env:
+              APPLICATION_URL: https://request.${DOMAIN}
+              OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: seerrng-kanidm-oauth2-credentials
+                    key: CLIENT_ID
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: seerrng-kanidm-oauth2-credentials
+                    key: CLIENT_SECRET
+              OIDC_ISSUER_URL: https://auth.${DOMAIN}/oauth2/openid/seerrng
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 128Mi
         containers:
           *app :
             image:
@@ -35,8 +102,8 @@ spec:
               # SeerrNG resolves the Kanidm OIDC issuer (auth.${DOMAIN}) to a LAN address in-cluster;
               # allow server-side OIDC requests to private addresses so discovery/token exchange works.
               OIDC_ALLOW_PRIVATE_ADDRESSES: "true"
-              # SQLite (default) in /app/config. OIDC providers are configured in settings.json
-              # (oidc.providers) post-deploy using the seerrng Kanidm client.
+              # SQLite (default) in /app/config. The Kanidm OIDC provider is written into
+              # settings.json by the oidc-settings init container.
             probes:
               liveness:
                 enabled: true
@@ -110,7 +177,7 @@ spec:
             name: external
             namespace: gateways
         hostnames:
-          - "requests-ng.${DOMAIN}"
+          - "request.${DOMAIN}"
         rules:
           - backendRefs:
               - kind: Service

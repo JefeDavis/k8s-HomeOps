@@ -7,7 +7,7 @@ spec:
   description: >-
     Maintainerr reaches external services over HTTPS/HTTP: plex.tv for Plex token validation,
     api.github.com for its release/update check, and TMDB for poster/metadata images, so egress to
-    the world on 443/80 is permitted. In-cluster talk to Plex and seerr (media) and Radarr/Sonarr
+    the world on 443/80 is permitted. In-cluster talk to Plex and SeerrNG (media) and Radarr/Sonarr
     (download) rides the ambient mesh (ztunnel); ingress from the internal gateway is granted by the
     ingress.policy.home.arpa/internal-gateway label (global policy).
   endpointSelector:

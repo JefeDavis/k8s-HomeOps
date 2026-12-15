@@ -10,14 +10,26 @@ spec:
   displayname: SeerrNG
   image:
     url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/overseerr.svg
-  origin: https://requests-ng.${DOMAIN}
+  origin: https://request.${DOMAIN}
   redirectUrl:
-    - https://requests-ng.${DOMAIN}/login
-    - https://requests-ng.${DOMAIN}/profile/settings/linked-accounts
+    - https://request.${DOMAIN}/login
+    - https://request.${DOMAIN}/profile/settings/linked-accounts
   scopeMap:
     - group: seerrng-admins
       scopes: [openid, profile, email]
     - group: seerrng-users
       scopes: [openid, profile, email]
+  # Role claim read by SeerrNG's oidc provider (groupClaim/roleClaim in settings.json): admins map to
+  # SeerrNG admin, users to default permissions; anyone in neither group is refused a new account.
+  claimMap:
+    - name: seerrng_role
+      joinStrategy: array
+      valuesMap:
+        - group: seerrng-admins
+          values:
+            - admin
+        - group: seerrng-users
+          values:
+            - user
   preferShortUsername: true
   strictRedirectUrl: true
