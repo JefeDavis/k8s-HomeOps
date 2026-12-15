@@ -6,6 +6,7 @@ resources:
   - ./ocirepo.yaml
   - ./helmrelease.yaml
   - ./secret-qbittorrent.sops.yaml
+  - ./secret-qbittorrent-mam.sops.yaml
   - ./kanidmgroup.yaml
   - ./kanidmoauth2client.yaml
   - ./securitypolicy.yaml

@@ -125,6 +125,27 @@ spec:
                 memory: 1Gi
               limits:
                 memory: 6Gi
+          mam:
+            image:
+              repository: quay.io/curl/curl
+              tag: 8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+            command: ["/bin/sh", "/scripts/mam.sh"]
+            env:
+              TZ: ${TIMEZONE}
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 65532
+              runAsGroup: 65532
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+              seccompProfile: { type: "RuntimeDefault" }
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 32Mi
 
     defaultPodOptions:
       automountServiceAccountToken: false
@@ -179,6 +200,85 @@ spec:
                   type: PathPrefix
                   value: /
 
+    configMaps:
+      scripts:
+        data:
+          # MyAnonamouse dynamic seedbox: tells MAM the VPN exit IP this pod seeds from.
+          # Runs in the pod's network namespace, so the call leaves through gluetun's tunnel.
+          # gluetun writes its public IP to /tmp/gluetun/ip after every VPN (re)connect.
+          mam.sh: |-
+            #!/bin/sh
+            state=/config/mam
+            jar=$state/cookies
+            ipfile=/tmp/gluetun/ip
+            url=https://t.myanonamouse.net/json/dynamicSeedbox.php
+            next=0
+            failed_ip=
+
+            log() { echo "$(date -Iseconds) mam: $*"; }
+            # PID 1 has no default SIGTERM handler; sleeps run in the background
+            # so the trap fires immediately instead of after the sleep ends.
+            trap 'exit 0' TERM INT
+
+            MAM_ID=$(cat /secrets/mam_id 2>/dev/null)
+            if [ -z "$MAM_ID" ]; then
+              log "MAM_ID is not set in qbittorrent-mam-secret; idling"
+              while :; do sleep 3600 & wait $!; done
+            fi
+
+            mkdir -p "$state"
+            # Start a new cookie jar when the seed session in the secret changes.
+            seed=$(printf '%s' "$MAM_ID" | sha256sum | cut -d' ' -f1)
+            if [ "$(cat "$state/seed" 2>/dev/null)" != "$seed" ]; then
+              rm -f "$jar" "$state/last_ip"
+              echo "$seed" > "$state/seed"
+            fi
+
+            update() {
+              if [ -s "$jar" ]; then
+                cookie=$jar
+              else
+                cookie="mam_id=$MAM_ID"
+              fi
+              # MAM rotates mam_id; -c keeps the latest cookie for the next call.
+              body=$(curl -qsS --max-time 30 -b "$cookie" -c "$jar" "$url") || {
+                log "request failed"
+                return 1
+              }
+              log "$body"
+              case "$body" in
+                *'"Success":true'*) return 0 ;;
+                *) return 1 ;;
+              esac
+            }
+
+            # Call MAM hourly, and as soon as gluetun reports a new exit IP. After a
+            # failure, wait (15m when rate limited, else 1h) unless the IP changes again.
+            while :; do
+              ip=$(cat "$ipfile" 2>/dev/null)
+              now=$(date +%s)
+              if [ -n "$ip" ]; then
+                changed=false
+                if [ "$ip" != "$(cat "$state/last_ip" 2>/dev/null)" ] && [ "$ip" != "$failed_ip" ]; then
+                  changed=true
+                fi
+                if $changed || [ "$now" -ge "$next" ]; then
+                  if update; then
+                    echo "$ip" > "$state/last_ip"
+                    failed_ip=
+                    next=$((now + 3600))
+                  else
+                    failed_ip=$ip
+                    case "$body" in
+                      *'too recent'*) next=$((now + 900)) ;;
+                      *) next=$((now + 3600)) ;;
+                    esac
+                  fi
+                fi
+              fi
+              sleep 300 & wait $!
+            done
+
     persistence:
       tun:
         type: hostPath
@@ -194,6 +294,8 @@ spec:
         advancedMounts:
           main:
             *app :
+              - path: /config
+            mam:
               - path: /config
 
       media:
@@ -218,3 +320,33 @@ spec:
               - path: /tmp/gluetun
             *app :
               - path: /tmp
+            mam:
+              - path: /tmp/gluetun
+                readOnly: true
+
+      scripts:
+        type: configMap
+        identifier: scripts
+        advancedMounts:
+          main:
+            mam:
+              - path: /scripts
+                readOnly: true
+
+      # Separate secret so gluetun's envFrom on qbittorrent-secret never sees MAM_ID;
+      # optional so the pod still starts without it.
+      mam-secret:
+        type: custom
+        volumeSpec:
+          secret:
+            secretName: qbittorrent-mam-secret
+            defaultMode: 0440
+            items:
+              - key: MAM_ID
+                path: mam_id
+            optional: true
+        advancedMounts:
+          main:
+            mam:
+              - path: /secrets
+                readOnly: true
