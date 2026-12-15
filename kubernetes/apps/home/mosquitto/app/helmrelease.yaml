@@ -41,7 +41,7 @@ spec:
           exporter:
             image:
               repository: ghcr.io/d0ugal/mosquitto-exporter
-              tag: v0.2.72@sha256:f4a308579f17195ba45e4e69987327ebbe2aeaddb14a3c0e689d76978977ba6d
+              tag: v0.2.73@sha256:83cea5a697da730d067fb006d0a1b51287b982870f4892b10ae4ef90ee7460af
             env:
               MOSQUITTO_BROKER_ENDPOINT: tcp://127.0.0.1:1883
               SERVER_PORT: &metrics 9234
