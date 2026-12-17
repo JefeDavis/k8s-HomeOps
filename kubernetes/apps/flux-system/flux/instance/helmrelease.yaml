@@ -82,6 +82,11 @@ spec:
                               spec:
                                 install:
                                   crds: CreateReplace
+                                # Helm keeps each revision as a ~200 KB release Secret in etcd; the
+                                # default of 5 made release history over half of etcd's live data and
+                                # kept tripping etcdDatabaseHighFragmentationRatio. Two keeps the
+                                # previous revision for rollback remediation.
+                                maxHistory: 2
                                 rollback:
                                   cleanupOnFail: true
                                 upgrade:
