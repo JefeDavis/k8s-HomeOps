@@ -10,8 +10,10 @@
       description: "Process annotated dependencies, with digest pins and full image references",
       customType: "regex",
       // .kritika.yaml has its own manager below: its `aqua:owner/repo: tag` keys hold a colon this
-      // regex reads as part of the value.
-      managerFilePatterns: ["/^(?!\\.kritika\\.yaml$).*/"],
+      // regex reads as part of the value. A lone negated pattern matches every other file: Renovate
+      // compiles with RE2, which has no lookahead, so `(?!...)` matched nothing, and the patterns
+      // of a list are ORed, so adding the negation next to `/.*/` would not exclude it.
+      managerFilePatterns: ["!/^\\.kritika\\.yaml$/"],
       matchStrings: [
         "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[^:=\\n]+[:=][ \\t]*[\"']?(?:[^\\s\"'@]+:)?(?<currentValue>[^@\"'\\s]+)[\"']?(?:(?:@|[ \\t]*\\n[ \\t]*digest:[ \\t]*[\"']?)(?<currentDigest>sha256:[a-f0-9]+))?",
       ],

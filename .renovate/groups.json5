@@ -3,6 +3,14 @@
   description: "Grouping rules",
   packageRules: [
     {
+      // First, so the product groups below (kubernetes, talos) take their CLI tools out of it:
+      // the last matching rule sets groupName
+      description: "Mise Tools Group",
+      matchManagers: ["mise"],
+      groupName: "mise tools",
+      groupSlug: "mise-tools",
+    },
+    {
       // The chart and its CRD chart ship as one release version
       description: "Agentgateway Group",
       groupName: "agentgateway",
@@ -85,12 +93,6 @@
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },
-    },
-    {
-      description: "Mise Tools Group",
-      matchManagers: ["mise"],
-      groupName: "mise tools",
-      groupSlug: "mise-tools",
     },
     {
       // Each ClusterImageCatalog row is its own major branch; collect the in-major bumps of every
