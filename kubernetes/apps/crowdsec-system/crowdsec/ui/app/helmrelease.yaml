@@ -24,7 +24,7 @@ spec:
           *app :
             image:
               repository: ghcr.io/theduffman85/crowdsec-web-ui
-              tag: 2026.12.9@sha256:2145cf78239cfb216ae10ee0a548685c3571032313fe29cd3ff24ca165ebcd6f
+              tag: 2026.12.11@sha256:bb3ef50904a113e350a9b918fecf355300f082309a848625ba55cd9c10377260
             env:
               TZ: ${TIMEZONE}
               # LAPI connection (mTLS watcher; ambient mesh also encrypts the channel)
