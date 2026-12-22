@@ -2,7 +2,9 @@
 apiVersion: objectbucket.io/v1alpha1
 kind: ObjectBucketClaim
 metadata:
-  name: tempo
+  # Named apart from the release: the OBC writes a ConfigMap and Secret with its own name,
+  # and a ConfigMap named "tempo" collides with the chart's config ConfigMap.
+  name: tempo-traces
 spec:
   bucketName: tempo-traces
   storageClassName: ceph-bucket

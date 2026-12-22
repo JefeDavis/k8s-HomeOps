@@ -99,7 +99,7 @@ spec:
           value: "2764MiB" # 90% of the limit
       extraEnvFrom:
         - secretRef:
-            name: tempo
+            name: tempo-traces
       securityContext:
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: true
