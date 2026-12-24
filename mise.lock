@@ -50,51 +50,51 @@ url_api = "https://api.github.com/repos/charmbracelet/gum/releases/assets/585508
 provenance = "cosign"
 
 [[tools."aqua:cilium/hubble"]]
-version = "1.20.5"
+version = "1.20.6"
 backend = "aqua:cilium/hubble"
 specifiers = ["latest"]
 
 [tools."aqua:cilium/hubble"."platforms.linux-arm64"]
-checksum = "sha256:6fbc624ae32749d2e9f7021ffbc2c1ea3fb08c308c26f64e901e044285c03bf4"
+checksum = "sha256:c4ba7cf8b8b8f35eca65cdd105db191695a8c34c733a46e141196eddfc94e184"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009814"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.6/hubble-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/914841274"
 
 [tools."aqua:cilium/hubble"."platforms.linux-arm64-musl"]
-checksum = "sha256:6fbc624ae32749d2e9f7021ffbc2c1ea3fb08c308c26f64e901e044285c03bf4"
+checksum = "sha256:c4ba7cf8b8b8f35eca65cdd105db191695a8c34c733a46e141196eddfc94e184"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009814"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.6/hubble-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/914841274"
 
 [tools."aqua:cilium/hubble"."platforms.linux-x64"]
-checksum = "sha256:d69b44afe87cb66d10c6e45b03c0c8e2996d78f1c41b7b968d7d96c03ea4b12f"
+checksum = "sha256:58859137eee2064053d4d24adb73b16093f09c605ce9460f065b734bfe79aca2"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009817"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.6/hubble-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/914841280"
 
 [tools."aqua:cilium/hubble"."platforms.linux-x64-musl"]
-checksum = "sha256:d69b44afe87cb66d10c6e45b03c0c8e2996d78f1c41b7b968d7d96c03ea4b12f"
+checksum = "sha256:58859137eee2064053d4d24adb73b16093f09c605ce9460f065b734bfe79aca2"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009817"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.6/hubble-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/914841280"
 
 [tools."aqua:cilium/hubble"."platforms.macos-arm64"]
-checksum = "sha256:956323d39eabd372b836c9648250fd44341082ccd0aebb12177b6fb222cad9be"
+checksum = "sha256:7cb9c0df0a9bd8703f6f3bbcfde6f4ab44cc88c2d005110de5d1d5202093486b"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009815"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.6/hubble-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/914841273"
 
 [tools."aqua:cilium/hubble"."platforms.macos-x64"]
-checksum = "sha256:0e46db9a5dd407548f21b22b4db249f8fec35e6ef18a72becf79f614adb82c0e"
+checksum = "sha256:ed64e3432131d64209614f7ad38062f95ec3913326cdc331ae0905612f777c39"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-darwin-amd64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009812"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.6/hubble-darwin-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/914841268"
 
 [tools."aqua:cilium/hubble"."platforms.windows-x64"]
-checksum = "sha256:335e4b5897a9e07becbb1940d465fe4b8ce7a077fb87cd27fcbc3d9784f12507"
+checksum = "sha256:f51e2dbfd89dab4a68be666a7c95dcbb07ac82e2bf66b560a24fe1f7bd54a1c4"
 checksum_source = "mise-versions"
-url = "https://github.com/cilium/hubble/releases/download/v1.20.5/hubble-windows-amd64.tar.gz"
-url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/846009805"
+url = "https://github.com/cilium/hubble/releases/download/v1.20.6/hubble-windows-amd64.tar.gz"
+url_api = "https://api.github.com/repos/cilium/hubble/releases/assets/914841284"
 
 [[tools."aqua:derailed/k9s"]]
 version = "0.60.0"
@@ -852,51 +852,18 @@ url = "https://github.com/elsesiy/kubectl-view-secret/releases/download/v0.17.0/
 url_api = "https://api.github.com/repos/elsesiy/kubectl-view-secret/releases/assets/726481614"
 
 [[tools."github:home-operations/flate"]]
-version = "0.8.2"
+version = "0.8.3"
 backend = "github:home-operations/flate"
 specifiers = ["latest"]
-
-[tools."github:home-operations/flate"."platforms.linux-arm64"]
-checksum = "sha256:f7397ec4f0bc5dd490619497338c04b0771a59814c875be104def7dc3c26e741"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362517"
-provenance = "github-attestations"
-
-[tools."github:home-operations/flate"."platforms.linux-arm64-musl"]
-checksum = "sha256:f7397ec4f0bc5dd490619497338c04b0771a59814c875be104def7dc3c26e741"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362517"
-provenance = "github-attestations"
-
-[tools."github:home-operations/flate"."platforms.linux-x64"]
-checksum = "sha256:04ace7eae3a7f4ed3b3636ce08aeb5f5146866476501005c820efbde0656f2a1"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362512"
-provenance = "github-attestations"
-
-[tools."github:home-operations/flate"."platforms.linux-x64-musl"]
-checksum = "sha256:04ace7eae3a7f4ed3b3636ce08aeb5f5146866476501005c820efbde0656f2a1"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362512"
-provenance = "github-attestations"
-
-[tools."github:home-operations/flate"."platforms.macos-arm64"]
-checksum = "sha256:cc64c10e315d163066719a962e3284d946ea7c794f093cc06e47464c056429ab"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362507"
-provenance = "github-attestations"
-
-[tools."github:home-operations/flate"."platforms.macos-x64"]
-checksum = "sha256:1d7722dc35bbc735b33ba88a90ce2e4123c25d16f5083ea5c69eb009c9a16c24"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362506"
-provenance = "github-attestations"
-
-[tools."github:home-operations/flate"."platforms.windows-x64"]
-checksum = "sha256:aedcc679ba70a4b390f84af073f209f0aa54a674a829055769cfd6544608a22e"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_windows_amd64.zip"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362720"
-provenance = "github-attestations"
+unsupported_platforms = [
+    "linux-arm64",
+    "linux-arm64-musl",
+    "linux-x64",
+    "linux-x64-musl",
+    "macos-arm64",
+    "macos-x64",
+    "windows-x64",
+]
 
 [[tools."github:mitsuhiko/minijinja"]]
 version = "3.1.0"
