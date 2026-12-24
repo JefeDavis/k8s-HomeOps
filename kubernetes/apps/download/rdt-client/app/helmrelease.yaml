@@ -66,7 +66,7 @@ spec:
           *app :
             image:
               repository: rogerfar/rdtclient
-              tag: 2.0.144@sha256:412d4bce6a92fbb1ece5696460b333bdb8e4adb4f25744dc4aedea9d5d24ef9d
+              tag: 2.0.149@sha256:2036ec68198577a8e71e23efe62e31ebd9f511154e2702aa127a214e6022bdb5
             env:
               TZ: ${TIMEZONE}
               XDG_CONFIG_HOME: /data/config
