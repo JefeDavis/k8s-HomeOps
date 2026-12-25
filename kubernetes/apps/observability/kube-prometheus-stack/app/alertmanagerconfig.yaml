@@ -44,30 +44,39 @@ spec:
     - name: pushover
       pushoverConfigs:
         - html: true
+          # One alert: full text plus labels. Several (an outage groups ~45
+          # Kustomizations into one push): one summary line each, so they fit in
+          # Pushover's 1024-character message limit instead of the first alert's
+          # label dump filling it.
           message: |-
+            {{- $single := eq (len .Alerts) 1 }}
             {{- range .Alerts }}
-              {{- if ne .Annotations.description "" }}
+              {{- if $single }}
+                {{- if ne .Annotations.description "" }}
                 {{ .Annotations.description }}
-              {{- else if ne .Annotations.summary "" }}
+                {{- else if ne .Annotations.summary "" }}
                 {{ .Annotations.summary }}
-              {{- else if ne .Annotations.message "" }}
+                {{- else if ne .Annotations.message "" }}
                 {{ .Annotations.message }}
-              {{- else }}
+                {{- else }}
                 Alert description not available
-              {{- end }}
-              {{- if gt (len .Labels.SortedPairs) 0 }}
+                {{- end }}
+                {{- if gt (len .Labels.SortedPairs) 0 }}
                 <small>
                   {{- range .Labels.SortedPairs }}
                     <b>{{ .Name }}:</b> {{ .Value }}
                   {{- end }}
                 </small>
+                {{- end }}
+              {{- else }}
+            • {{ or .Annotations.summary .Annotations.description .Annotations.message .Labels.alertname }}
               {{- end }}
             {{- end }}
           priority: |-
             {{ if eq .Status "firing" }}1{{ else }}0{{ end }}
           sound: gamelan
           title: >-
-            [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
+            {{ if eq (len .Alerts) 1 }}[{{ .Status | toUpper }}] {{ or (index .Alerts 0).Annotations.summary .CommonLabels.alertname }}{{ else }}[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}{{ end }}
           ttl: 86400s
           token:
             name: alertmanager-secret
