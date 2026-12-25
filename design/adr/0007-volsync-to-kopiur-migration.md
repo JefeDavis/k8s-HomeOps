@@ -87,8 +87,9 @@ checks then held ~50 Kustomizations not Ready. The repository now runs:
   per-app overrides where a tighter RPO is needed;
 - quick maintenance every 6h and full maintenance weekly;
 - a 2h health-probe interval and a 600s bootstrap deadline;
-- weekly quick verification per policy inside a 01:00-05:00 window, because verification sits
-  outside `maxConcurrentJobs` and 0.11.6 has no verify cap (upstream #892);
+- verification turned off: it sits outside `maxConcurrentJobs` and 0.11.6 has no verify cap, so
+  overdue verifies all ran at once after the outage. It returns (weekly, 01:00-05:00, 10% of
+  files) with `maxConcurrentVerifyJobs: 1` once a Kopiur release ships that cap (upstream #892);
 - a persistent `moverDefaults.cache` so snapshot-delete batches reuse one warm index cache.
 
 Retention (GFS) is unchanged. The 30-day governance blob retention is still configured but is a

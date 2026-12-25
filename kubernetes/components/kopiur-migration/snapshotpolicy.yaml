@@ -25,22 +25,11 @@ spec:
   sources:
     - pvc:
         name: "${KOPIUR_CLAIM:-${APP}}"
-  verification:
-    verifyFilesPercent: 10
-    quick:
-      # Every verify lists the whole bucket before it reads a file. Packing all
-      # policies into one hour sent 20+ listings at MinIO at once and tripped its
-      # request deadline (ServerBusy), which then failed every backup and connect.
-      # Verification is outside the repository's maxConcurrentJobs pool, and a
-      # failed verify retries for hours, so daily runs for every policy stacked
-      # up against full maintenance and starved backups (Dec 2026). Kopiur 0.11.6
-      # has no verify concurrency cap (maxConcurrentVerifyJobs lands after it,
-      # upstream #892), so spread instead: the weekday is hashed per policy and
-      # jitter keeps each run inside the 01:00-05:00 quiet window. parallel: 1
-      # keeps each run to one listing stream.
-      parallel: 1
-      schedule:
-        cron: 0 1 * * H
-        jitter: 240m
-        timezone: America/New_York
+  # No `verification` block: verification is off (absent means no verify Jobs).
+  # Every verify lists the whole bucket, verifies sit outside maxConcurrentJobs,
+  # and Kopiur 0.11.6 has no verify cap, so missed slots fired all at once and
+  # stalled the NAS MinIO (Dec 2026). Restore it once a Kopiur release ships
+  # spec.concurrency.maxConcurrentVerifyJobs (upstream #892) and set that to 1:
+  #   verification: {verifyFilesPercent: 10, quick: {parallel: 1,
+  #     schedule: {cron: 0 1 * * H, jitter: 240m, timezone: ${TIMEZONE}}}}
   volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=csi-ceph-blockpool}
