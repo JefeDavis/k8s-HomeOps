@@ -84,7 +84,8 @@ almost each one) pushed listings to minutes, the repository circuit breaker open
 checks then held ~50 Kustomizations not Ready. The repository now runs:
 
 - backups every 6h per policy (`KOPIUR_CRON`, default `0 */6 * * *`, spread by `jitter`), with
-  per-app overrides where a tighter RPO is needed;
+  per-app overrides where a tighter RPO is needed: vaultwarden, kanidm and forgejo stay hourly
+  (`0 * * * *`, 50m jitter);
 - quick maintenance every 6h and full maintenance weekly;
 - a 2h health-probe interval and a 600s bootstrap deadline;
 - verification turned off: it sits outside `maxConcurrentJobs` and 0.11.6 has no verify cap, so

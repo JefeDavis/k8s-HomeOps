@@ -78,6 +78,8 @@ spec:
       APP: *app
       KOPIUR_CLAIM: forgejo-data
       KOPIUR_CAPACITY: 20Gi
+      KOPIUR_CRON: "0 * * * *"
+      KOPIUR_JITTER: 50m
       KOPIUR_PUID: "1000"
       KOPIUR_PGID: "1000"
   wait: true

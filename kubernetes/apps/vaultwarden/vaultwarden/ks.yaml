@@ -56,6 +56,8 @@ spec:
       APP: *app
       KOPIUR_CLAIM: vaultwarden-data
       KOPIUR_CAPACITY: 15Gi
+      KOPIUR_CRON: "0 * * * *"
+      KOPIUR_JITTER: 50m
   wait: true
   dependsOn:
     - name: vaultwarden-database

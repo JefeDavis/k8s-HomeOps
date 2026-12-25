@@ -36,6 +36,8 @@ spec:
       APP: kanidm
       KOPIUR_CLAIM: kanidm-data-kanidm-main-0
       KOPIUR_CAPACITY: 2Gi
+      KOPIUR_CRON: "0 * * * *"
+      KOPIUR_JITTER: 50m
   wait: true
   dependsOn:
     - name: kanidm-operator
