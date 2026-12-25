@@ -7,4 +7,10 @@ spec:
   policyRef:
     name: ${APP}
   schedule:
-    cron: H * * * *
+    # Every run is a full kopia repository connect plus, once retention is full,
+    # a snapshot-delete batch: hourly across every policy was ~420 snapshots and
+    # ~280 delete batches a day of index listings against the NAS MinIO, which
+    # collapsed it (Dec 2026). Every 6h, spread across the slot by jitter. Apps
+    # that need tighter RPO set KOPIUR_CRON / KOPIUR_JITTER in their ks.yaml.
+    cron: ${KOPIUR_CRON:=0 */6 * * *}
+    jitter: ${KOPIUR_JITTER:=330m}

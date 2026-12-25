@@ -38,11 +38,14 @@ spec:
       # request deadline (ServerBusy), which then failed every backup and connect.
       # Verification is outside the repository's maxConcurrentJobs pool, and a
       # failed verify retries for hours, so daily runs for every policy stacked
-      # up against full maintenance and starved backups (Dec 2026). H H * * H
-      # spreads policies across the week by name hash; parallel: 1 keeps each
-      # run to one listing stream.
+      # up against full maintenance and starved backups (Dec 2026). Kopiur 0.11.6
+      # has no verify concurrency cap (maxConcurrentVerifyJobs lands after it,
+      # upstream #892), so spread instead: the weekday is hashed per policy and
+      # jitter keeps each run inside the 01:00-05:00 quiet window. parallel: 1
+      # keeps each run to one listing stream.
       parallel: 1
       schedule:
-        cron: H H * * H
+        cron: 0 1 * * H
+        jitter: 240m
         timezone: ${TIMEZONE}
   volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=csi-ceph-blockpool}

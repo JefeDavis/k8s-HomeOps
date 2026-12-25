@@ -17,6 +17,13 @@ spec:
       region: us-east-1
       tls:
         disableTls: true
+  bootstrap:
+    failurePolicy:
+      # Default 120s. A connect lists the index blobs; when the NAS MinIO is slow
+      # that alone takes minutes, and deadline-killed probes trip the repository
+      # circuit breaker, which fails every SnapshotPolicy and, through Flux
+      # health checks, every Kustomization that waits on one (Dec 2026).
+      activeDeadlineSeconds: 600
   encryption:
     passwordSecretRef:
       name: kopiur-repository
@@ -28,15 +35,21 @@ spec:
     maxConcurrentJobs: 4
   execution:
     mode: Central
+  health:
+    probe:
+      # Each probe is a full repository connect (a discovery Job). Default 30m.
+      interval: 2h
   maintenance:
     schedule:
       quick:
-        cron: 0 * * * *
-        jitter: 10m
+        # Every 6h (kopiur's default), not hourly: each run is another full
+        # connect, and the hourly runs added 24 listings a day for little gain.
+        cron: 0 */6 * * *
+        jitter: 30m
       full:
         # Weekly, not daily: full maintenance lists every blob, and on the NAS's
         # single-drive MinIO that takes hours and starves backups of request
-        # slots. Quick maintenance (hourly) still compacts indexes.
+        # slots. Quick maintenance (every 6h) still compacts indexes.
         cron: 0 3 * * 0
         jitter: 1h
   moverDefaults:
@@ -60,8 +73,16 @@ spec:
       # defaults are 5000 MiB per budget, larger than the whole PVC, so the
       # sweeper never runs and the cache fills the volume. The metadata budget
       # applies twice: kopia caps the index-blobs cache at the same size.
+      # mode/capacity give snapshot-delete batch Jobs one warm cache PVC shared
+      # by every batch (maxConcurrentDeleteJobs defaults to 1); without capacity
+      # each batch got an emptyDir and re-downloaded the index cold. Backup
+      # movers set their own cache in the SnapshotPolicy; verification is always
+      # forced to a fresh per-run cache.
+      capacity: 5Gi
       contentCacheSizeMb: 512
       metadataCacheSizeMb: 1024
+      mode: Persistent
+      storageClassName: ceph-block
   parameters:
     blobRetention:
       governance:

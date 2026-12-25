@@ -74,6 +74,26 @@ last app is migrated, then its namespace/component are retired.
   to the operator's namespace/label model; the per-namespace wiring in
   [ADR 0002](0002-repository-layout.md) is unaffected.
 
+## Amendment (2026-12-24): repository load on the NAS MinIO
+
+The Decision's "quick maintenance hourly + full daily" no longer holds. Every Kopiur job (backup,
+snapshot-delete batch, verify, maintenance, health probe) runs its own `kopia repository connect`,
+which lists the index blobs; Kopiur 0.11.6 has no shared connection for movers. On the single-drive
+MinIO on the NAS, ~750 connects a day (hourly backups for every policy plus a delete batch after
+almost each one) pushed listings to minutes, the repository circuit breaker opened, and Flux health
+checks then held ~50 Kustomizations not Ready. The repository now runs:
+
+- backups every 6h per policy (`KOPIUR_CRON`, default `0 */6 * * *`, spread by `jitter`), with
+  per-app overrides where a tighter RPO is needed;
+- quick maintenance every 6h and full maintenance weekly;
+- a 2h health-probe interval and a 600s bootstrap deadline;
+- weekly quick verification per policy inside a 01:00-05:00 window, because verification sits
+  outside `maxConcurrentJobs` and 0.11.6 has no verify cap (upstream #892);
+- a persistent `moverDefaults.cache` so snapshot-delete batches reuse one warm index cache.
+
+Retention (GFS) is unchanged. The 30-day governance blob retention is still configured but is a
+separate open question: the `kopia` bucket has no object lock, which governance retention requires.
+
 ## Alternatives considered
 
 - **Stay on Volsync:** proven and already wired, but keeps the per-app sprawl and per-repo
