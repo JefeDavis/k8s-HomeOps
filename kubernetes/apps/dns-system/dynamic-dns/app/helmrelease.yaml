@@ -35,7 +35,7 @@ spec:
           *app :
             image:
               repository: cgr.dev/chainguard/kubectl
-              tag: latest-dev@sha256:62109f3a5a276affc54b6798775b52525c8b884e0f8649fcc49fd093c9a8878f
+              tag: latest-dev@sha256:0bb49df5618d3bd8b2d78508ad9611e1a3d97b1ffa041029b1b15a22cecf3ff7
             env:
               TZ: ${TIMEZONE}
               HOME: /tmp
