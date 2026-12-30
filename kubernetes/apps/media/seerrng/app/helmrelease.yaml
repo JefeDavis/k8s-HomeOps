@@ -30,7 +30,7 @@ spec:
           oidc-settings:
             image:
               repository: ghcr.io/snapetech-org/seerrng
-              tag: v3.72.77@sha256:6955884442605190317ee0986014781c94bef346f4353c0daeb44fb252502892
+              tag: v3.72.82@sha256:e6e956462c11e3abdbcfe2b7ca4571f386057d88dcf7f7c30ab43b5abc7834a1
             command:
               - node
               - -e
@@ -94,7 +94,7 @@ spec:
           *app :
             image:
               repository: ghcr.io/snapetech-org/seerrng
-              tag: v3.72.77@sha256:6955884442605190317ee0986014781c94bef346f4353c0daeb44fb252502892
+              tag: v3.72.82@sha256:e6e956462c11e3abdbcfe2b7ca4571f386057d88dcf7f7c30ab43b5abc7834a1
             env:
               TZ: ${TIMEZONE}
               LOG_LEVEL: info
