@@ -1,0 +1,25 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: spire-server-hooks-egress-kube-api
+spec:
+  description: >-
+    Allows the spire-server chart's Helm hook Jobs to reach the API server. Hook pods carry only Job
+    labels, not app.kubernetes.io/name=server, so they are selected by their stable Job names instead.
+  endpointSelector:
+    matchExpressions:
+      - key: k8s:batch.kubernetes.io/job-name
+        operator: In
+        values:
+          - spire-server-post-install
+          - spire-server-post-upgrade
+          - spire-server-pre-delete
+          - spire-server-pre-upgrade
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./spire-server-ingress.yaml
   - ./spire-egress-kube-api.yaml
+  - ./spire-server-hooks-egress-kube-api.yaml
   - ./spire-oidc-egress-server.yaml
   - ./spire-oidc-ingress-health.yaml
   - ./tornjak-backend-ingress.yaml
