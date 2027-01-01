@@ -115,7 +115,7 @@ spec:
           exporter:
             image:
               repository: ghcr.io/d0ugal/zigbee2mqtt-exporter
-              tag: v3.6.13@sha256:82acac20ef86182f4b65c500e1a87234c6a8743e7dbe62df5eb3fff20a7a6a7f
+              tag: v3.6.18@sha256:970297d7f4a5dd2c3935a8d9c5fb56751bd9bcba6d0c2dab3e9da9705c0dea1c
             env:
               Z2M_EXPORTER_WEBSOCKET_URL: ws://localhost:8080/api
               Z2M_EXPORTER_SERVER_PORT: &metrics 8087
